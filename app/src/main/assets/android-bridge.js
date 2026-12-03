@@ -9,8 +9,55 @@
 (function () {
     if (!window.Android) return;
 
+    var lastReminders = null;
     window.AndroidApp = {
-        storeUrl: 'https://play.google.com/store/apps/details?id=com.sahaharita.app'
+        storeUrl: 'https://play.google.com/store/apps/details?id=com.sahaharita.app',
+
+        /*
+         * Takip (arama / ziyaret) hatırlatmalarını telefona kurar.
+         *  - Saati olan her takip: tam o saatte bildirim
+         *  - Takip olan her gün: sabah 08:30'da günün özeti
+         * Ayarlar'da "Hatırlatıcılar" kapalıysa hepsi iptal edilir.
+         */
+        syncReminders: function (records, settings) {
+            try {
+                var list = [], now = Date.now(), byDay = {};
+                if (settings && settings.reminders) {
+                    (records || []).forEach(function (r) {
+                        var f = r.followUp;
+                        if (!f || !f.date) return;
+                        (byDay[f.date] = byDay[f.date] || []).push(r);
+                        if (!f.time) return;
+                        var at = new Date(f.date + 'T' + f.time + ':00').getTime();
+                        if (!(at > now)) return;
+                        var ara = f.type === 'ara';
+                        list.push({
+                            key: 'fu_' + r._uid, at: at, uid: r._uid,
+                            title: (ara ? '📞 Arama zamanı · ' : '📍 Ziyaret zamanı · ') + f.time,
+                            text: (r.unvan || 'Kayıt') + (r.ilce || r.adres ? ' · ' + [r.ilce, r.adres].filter(Boolean).join(' - ') : '')
+                        });
+                    });
+                    Object.keys(byDay).forEach(function (d) {
+                        var at = new Date(d + 'T08:30:00').getTime();
+                        if (!(at > now)) return;
+                        var items = byDay[d];
+                        var calls = items.filter(function (r) { return r.followUp.type === 'ara'; }).length;
+                        list.push({
+                            key: 'day_' + d, at: at, uid: '',
+                            title: 'Bugün ' + items.length + ' takibiniz var',
+                            text: (items.length - calls) + ' ziyaret, ' + calls + ' arama · ' +
+                                items.slice(0, 3).map(function (r) { return r.unvan; }).join(', ') + (items.length > 3 ? '...' : '')
+                        });
+                    });
+                }
+                list.sort(function (a, b) { return a.at - b.at; });
+                list = list.slice(0, 300);
+                var json = JSON.stringify(list);
+                if (json === lastReminders) return;
+                lastReminders = json;
+                Android.setReminders(json);
+            } catch (e) { console.warn('Hatırlatmalar kurulamadı', e); }
+        }
     };
 
     // Uygulama zaten "yüklü": PWA yükleme düğmeleri ve iPhone bandı görünmesin

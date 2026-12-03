@@ -86,6 +86,13 @@ class Bridge(private val activity: MainActivity) {
         }
     }
 
+    /** Takip hatırlatmalarını kurar (liste android-bridge.js'te hazırlanır). */
+    @JavascriptInterface
+    fun setReminders(json: String) {
+        Reminders.replaceAll(activity, json)
+        if (json.length > 2) activity.runOnUiThread { activity.ensureReminderPermissions() }
+    }
+
     @JavascriptInterface
     fun openExternal(url: String) {
         activity.runOnUiThread { activity.openExternal(url) }

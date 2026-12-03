@@ -2,12 +2,15 @@ package com.sahaharita.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
@@ -16,6 +19,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import org.json.JSONObject
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -66,9 +70,20 @@ class MainActivity : ComponentActivity() {
             if (!granted) toast("Konum izni verilmedi. Mesafeler için Ayarlar'dan izin verebilirsiniz.")
         }
 
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) toast("Bildirim izni verilmedi; takip saatinde uyarı gelmez.")
+            else askExactAlarmOnce()
+        }
+
+    private var pageLoaded = false
+    private var pendingOpenUid: String? = null
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Reminders.createChannel(this)
+        pendingOpenUid = intent?.getStringExtra(Reminders.EXTRA_UID)?.takeIf { it.isNotBlank() }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -138,6 +153,12 @@ class MainActivity : ComponentActivity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 assetLoader.shouldInterceptRequest(request.url)
 
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                pageLoaded = true
+                openPendingRecord()
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.host == HOST) return false
@@ -191,6 +212,61 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(Reminders.EXTRA_UID)?.takeIf { it.isNotBlank() }?.let {
+            pendingOpenUid = it
+            openPendingRecord()
+        }
+    }
+
+    /** Bildirime dokunulduysa ilgili kaydın detay penceresini açar. */
+    private fun openPendingRecord() {
+        val uid = pendingOpenUid ?: return
+        if (!pageLoaded) return
+        pendingOpenUid = null
+        web.postDelayed({
+            web.evaluateJavascript(
+                "window.GeoDashPro && GeoDashPro.selectRecord(" + JSONObject.quote(uid) + ");", null
+            )
+        }, 600)
+    }
+
+    /** Hatırlatma kurulunca bir kez: bildirim izni ve (Android 12+) tam saat izni. */
+    fun ensureReminderPermissions() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+            if (!prefs.getBoolean("askedNotif", false)) {
+                prefs.edit().putBoolean("askedNotif", true).apply()
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            return
+        }
+        askExactAlarmOnce()
+    }
+
+    private fun askExactAlarmOnce() {
+        if (Reminders.canScheduleExact(this) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        if (prefs.getBoolean("askedExact", false)) return
+        prefs.edit().putBoolean("askedExact", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("Hatırlatmalar tam saatinde gelsin mi?")
+            .setMessage("Telefon bekleme modundayken bildirimler birkaç dakika gecikebilir. Tam saatinde gelmesi için açılan ekranda GeoDash Pro'ya \"Alarm ve hatırlatıcı\" izni verin.")
+            .setPositiveButton("İzin ver") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                } catch (e: Exception) {
+                    toast("Ayarlar açılamadı")
+                }
+            }
+            .setNegativeButton("Şimdi değil", null)
+            .show()
     }
 
     private fun deliverFiles(uris: Array<Uri>?) {
