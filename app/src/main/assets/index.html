@@ -2233,6 +2233,15 @@ const DEFAULT_SETTINGS = {
             markAlindi(uid);
         }
     }
+    // "Alındı" anı Günlük Notlar'a tarih ve saatle işlenir (rapor ve Excel'de görünür)
+    function addAlindiNote(r) {
+        const d = new Date();
+        const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        const n = { id: newId(), date: todayStr(), text: '✅ Alındı - ' + hm };
+        if (!Array.isArray(r.noteLog)) r.noteLog = [];
+        r.noteLog.push(n);
+        return n.id;
+    }
     function markAlindi(uid) {
         const r = app.allRecords.find(x => x._uid === uid);
         if (!r) return;
@@ -2241,12 +2250,14 @@ const DEFAULT_SETTINGS = {
         r.status = 'alindi';
         r.alindiAt = new Date().toISOString();
         r.followUp = null;
+        const alindiNoteId = addAlindiNote(r);
         logActivity(uid, 'Listeden "Alındı" olarak işaretlendi', 'status');
         saveData();
         filter(true);
         try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
         notify(esc(r.unvan) + ' alındı', 'success', { action: { label: 'Geri al', fn: () => {
             r.status = prev.status; r.alindiAt = prev.alindiAt; r.followUp = prev.followUp;
+            r.noteLog = (r.noteLog || []).filter(n => n.id !== alindiNoteId);
             logActivity(uid, 'Alındı işareti geri alındı', 'status');
             saveData(); filter(true);
         } } });
@@ -3042,7 +3053,7 @@ const DEFAULT_SETTINGS = {
         app.allRecords.forEach(r => (r.noteLog || []).forEach(n => {
             String(n.text || '').split('\n').forEach(line => {
                 const t = line.replace(/^\d{2}\.\d{2}\.\d{4}:\s*/, '').trim();
-                if (!t) return;
+                if (!t || t.startsWith('✅ Alındı')) return;
                 const key = t.toLocaleLowerCase('tr');
                 const e = map.get(key) || { text: t, count: 0, last: '' };
                 e.count++;
@@ -3167,7 +3178,7 @@ const DEFAULT_SETTINGS = {
 
         const prevStatus = r.status;
         r.status = document.getElementById('fieldStatus').value;
-        if (r.status === 'alindi' && prevStatus !== 'alindi') r.alindiAt = new Date().toISOString();
+        if (r.status === 'alindi' && prevStatus !== 'alindi') { r.alindiAt = new Date().toISOString(); addAlindiNote(r); renderNotes(); }
         else if (r.status !== 'alindi') r.alindiAt = null;
 
         addNote(true);
