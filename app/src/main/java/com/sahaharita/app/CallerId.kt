@@ -54,6 +54,14 @@ object CallerId {
         }
     }
 
+    /** Önizleme için listedeki ilk kayıt */
+    fun first(context: Context): JSONObject? = try {
+        val arr = JSONArray(File(context.filesDir, FILE).readText())
+        if (arr.length() > 0) arr.getJSONObject(0) else null
+    } catch (e: Exception) {
+        null
+    }
+
     /** "on", "off" ya da "unsupported" */
     fun state(context: Context): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unsupported"
@@ -125,6 +133,7 @@ class CallerIdService : CallScreeningService() {
             ) return
             val number = callDetails.handle?.schemeSpecificPart ?: return
             val record = CallerId.find(this, number) ?: return
+            CallerOverlay.show(this, record, number)
             CallerId.notify(this, record, number)
         } catch (e: Exception) {
             // Sessizce geç: arama asla etkilenmemeli

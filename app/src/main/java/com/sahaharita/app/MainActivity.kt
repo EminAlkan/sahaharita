@@ -80,8 +80,9 @@ class MainActivity : ComponentActivity() {
     private val callerIdRole =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (CallerId.state(this) == "on") {
-                toast("Arayanı tanı açıldı. Listenizdeki bir müşteri aradığında bilgileri bildirimle gelecek.")
+                toast("Arayanı tanı açıldı.")
                 ensureNotificationPermission()
+                if (!CallerOverlay.canShow(this)) askOverlay()
             } else {
                 // Bazı telefonlar (özellikle Samsung) izin penceresini göstermiyor: ayarlardan seçtir
                 showCallerIdSettingsHelp()
@@ -100,6 +101,30 @@ class MainActivity : ComponentActivity() {
                 toast("Bu klasöre yazma izni alınamadı, başka bir klasör seçin")
             }
         }
+
+    private val overlaySettings =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (CallerOverlay.canShow(this)) toast("Arayan kartı açıldı. Ayarlar'daki \"Dene\" ile görebilirsiniz.")
+            web.evaluateJavascript("window.AndroidApp && AndroidApp.refreshCallerId()", null)
+        }
+
+    fun requestOverlay() {
+        if (CallerOverlay.canShow(this)) { toast("Zaten açık"); return }
+        try {
+            overlaySettings.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            try { overlaySettings.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } catch (_: Exception) { toast("Ayarlar açılamadı") }
+        }
+    }
+
+    private fun askOverlay() {
+        AlertDialog.Builder(this)
+            .setTitle("Arayan bilgisi ekranın üstünde açılsın mı?")
+            .setMessage("Müşteri aradığında ünvanı, durumu, takibi ve son notu arama ekranının üstünde bir kartta gösterilir.\n\nAçılan ekranda GeoDash Pro için \"Diğer uygulamaların üzerinde göster\" iznini açın.")
+            .setPositiveButton("Aç") { _, _ -> requestOverlay() }
+            .setNegativeButton("Sadece bildirim yeter", null)
+            .show()
+    }
 
     fun pickFolder() {
         try {

@@ -57,6 +57,15 @@
                 txt.textContent = 'Kapalı. Açınca, rehberde kayıtlı olmayan ama listenizde olan numara aradığında kim olduğu bildirimle gösterilir.';
                 btn.style.display = '';
             }
+            var orow = document.getElementById('overlayRow');
+            if (orow) {
+                orow.style.display = st === 'unsupported' ? 'none' : '';
+                var on = Android.overlayState() === 'on';
+                document.getElementById('overlayState').textContent = on
+                    ? 'Açık: arama gelince müşteri kartı ekranın üstünde açılır. "Dene" ile görün.'
+                    : 'Kapalı: şu an yalnızca bildirim gelir. Açınca müşteri kartı arama ekranının üstünde görünür.';
+                document.getElementById('overlayLbl').textContent = on ? 'Dene' : 'Aç';
+            }
         },
 
         storeUrl: 'https://play.google.com/store/apps/details?id=com.sahaharita.app',
@@ -176,6 +185,10 @@
     document.addEventListener('DOMContentLoaded', function () {
         var btn = document.getElementById('btnCallerId');
         if (btn) btn.onclick = function () { Android.requestCallerId(); };
+        var ob = document.getElementById('btnOverlay');
+        if (ob) ob.onclick = function () {
+            if (Android.overlayState() === 'on') Android.previewCallerId(); else Android.requestOverlay();
+        };
         window.AndroidApp.refreshCallerId();
     });
     document.addEventListener('visibilitychange', function () {

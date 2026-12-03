@@ -102,6 +102,28 @@ class Bridge(private val activity: MainActivity) {
     fun callerIdState(): String = CallerId.state(activity)
 
     @JavascriptInterface
+    fun overlayState(): String = if (CallerOverlay.canShow(activity)) "on" else "off"
+
+    @JavascriptInterface
+    fun requestOverlay() {
+        activity.runOnUiThread { activity.requestOverlay() }
+    }
+
+    /** Ayarlar'daki "Dene": listedeki ilk kaydı kart olarak gösterir */
+    @JavascriptInterface
+    fun previewCallerId() {
+        activity.runOnUiThread {
+            if (!CallerOverlay.canShow(activity)) { activity.requestOverlay(); return@runOnUiThread }
+            val o = CallerId.first(activity)
+            if (o == null) activity.toast("Önizleme için listede telefon numarası olan bir kayıt gerekli")
+            else {
+                activity.moveTaskToBack(true)
+                CallerOverlay.show(activity, o, "05XX XXX XX XX", preview = true)
+            }
+        }
+    }
+
+    @JavascriptInterface
     fun requestCallerId() {
         activity.runOnUiThread { activity.requestCallerId() }
     }
