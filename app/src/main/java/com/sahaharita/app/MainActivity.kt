@@ -1,0 +1,243 @@
+package com.sahaharita.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.webkit.GeolocationPermissions
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
+import java.io.File
+
+class MainActivity : ComponentActivity() {
+
+    companion object {
+        const val HOST = "appassets.androidplatform.net"
+        const val START_URL = "https://$HOST/assets/index.html"
+        private val NAVY = Color.parseColor("#0F1F4D")
+    }
+
+    private lateinit var web: WebView
+
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraUri: Uri? = null
+    private var pendingGeo: Pair<String, GeolocationPermissions.Callback>? = null
+
+    private val pickMultipleImages =
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+            deliverFiles(uris.takeIf { it.isNotEmpty() }?.toTypedArray())
+        }
+    private val pickOne =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            deliverFiles(uri?.let { arrayOf(it) })
+        }
+    private val takePicture =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+            val u = cameraUri
+            deliverFiles(if (ok && u != null) arrayOf(u) else null)
+        }
+    private val locationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val granted = result.values.any { it }
+            pendingGeo?.let { (origin, cb) -> cb.invoke(origin, granted, false) }
+            pendingGeo = null
+            if (!granted) toast("Konum izni verilmedi. Mesafeler için Ayarlar'dan izin verebilirsiniz.")
+        }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
+
+        // Üst çubuk alanı lacivert (uygulamanın başlığıyla aynı), alt çubuk alanı beyaz
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+        }
+        val topBar = View(this).apply { setBackgroundColor(NAVY) }
+        web = WebView(this)
+        val bottomBar = View(this).apply { setBackgroundColor(Color.WHITE) }
+        root.addView(topBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
+        root.addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(bottomBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            topBar.layoutParams = (topBar.layoutParams as LinearLayout.LayoutParams).apply { height = bars.top }
+            bottomBar.layoutParams = (bottomBar.layoutParams as LinearLayout.LayoutParams).apply { height = maxOf(bars.bottom, ime.bottom) }
+            root.setPadding(bars.left, 0, bars.right, 0)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(root)
+
+        setupWebView()
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            web.loadUrl(START_URL)
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Sayfa kendi pencerelerini (detay, ayarlar) tarayıcı geçmişine işliyor: geri tuşu onları kapatır
+                if (web.canGoBack()) {
+                    web.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupWebView() {
+        val assetLoader = WebViewAssetLoader.Builder()
+            .setDomain(HOST)
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        with(web.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            setGeolocationEnabled(true)
+            allowFileAccess = false
+            allowContentAccess = true
+            textZoom = 100
+            cacheMode = WebSettings.LOAD_DEFAULT
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+        }
+        web.addJavascriptInterface(Bridge(this), "Android")
+
+        web.webViewClient = object : WebViewClientCompat() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                assetLoader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.host == HOST) return false
+                // tel:, mailto:, wa.me, Google Haritalar vb. telefonun kendi uygulamasında açılır
+                openExternal(url.toString())
+                return true
+            }
+        }
+
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false)
+                } else {
+                    pendingGeo = origin to callback
+                    locationPermission.launch(
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                    )
+                }
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val accept = params.acceptTypes.joinToString(",").lowercase()
+                val wantsImage = accept.contains("image")
+                return try {
+                    when {
+                        wantsImage && params.isCaptureEnabled -> {
+                            val dir = File(cacheDir, "camera").apply { mkdirs() }
+                            dir.listFiles()?.forEach { it.delete() }
+                            val file = File(dir, "evrak_${System.currentTimeMillis()}.jpg")
+                            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                            cameraUri = uri
+                            takePicture.launch(uri)
+                        }
+                        wantsImage && params.mode == FileChooserParams.MODE_OPEN_MULTIPLE ->
+                            pickMultipleImages.launch("image/*")
+                        wantsImage -> pickOne.launch("image/*")
+                        else -> pickOne.launch("*/*") // Excel ve yedek dosyaları
+                    }
+                    true
+                } catch (e: Exception) {
+                    fileCallback = null
+                    toast("Dosya seçici açılamadı")
+                    false
+                }
+            }
+        }
+    }
+
+    private fun deliverFiles(uris: Array<Uri>?) {
+        fileCallback?.onReceiveValue(uris)
+        fileCallback = null
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    fun openExternal(url: String) {
+        try {
+            val intent = if (url.startsWith("intent:")) {
+                Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+            } else {
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            }
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            toast("Bu bağlantıyı açacak uygulama bulunamadı")
+        } catch (e: Exception) {
+            toast("Bağlantı açılamadı")
+        }
+    }
+
+    fun toast(msg: String) {
+        runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+    }
+
+    override fun onPause() {
+        web.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+}

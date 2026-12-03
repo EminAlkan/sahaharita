@@ -1,0 +1,82 @@
+name: Uygulamayı derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Harita ve Excel kütüphanelerini uygulamaya göm (internetsiz açılış)
+        run: |
+          set -e
+          V=app/src/main/assets/vendor
+          get() { mkdir -p "$(dirname "$V/$1")"; curl -fsSL --retry 4 --retry-delay 3 -o "$V/$1" "$2"; }
+          U=https://unpkg.com
+          J=https://cdn.jsdelivr.net/npm
+          get leaflet/leaflet.css $U/leaflet@1.9.4/dist/leaflet.css
+          get leaflet/leaflet.js $U/leaflet@1.9.4/dist/leaflet.js
+          for i in layers.png layers-2x.png marker-icon.png marker-icon-2x.png marker-shadow.png; do get leaflet/images/$i $U/leaflet@1.9.4/dist/images/$i; done
+          get leaflet-rotate/leaflet-rotate-src.js $U/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js
+          get markercluster/MarkerCluster.css $U/leaflet.markercluster@1.5.3/dist/MarkerCluster.css
+          get markercluster/MarkerCluster.Default.css $U/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css
+          get markercluster/leaflet.markercluster.js $U/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js
+          get xlsx/xlsx.full.min.js $J/xlsx@0.18.5/dist/xlsx.full.min.js
+          get bootstrap-icons/bootstrap-icons.css $J/bootstrap-icons@1.11.1/font/bootstrap-icons.css
+          get bootstrap-icons/fonts/bootstrap-icons.woff2 $J/bootstrap-icons@1.11.1/font/fonts/bootstrap-icons.woff2
+          get bootstrap-icons/fonts/bootstrap-icons.woff $J/bootstrap-icons@1.11.1/font/fonts/bootstrap-icons.woff
+          find $V -type f | sort
+
+      - name: İmza anahtarını hazırla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "İmza anahtarı bulundu."
+          else
+            echo "::warning::KEYSTORE_BASE64 yok; .aab imzasız üretilecek (Play'e yüklenemez). Test APK'sı yine çalışır."
+          fi
+
+      - name: Derle (Play için .aab + telefonda denemek için .apk)
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
+        run: gradle --no-daemon :app:bundleRelease :app:assembleDebug
+
+      - name: Dosyaları topla
+        run: |
+          mkdir -p cikti
+          cp app/build/outputs/bundle/release/*.aab "cikti/geodash-pro-${{ github.run_number }}.aab"
+          cp app/build/outputs/apk/debug/*.apk "cikti/geodash-pro-test-${{ github.run_number }}.apk"
+
+      - name: Sürüm olarak yayınla (telefondan kolay indirme)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Derleme ${{ github.run_number }}
+          prerelease: true
+          files: cikti/*
