@@ -9,8 +9,56 @@
 (function () {
     if (!window.Android) return;
 
-    var lastReminders = null;
+    var lastReminders = null, lastContacts = null;
+    var STATUS_TR = { alindi: 'Alındı', ziyaret: 'Ziyaret edildi', bekliyor: 'Bekliyor', istemiyor: 'İstemiyor', 'default': 'Belirsiz' };
     window.AndroidApp = {
+
+        /* Arayanı tanı: numaralı kayıtların kısa özetini telefona verir (yalnızca bu cihazda saklanır). */
+        syncContacts: function (records) {
+            try {
+                var list = [];
+                (records || []).forEach(function (r) {
+                    var nums = [];
+                    [r.mobil, r.tel].forEach(function (n) {
+                        var d = String(n || '').replace(/\D/g, '');
+                        if (d.length >= 10 && nums.indexOf(d.slice(-10)) < 0) nums.push(d.slice(-10));
+                    });
+                    if (!nums.length) return;
+                    var notes = (r.noteLog || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+                    var f = r.followUp;
+                    list.push({
+                        n: nums, u: r._uid, t: r.unvan || '', i: r.id || '', s: STATUS_TR[r.status] || '',
+                        l: [r.ilce, r.adres].filter(Boolean).join(' - '),
+                        o: notes.length ? String(notes[0].text || '').slice(0, 160) : '',
+                        f: f && f.date ? ((f.type === 'ara' ? 'Arama ' : 'Ziyaret ') + f.date.split('-').reverse().join('.') + ' ' + (f.time || '')).trim() : ''
+                    });
+                });
+                var json = JSON.stringify(list);
+                if (json === lastContacts) return;
+                lastContacts = json;
+                Android.setContacts(json);
+            } catch (e) { console.warn('Arayan listesi güncellenemedi', e); }
+        },
+
+        /* Ayarlar'daki "Arayanı tanı" satırını günceller */
+        refreshCallerId: function () {
+            var row = document.getElementById('callerIdRow');
+            if (!row) return;
+            row.style.display = '';
+            var st = Android.callerIdState();
+            var txt = document.getElementById('callerIdState'), btn = document.getElementById('btnCallerId');
+            if (st === 'on') {
+                txt.textContent = 'Açık: listedeki bir numara aradığında müşterinin bilgileri bildirimle gelir.';
+                btn.style.display = 'none';
+            } else if (st === 'unsupported') {
+                txt.textContent = 'Bu telefonda kullanılamıyor (Android 10 ve üzeri gerekir).';
+                btn.style.display = 'none';
+            } else {
+                txt.textContent = 'Kapalı. Açınca, rehberde kayıtlı olmayan ama listenizde olan numara aradığında kim olduğu bildirimle gösterilir.';
+                btn.style.display = '';
+            }
+        },
+
         storeUrl: 'https://play.google.com/store/apps/details?id=com.sahaharita.app',
 
         /*
@@ -20,6 +68,7 @@
          * Ayarlar'da "Hatırlatıcılar" kapalıysa hepsi iptal edilir.
          */
         syncReminders: function (records, settings) {
+            this.syncContacts(records);
             try {
                 var list = [], now = Date.now(), byDay = {};
                 if (settings && settings.reminders) {
@@ -119,6 +168,15 @@
         navigator.share = share;
         navigator.canShare = function () { return true; };
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('btnCallerId');
+        if (btn) btn.onclick = function () { Android.requestCallerId(); };
+        window.AndroidApp.refreshCallerId();
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) window.AndroidApp.refreshCallerId();
+    });
 
     // Yeni pencere: Google Haritalar, WhatsApp vb. kendi uygulamasında açılır
     window.open = function (url) {

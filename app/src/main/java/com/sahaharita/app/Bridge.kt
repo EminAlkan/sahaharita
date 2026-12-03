@@ -93,6 +93,23 @@ class Bridge(private val activity: MainActivity) {
         if (json.length > 2) activity.runOnUiThread { activity.ensureReminderPermissions() }
     }
 
+    /** Arayanı tanı için numara listesi (yalnızca uygulamanın kendi klasöründe saklanır). */
+    @JavascriptInterface
+    fun setContacts(json: String) {
+        CallerId.save(activity, json)
+        if (CallerId.hasNumbers(json) && CallerId.state(activity) == "off") {
+            activity.runOnUiThread { activity.offerCallerIdOnce() }
+        }
+    }
+
+    @JavascriptInterface
+    fun callerIdState(): String = CallerId.state(activity)
+
+    @JavascriptInterface
+    fun requestCallerId() {
+        activity.runOnUiThread { activity.requestCallerId() }
+    }
+
     @JavascriptInterface
     fun openExternal(url: String) {
         activity.runOnUiThread { activity.openExternal(url) }

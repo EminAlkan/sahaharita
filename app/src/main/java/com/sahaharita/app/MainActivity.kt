@@ -3,6 +3,7 @@ package com.sahaharita.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -74,6 +75,15 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) toast("Bildirim izni verilmedi; takip saatinde uyarı gelmez.")
             else askExactAlarmOnce()
+        }
+
+    private val callerIdRole =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (CallerId.state(this) == "on") {
+                toast("Arayanı tanı açıldı. Listenizdeki bir müşteri aradığında bilgileri bildirimle gelecek.")
+                ensureNotificationPermission()
+            }
+            web.evaluateJavascript("window.AndroidApp && AndroidApp.refreshCallerId()", null)
         }
 
     private var pageLoaded = false
@@ -248,6 +258,38 @@ class MainActivity : ComponentActivity() {
             return
         }
         askExactAlarmOnce()
+    }
+
+    fun requestCallerId() {
+        when (CallerId.state(this)) {
+            "unsupported" -> toast("Bu özellik Android 10 ve üzeri telefonlarda çalışır.")
+            "on" -> toast("Arayanı tanı zaten açık.")
+            else -> try {
+                val rm = getSystemService(RoleManager::class.java)
+                callerIdRole.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+            } catch (e: Exception) {
+                toast("İzin ekranı açılamadı")
+            }
+        }
+    }
+
+    /** Listede numaralı kayıt varsa bir kez sorar. */
+    fun offerCallerIdOnce() {
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        if (prefs.getBoolean("askedCallerId", false)) return
+        prefs.edit().putBoolean("askedCallerId", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("Arayan müşteriyi tanıyalım mı?")
+            .setMessage("Rehberde kayıtlı olmayan ama listenizde olan bir numara aradığında; ünvanı, durumu, takibi ve son notu bildirimle gösterilir.\n\nAçılan ekranda GeoDash Pro'yu \"Arayan kimliği ve spam uygulaması\" olarak seçin. Aramalarınıza karışılmaz, hiçbir bilgi telefondan çıkmaz.")
+            .setPositiveButton("Aç") { _, _ -> requestCallerId() }
+            .setNegativeButton("Şimdi değil", null)
+            .show()
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun askExactAlarmOnce() {
