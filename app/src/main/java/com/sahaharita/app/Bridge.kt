@@ -1,12 +1,9 @@
 package com.sahaharita.app
 
 import android.content.ClipData
-import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
@@ -26,39 +23,38 @@ class Bridge(private val activity: MainActivity) {
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
     }
 
-    /** Yedek, Excel, rapor ve evrakları İndirilenler/GeoDash klasörüne kaydeder. */
+    /** Yedek, Excel, rapor ve evrakları seçilen klasöre (yoksa İndirilenler/GeoDash) kaydeder. */
     @JavascriptInterface
     fun saveFile(name: String, mime: String, base64: String) {
         val fileName = safeName(name)
         val type = mimeOf(fileName, mime)
         try {
             val bytes = Base64.decode(base64, Base64.DEFAULT)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val resolver = activity.contentResolver
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                    put(MediaStore.Downloads.MIME_TYPE, type)
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/GeoDash")
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                    ?: throw IllegalStateException("Dosya oluşturulamadı")
-                resolver.openOutputStream(uri)?.use { it.write(bytes) }
-                values.clear()
-                values.put(MediaStore.Downloads.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                if (!type.startsWith("image/")) {
-                    activity.toast("Kaydedildi: İndirilenler/GeoDash/$fileName")
-                }
-            } else {
-                // Android 9 ve öncesi: izin istemeden kaydetmek mümkün değil, paylaşım menüsü açılır
-                val file = writeShareFile(fileName, bytes)
-                startShare(listOf(file), listOf(type), fileName, "")
-            }
+            val where = FileStore.save(activity, fileName, type, bytes)
+            if (!type.startsWith("image/")) activity.toast("Kaydedildi: $where")
         } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && FileStore.treeUri(activity) == null) {
+                // Android 9 ve öncesi, klasör seçilmemiş: paylaşım menüsüyle kaydet
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    startShare(listOf(writeShareFile(fileName, bytes)), listOf(type), fileName, "")
+                    return
+                } catch (_: Exception) {}
+            }
             activity.toast("Dosya kaydedilemedi: ${e.message}")
         }
     }
+
+    @JavascriptInterface
+    fun pickFolder() {
+        activity.runOnUiThread { activity.pickFolder() }
+    }
+
+    @JavascriptInterface
+    fun folderName(): String = FileStore.folderName(activity)
+
+    @JavascriptInterface
+    fun hasFolder(): Boolean = FileStore.treeUri(activity) != null
 
     /** navigator.share: PDF, evrak ve raporları WhatsApp, e-posta vb. ile paylaşır. */
     @JavascriptInterface

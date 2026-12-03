@@ -1485,6 +1485,7 @@ const DEFAULT_SETTINGS = {
         if (fsx.perm === 'granted') scheduleAutoBackup(5000);
     }
     async function fsPick() {
+        if (window.AndroidApp) { Android.pickFolder(); return; }
         if (!fsSupported) { notify('Bu tarayıcı klasör seçmeyi desteklemiyor', 'warning'); return; }
         try {
             const h = await window.showDirectoryPicker({ id: 'geodash', mode: 'readwrite', startIn: 'documents' });
@@ -1607,6 +1608,35 @@ const DEFAULT_SETTINGS = {
         } catch (e) { console.warn('Eski yedekler temizlenemedi', e); }
     }
     // Klasör desteklemeyen tarayıcı: günde bir, ilk dokunuşta yedeği İndirilenler'e indir
+    /* Android: yedeği ve evrakları seçilen klasöre (yoksa İndirilenler/GeoDash) yazar */
+    async function androidBackupNow(silent) {
+        if (!app.allRecords.length) { if (!silent) notify('Yedeklenecek veri yok', 'warning'); return; }
+        if (app.photosReady) await app.photosReady;
+        flushSave();
+        app.backupDirty = false;
+        downloadBlob(new Blob([JSON.stringify(buildBackup())], { type: 'application/json' }), 'GeoDash_Yedek_' + todayStr() + '.json');
+        storage.save('fsLastAuto', Date.now());
+        storage.save('lastBackup', new Date().toISOString());
+        updateBackupBar(); updateFsUI();
+        if (!silent) notify('Yedek klasöre kaydedildi', 'success');
+    }
+    async function androidExportPhotos() {
+        if (app.photosReady) await app.photosReady;
+        let n = 0;
+        notify('Evraklar aktarılıyor...', 'success');
+        for (const uid of Object.keys(app.photos)) {
+            for (const ph of (app.photos[uid] || [])) {
+                if (!ph || !ph.dataUrl) continue;
+                const p = photoPath(uid, ph);
+                downloadBlob(dataUrlToBlob(ph.dataUrl), p.folder + '_' + p.file);
+                n++;
+                await new Promise(r => setTimeout(r, 80));
+            }
+        }
+        app.photosDirty = true; savePhotos();
+        notify(n + ' evrak klasöre kaydedildi', 'success');
+    }
+
     function setupDownloadFallback() {
         if (fsSupported || isIOS()) return;
         const once = () => {
@@ -1629,13 +1659,13 @@ const DEFAULT_SETTINGS = {
     function updateFsUI() {
         const has = !!fsx.dir, ok = fsx.perm === 'granted';
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        set('fsDirName', has ? '📁 ' + fsx.dir.name + (ok ? '' : ' (izin bekliyor)') : (fsSupported ? 'Seçilmedi' : (window.AndroidApp ? '📁 İndirilenler/GeoDash' : 'Bu tarayıcıda desteklenmiyor')));
-        set('fsPickLbl', has ? 'Değiştir' : 'Klasör seç');
+        set('fsDirName', has ? '📁 ' + fsx.dir.name + (ok ? '' : ' (izin bekliyor)') : (fsSupported ? 'Seçilmedi' : (window.AndroidApp ? '📁 ' + Android.folderName() : 'Bu tarayıcıda desteklenmiyor')));
+        set('fsPickLbl', (has || (window.AndroidApp && Android.hasFolder())) ? 'Değiştir' : 'Klasör seç');
         const lastAuto = storage.load('fsLastAuto');
         set('fsLast', lastAuto ? new Date(lastAuto).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Henüz yok');
         const pick = document.getElementById('btnFsPick');
-        if (pick) pick.style.display = fsSupported ? '' : 'none';
-        ['btnFsNow', 'btnFsPhotos'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !has; });
+        if (pick) pick.style.display = (fsSupported || window.AndroidApp) ? '' : 'none';
+        ['btnFsNow', 'btnFsPhotos'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !has && !window.AndroidApp; });
         const bar = document.getElementById('fsBar');
         if (bar) bar.style.display = has && !ok && (app.settings.autoBackup || app.settings.savePhotos) ? 'flex' : 'none';
         const note = document.getElementById('fsNote');
@@ -1645,13 +1675,24 @@ const DEFAULT_SETTINGS = {
                        : '<b>Klasör seç</b>\'e basın, telefonda yeni bir klasör oluşturun (ör. Belgeler/GeoDash) ve "Bu klasörü kullan"a dokunun. Uygulama yedeği ve evrakları oraya kendisi yazar.')
                 : (isIOS()
                     ? '<b>iPhone / iPad:</b> Safari, sitelerin telefona kendiliğinden dosya yazmasına izin vermiyor. Yedek için <b>Yedek al</b> → <b>Dosyalar\'a Kaydet</b>; evrak için evraktaki paylaş simgesi → <b>Resmi Kaydet</b> kullanın.'
-                    : (window.AndroidApp ? 'Açıksa evraklar ve günde bir yedek telefonun <b>İndirilenler/GeoDash</b> klasörüne kendiliğinden kaydedilir. Geri yüklemek için "Geri yükle" ile oradaki yedek dosyasını seçin.' : 'Bu tarayıcı klasör seçmeyi desteklemiyor. Açıksa evraklar ve günde bir yedek telefonun <b>İndirilenler (Download)</b> klasörüne iner. Klasör seçmek için Chrome kullanın.'));
+                    : (window.AndroidApp ? 'Seçili klasörde: <b>GeoDash_Yedek_Son.json</b> (en güncel), <b>Yedekler/</b> (günlük kopyalar, son 14 gün), <b>Evraklar/</b> (kayıt başına fotoğraflar). Klasör seçmezseniz telefonun <b>İndirilenler/GeoDash</b> klasörü kullanılır. Geri yüklemek için "Geri yükle" ile GeoDash_Yedek_Son.json dosyasını seçin.' : 'Bu tarayıcı klasör seçmeyi desteklemiyor. Açıksa evraklar ve günde bir yedek telefonun <b>İndirilenler (Download)</b> klasörüne iner. Klasör seçmek için Chrome kullanın.'));
         }
     }
     function setupPhoneBackup() {
         document.getElementById('btnFsPick').onclick = fsPick;
-        document.getElementById('btnFsNow').onclick = () => runAutoBackup(true);
-        document.getElementById('btnFsPhotos').onclick = exportAllPhotos;
+        document.getElementById('btnFsNow').onclick = () => window.AndroidApp ? androidBackupNow(false) : runAutoBackup(true);
+        document.getElementById('btnFsPhotos').onclick = () => window.AndroidApp ? androidExportPhotos() : exportAllPhotos();
+        if (window.AndroidApp) {
+            // Chrome'daki gibi: değişiklik olunca en geç 10 dakikada bir, uygulama arka plana geçince de yedekle
+            setInterval(() => {
+                const last = Number(storage.load('fsLastAuto') || 0);
+                if (app.settings.autoBackup && app.backupDirty && Date.now() - last >= AUTO_EVERY_MS) androidBackupNow(true);
+            }, 60000);
+            document.addEventListener('visibilitychange', () => {
+                const last = Number(storage.load('fsLastAuto') || 0);
+                if (document.hidden && app.settings.autoBackup && app.backupDirty && Date.now() - last >= 60000) androidBackupNow(true);
+            });
+        }
         document.getElementById('btnFsConnect').onclick = async () => {
             if (await fsEnsure(true)) { notify('Yedek klasörüne bağlanıldı', 'success'); scheduleAutoBackup(1000); }
             else notify('İzin verilmedi', 'warning');
@@ -4261,7 +4302,7 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
     }
 
     // Satır içi düğmeler için tek bir genel nesne (tema adlarıyla çakışmaz)
-    window.GeoDashPro = { app, selectRecord, deleteNote, logContact, quickAction };
+    window.GeoDashPro = { app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow };
     // Blogger gibi sayfalarda betik, sayfa yüklendikten sonra da çalışabilir
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

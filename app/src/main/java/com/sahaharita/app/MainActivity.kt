@@ -82,9 +82,50 @@ class MainActivity : ComponentActivity() {
             if (CallerId.state(this) == "on") {
                 toast("Arayanı tanı açıldı. Listenizdeki bir müşteri aradığında bilgileri bildirimle gelecek.")
                 ensureNotificationPermission()
+            } else {
+                // Bazı telefonlar (özellikle Samsung) izin penceresini göstermiyor: ayarlardan seçtir
+                showCallerIdSettingsHelp()
             }
             web.evaluateJavascript("window.AndroidApp && AndroidApp.refreshCallerId()", null)
         }
+
+    private val folderPicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            try {
+                FileStore.setTree(this, uri)
+                toast("Yedek klasörü seçildi: " + FileStore.folderName(this))
+                web.evaluateJavascript("window.GeoDashPro && (GeoDashPro.updateFsUI(), GeoDashPro.androidBackupNow(true));", null)
+            } catch (e: Exception) {
+                toast("Bu klasöre yazma izni alınamadı, başka bir klasör seçin")
+            }
+        }
+
+    fun pickFolder() {
+        try {
+            folderPicker.launch(FileStore.treeUri(this))
+        } catch (e: Exception) {
+            toast("Klasör seçici açılamadı")
+        }
+    }
+
+    private fun showCallerIdSettingsHelp() {
+        AlertDialog.Builder(this)
+            .setTitle("Ayarlardan seçmeniz gerekiyor")
+            .setMessage("Telefonunuz izni bu ekrandan vermiyor. Açılacak ayarlarda:\n\n• Samsung: \"Arayan kimliği ve spam koruması uygulaması\" (ya da \"Arayan kimliği ve spam uygulaması\")\n• Diğer telefonlar: \"Arayan kimliği ve spam uygulaması\"\n\nbölümüne girip GeoDash Pro'yu seçin, sonra uygulamaya geri dönün.")
+            .setPositiveButton("Ayarları aç") { _, _ ->
+                val intents = listOf(
+                    Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+                    Intent(Settings.ACTION_SETTINGS)
+                )
+                for (i in intents) {
+                    try { startActivity(i); return@setPositiveButton } catch (_: Exception) {}
+                }
+                toast("Ayarlar açılamadı")
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
 
     private var pageLoaded = false
     private var pendingOpenUid: String? = null

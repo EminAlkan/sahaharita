@@ -109,6 +109,10 @@
         }
     };
 
+    // WebView'deki klasör seçici çalışmıyor: gizle, sayfa Android klasör seçicisini kullansın
+    try { Object.defineProperty(window, 'showDirectoryPicker', { value: undefined, configurable: true, writable: true }); } catch (e) {}
+    try { window.showDirectoryPicker = undefined; } catch (e) {}
+
     // Uygulama zaten "yüklü": PWA yükleme düğmeleri ve iPhone bandı görünmesin
     try { Object.defineProperty(navigator, 'standalone', { get: function () { return true; }, configurable: true }); } catch (e) {}
 
