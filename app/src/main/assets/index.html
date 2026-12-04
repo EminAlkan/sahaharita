@@ -912,6 +912,15 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="ios-note" id="iosNote"><b>iPhone / iPad:</b> Safari, bir süre kullanılmayan sitelerin verisini silebilir. Verinizi korumak için (1) Paylaş simgesi → <b>Ana Ekrana Ekle</b> ile uygulamayı ana ekrana ekleyin, (2) haftada bir <b>Yedek al</b> ile dosyayı Dosyalar'a veya iCloud'a kaydedin.</div>
             </div>
 
+            <div class="card" id="syncCard" style="display:none">
+                <div class="card-title"><i class="bi bi-arrow-left-right"></i> Telefonlar arası eşitleme</div>
+                <div class="set-row"><div class="set-label"><b>Yan yana eşitle</b><small>İki telefonu yan yana getirip ikisinde de Eşitle'ye dokunun. Durumlar, notlar ve takipler karşılıklı birleşir. Veri internete çıkmaz; telefonlar Bluetooth / Wi-Fi ile doğrudan bağlanır.</small></div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSync"><i class="bi bi-arrow-left-right"></i> Eşitle</button></div>
+                <div class="set-row"><div class="set-label"><b>Ekip kodu</b><small id="syncCodeState">Yalnızca aynı ekip kodunu giren telefonlar birbirini görür</small></div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnSyncCode"><i class="bi bi-key"></i> Değiştir</button></div>
+                <div class="kv"><span>Son eşitleme</span><b id="syncLast">Henüz yok</b></div>
+            </div>
+
             <div class="card">
                 <div class="card-title"><i class="bi bi-folder2-open"></i> Telefona otomatik yedek</div>
                 <div class="set-row"><div class="set-label"><b>Yedek klasörü</b><small id="fsDirName">Seçilmedi</small></div>
@@ -1957,6 +1966,8 @@ const DEFAULT_SETTINGS = {
         safe(applySettings, 'ayarlar uygula');
         safe(getUserLocation, 'konum');
         safe(loadSavedData, 'veriler');
+        // Eşitleme: açılıştaki hal temel alınır, bundan sonraki her değişiklik zamanlanır
+        safe(() => { recSigs = storage.load('sigs'); if (!recSigs) { skipMt = true; trackChanges(); skipMt = false; } }, 'eşitleme');
         app.photosReady = loadPhotos().then(() => {
             if (app.photoUid && isActive('detailModal')) renderPhotos(app.photoUid);
         }).catch(e => { console.warn(e); app.photosLoaded = true; });
@@ -2294,6 +2305,7 @@ const DEFAULT_SETTINGS = {
         notify(esc(r.unvan) + ' alındı', 'success', { action: { label: 'Geri al', fn: () => {
             r.status = prev.status; r.alindiAt = prev.alindiAt; r.followUp = prev.followUp;
             r.noteLog = (r.noteLog || []).filter(n => n.id !== alindiNoteId);
+            (r._delNotes = r._delNotes || []).push(alindiNoteId);
             logActivity(uid, 'Alındı işareti geri alındı', 'status');
             saveData(); filter(true);
         } } });
@@ -3281,6 +3293,7 @@ const DEFAULT_SETTINGS = {
         const ok = await dialog({ title: 'Not silinsin mi?', message: 'Bu işlem geri alınamaz.', confirmText: 'Sil', danger: true });
         if (!ok) return;
         r.noteLog = r.noteLog.filter(n => n.id !== noteId);
+        (r._delNotes = r._delNotes || []).push(noteId);
         logActivity(r._uid, 'Bir not silindi', 'note');
         saveData();
         renderNotes();
@@ -4171,10 +4184,113 @@ const DEFAULT_SETTINGS = {
     function flushSave() {
         clearTimeout(saveTimer);
         saveTimer = null;
+        trackChanges();
         storage.save('records', app.allRecords);
         storage.save('activities', app.activities);
         savePhotos();
         if (window.AndroidApp && AndroidApp.syncReminders) AndroidApp.syncReminders(app.allRecords, app.settings);
+    }
+
+    /* ===== TELEFONLAR ARASI EŞİTLEME (Android: yan yana, internetsiz) =====
+       Her kaydın son değişme zamanı (_mt) tutulur. Birleştirmede alanlar için yeni olan kazanır,
+       notlar ve geçmiş birleştirilir, silinen notlar (_delNotes) geri gelmez.
+       Kayıtlar ID'ye göre eşleşir (ID yoksa iç kimlikle). Evrak fotoğrafları eşitlenmez. */
+    let recSigs = null, skipMt = false;
+    function strHash(s) {
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0).toString(36) + ':' + s.length;
+    }
+    function recSig(r) {
+        const o = Object.assign({}, r);
+        delete o.distanceKm; delete o._mt;
+        return strHash(JSON.stringify(o));
+    }
+    function trackChanges() {
+        if (!recSigs) recSigs = storage.load('sigs') || {};
+        const now = Date.now(), next = {};
+        app.allRecords.forEach(r => {
+            const h = recSig(r), old = recSigs[r._uid];
+            if (old !== undefined && old !== h && !skipMt) r._mt = now;
+            next[r._uid] = h;
+        });
+        recSigs = next;
+        storage.save('sigs', next);
+    }
+    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim'];
+    function syncKey(r) { const k = idKey(r); return k ? 'id:' + k : 'uid:' + r._uid; }
+    function syncFieldsJson(r) { const o = {}; SYNC_FIELDS.forEach(f => { o[f] = r[f] === undefined ? null : r[f]; }); return JSON.stringify(o); }
+    function syncSnapshot() {
+        flushSave();
+        return JSON.stringify({
+            app: 'GeoDashPro-sync', v: 1, at: Date.now(),
+            records: app.allRecords.map(r => { const o = Object.assign({}, r); delete o.distanceKm; return o; }),
+            activities: app.activities
+        });
+    }
+    function syncMerge(peer) {
+        if (!peer || peer.app !== 'GeoDashPro-sync' || !Array.isArray(peer.records)) throw new Error('Diğer telefondan gelen veri okunamadı');
+        const local = new Map();
+        app.allRecords.forEach(r => local.set(syncKey(r), r));
+        const uidMap = {};
+        let added = 0, updated = 0, notes = 0;
+        peer.records.forEach(p0 => {
+            const p = normalizeRecord(JSON.parse(JSON.stringify(p0)));
+            const key = syncKey(p);
+            const l = local.get(key);
+            if (!l) {
+                if (app.allRecords.some(x => x._uid === p._uid)) p._uid = newId();
+                p.distanceKm = null;
+                if (!Array.isArray(p._delNotes)) p._delNotes = [];
+                app.allRecords.push(p);
+                local.set(key, p);
+                uidMap[p0._uid] = p._uid;
+                added++;
+                return;
+            }
+            uidMap[p0._uid] = l._uid;
+            const before = syncFieldsJson(l) + '\u0002' + JSON.stringify((l.noteLog || []).map(n => n.id));
+            // Alanlar: en son değiştirilen kazanır (eşitse içeriğe göre sabit seçim, iki telefon aynı sonuca varır)
+            const lt = l._mt || 0, pt = p._mt || 0;
+            const peerWins = pt > lt || (pt === lt && syncFieldsJson(p) > syncFieldsJson(l));
+            if (peerWins) { SYNC_FIELDS.forEach(f => { if (p[f] !== undefined) l[f] = p[f]; }); }
+            l._mt = Math.max(lt, pt);
+            // Notlar: birleşim, silinenler hariç
+            const del = new Set([].concat(l._delNotes || [], p._delNotes || []));
+            const seen = new Set(), merged = [];
+            const localCount = (l.noteLog || []).filter(n => n && !del.has(n.id)).length;
+            [].concat(l.noteLog || [], p.noteLog || []).forEach(n => {
+                if (!n || del.has(n.id)) return;
+                const k2 = (n.date || '') + '\u0001' + String(n.text || '').trim();
+                if (seen.has('i' + n.id) || seen.has('t' + k2)) return;
+                seen.add('i' + n.id); seen.add('t' + k2);
+                merged.push(n);
+            });
+            merged.sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+            if (merged.length > localCount) notes += merged.length - localCount;
+            l.noteLog = merged;
+            l._delNotes = [...del].sort();
+            if (syncFieldsJson(l) + '\u0002' + JSON.stringify((l.noteLog || []).map(n => n.id)) !== before) updated++;
+        });
+        // Aktivite geçmişi (arama, WhatsApp, durum değişiklikleri) birleştirilir
+        Object.keys(peer.activities || {}).forEach(pu => {
+            const lu = uidMap[pu];
+            if (!lu) return;
+            const list = app.activities[lu] || (app.activities[lu] = []);
+            const have = new Set(list.map(a => a.time + '|' + a.text));
+            (peer.activities[pu] || []).forEach(a => {
+                const k = a.time + '|' + a.text;
+                if (!have.has(k)) { list.push(a); have.add(k); }
+            });
+            list.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+        });
+        skipMt = true;
+        try { calculateDistances(); markerSig = ''; flushSave(); } finally { skipMt = false; }
+        app.backupDirty = true;
+        filter(true);
+        updateBackupBar();
+        if (app.selectedRecord && isActive('detailModal')) { renderNotes(); renderActivity(app.selectedRecord._uid); }
+        return { added, updated, notes, total: app.allRecords.length };
     }
 
     async function exportData() {
@@ -4468,7 +4584,7 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
     }
 
     // Satır içi düğmeler için tek bir genel nesne (tema adlarıyla çakışmaz)
-    window.GeoDashPro = { app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow };
+    window.GeoDashPro = { app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow, syncSnapshot, syncMerge };
     // Blogger gibi sayfalarda betik, sayfa yüklendikten sonra da çalışabilir
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

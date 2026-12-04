@@ -152,6 +152,28 @@ class MainActivity : ComponentActivity() {
             .show()
     }
 
+    lateinit var sync: NearbySync
+    private var syncPermCallback: ((Boolean) -> Unit)? = null
+    private val syncPermission =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+            val ok = res.values.all { it }
+            syncPermCallback?.invoke(ok)
+            syncPermCallback = null
+        }
+
+    fun requestSyncPermissions(cb: (Boolean) -> Unit) {
+        val need = NearbySync.permissions().filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (need.isEmpty()) { cb(true); return }
+        syncPermCallback = cb
+        syncPermission.launch(need.toTypedArray())
+    }
+
+    fun evalJs(js: String) {
+        runOnUiThread { if (::web.isInitialized) web.evaluateJavascript(js, null) }
+    }
+
     private var pageLoaded = false
     private var pendingOpenUid: String? = null
 
@@ -186,6 +208,7 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(root)
 
+        sync = NearbySync(this)
         setupWebView()
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(START_URL)
@@ -209,6 +232,7 @@ class MainActivity : ComponentActivity() {
         val assetLoader = WebViewAssetLoader.Builder()
             .setDomain(HOST)
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/sync/", WebViewAssetLoader.InternalStoragePathHandler(this, File(filesDir, "sync").apply { mkdirs() }))
             .build()
 
         with(web.settings) {
@@ -421,6 +445,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (::sync.isInitialized) sync.stop()
         web.destroy()
         super.onDestroy()
     }

@@ -128,6 +128,25 @@ class Bridge(private val activity: MainActivity) {
         activity.runOnUiThread { activity.requestCallerId() }
     }
 
+    // ----- Telefonlar arası eşitleme -----
+    @JavascriptInterface
+    fun syncInfo(): String = activity.sync.info()
+
+    @JavascriptInterface
+    fun startSync() = activity.runOnUiThread { activity.sync.start() }
+
+    @JavascriptInterface
+    fun changeSyncCode() = activity.runOnUiThread { activity.sync.askCode() }
+
+    @JavascriptInterface
+    fun syncSnapshot(json: String) = activity.sync.sendSnapshot(json)
+
+    @JavascriptInterface
+    fun syncMerged(resultJson: String) = activity.runOnUiThread { activity.sync.merged(resultJson) }
+
+    @JavascriptInterface
+    fun syncFailed(message: String) = activity.runOnUiThread { activity.sync.fail("Kayıtlar birleştirilemedi: $message") }
+
     @JavascriptInterface
     fun openExternal(url: String) {
         activity.runOnUiThread { activity.openExternal(url) }

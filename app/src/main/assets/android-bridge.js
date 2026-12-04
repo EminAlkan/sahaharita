@@ -40,6 +40,31 @@
             } catch (e) { console.warn('Arayan listesi güncellenemedi', e); }
         },
 
+        /* ----- Telefonlar arası eşitleme ----- */
+        provideSnapshot: function () {
+            try { Android.syncSnapshot(window.GeoDashPro.syncSnapshot()); }
+            catch (e) { Android.syncFailed(String(e && e.message || e)); }
+        },
+        onPeerData: function () {
+            fetch('/sync/peer.json?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (r) { if (!r.ok) throw new Error('veri okunamadı (' + r.status + ')'); return r.json(); })
+                .then(function (data) { Android.syncMerged(JSON.stringify(window.GeoDashPro.syncMerge(data))); })
+                .catch(function (e) { Android.syncFailed(String(e && e.message || e)); });
+        },
+        refreshSync: function () {
+            var card = document.getElementById('syncCard');
+            if (!card) return;
+            card.style.display = '';
+            var info = {};
+            try { info = JSON.parse(Android.syncInfo()); } catch (e) {}
+            document.getElementById('syncCodeState').textContent = info.hasCode
+                ? 'Ayarlandı. Diğer telefonda da aynı kod olmalı.'
+                : 'Henüz yok. İlk eşitlemede sorulur; iki telefona da aynı kodu yazın.';
+            document.getElementById('syncLast').textContent = info.last
+                ? new Date(info.last).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                : 'Henüz yok';
+        },
+
         /* Ayarlar'daki "Arayanı tanı" satırını günceller */
         refreshCallerId: function () {
             var row = document.getElementById('callerIdRow');
@@ -190,6 +215,11 @@
             if (Android.overlayState() === 'on') Android.previewCallerId(); else Android.requestOverlay();
         };
         window.AndroidApp.refreshCallerId();
+        var sb = document.getElementById('btnSync');
+        if (sb) sb.onclick = function () { Android.startSync(); };
+        var sc = document.getElementById('btnSyncCode');
+        if (sc) sc.onclick = function () { Android.changeSyncCode(); };
+        window.AndroidApp.refreshSync();
     });
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) window.AndroidApp.refreshCallerId();
