@@ -94,6 +94,24 @@ button{font-family:inherit}
 .set-btns.three{grid-template-columns:repeat(3,1fr)}
 .set-btns.three .btn{padding:.65rem .3rem;font-size:.78rem;gap:.35rem}
 
+/* Gelişmiş filtre (katlanır panel) */
+.adv-btn{flex:0 0 auto;position:relative;width:40px;height:40px;border:1px solid var(--border);background:var(--bg-secondary);border-radius:var(--radius-md);color:var(--text-secondary);font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.adv-btn.open{border-color:var(--primary);color:var(--primary-dark);background:var(--primary-50)}
+.adv-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.adv-btn b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:.62rem;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid #fff}
+.adv-btn.on b{display:flex}
+.adv-panel{display:none;flex-direction:column;gap:.45rem;padding:.6rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-secondary)}
+.adv-panel.open{display:flex;animation:fadeIn .15s ease}
+.adv-row{display:grid;grid-template-columns:62px 1fr 1fr;gap:.35rem;align-items:center}
+.adv-row>label{font-size:.66rem;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px;line-height:1.2}
+.adv-row input,.adv-row select{width:100%;min-width:0;padding:.45rem .5rem;font-size:.8rem;border:1px solid var(--border-light);border-radius:8px;background:#fff;font-family:inherit;color:var(--text-primary);min-height:36px}
+.adv-row select{grid-column:span 2}
+.adv-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin:-.1rem 0 .1rem calc(62px + .35rem)}
+.adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:#fff;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
+.adv-quick button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.adv-foot{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--text-tertiary);font-weight:600}
+.adv-foot button{border:none;background:none;color:var(--danger);font-weight:800;font-size:.76rem;cursor:pointer;padding:.2rem 0}
+
 /* Bilgi çubukları (yedek / iOS) */
 .info-bar{display:none;align-items:center;gap:.65rem;padding:.6rem .7rem;border-radius:var(--radius-md);font-size:.78rem;line-height:1.35;font-weight:500}
 .info-bar>i{font-size:1.15rem;flex-shrink:0}
@@ -558,14 +576,31 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <input type="search" id="searchInput" placeholder="Ara..." aria-label="Kayıt ara" autocomplete="off" />
                     <button type="button" class="search-clear" id="btnSearchClear" aria-label="Aramayı temizle"><i class="bi bi-x-lg"></i></button>
                 </div>
-                <select id="filterIlce" class="form-select" aria-label="İlçe filtresi" style="display:none;">
-                    <option value="">İlçe</option>
-                </select>
                 <select id="sortSel" class="form-select" aria-label="Sıralama">
                     <option value="distance">Mesafe</option>
                     <option value="name">A-Z</option>
                     <option value="follow">Takip</option>
                 </select>
+                <button type="button" class="adv-btn" id="btnAdv" style="display:none" title="Filtrele" aria-label="Filtrele" aria-expanded="false"><i class="bi bi-funnel"></i><b id="advCount">0</b></button>
+            </div>
+            <div class="adv-panel" id="advPanel">
+                <div class="adv-row" id="advRowIlce"><label for="filterIlce">İlçe</label>
+                    <select id="filterIlce" class="form-select" aria-label="İlçe filtresi"><option value="">Tümü</option></select></div>
+                <div class="adv-row" id="advRowStatu"><label for="advStatu">Statü</label>
+                    <select id="advStatu" aria-label="Statü filtresi"><option value="">Tümü</option></select></div>
+                <div class="adv-row" id="advRowGecis"><label>Geçiş tarihi</label>
+                    <input type="date" id="advGFrom" aria-label="Geçiş tarihi başlangıç" />
+                    <input type="date" id="advGTo" aria-label="Geçiş tarihi bitiş" /></div>
+                <div class="adv-quick" id="advGQuick">
+                    <button type="button" data-q="m1">Son 1 ay</button>
+                    <button type="button" data-q="m3">Son 3 ay</button>
+                    <button type="button" data-q="y0">Bu yıl</button>
+                    <button type="button" data-q="y1">Geçen yıl</button>
+                </div>
+                <div class="adv-row" id="advRowTuketim"><label>Tüketim</label>
+                    <input type="number" id="advTMin" inputmode="decimal" placeholder="En az" aria-label="Tüketim en az" />
+                    <input type="number" id="advTMax" inputmode="decimal" placeholder="En çok" aria-label="Tüketim en çok" /></div>
+                <div class="adv-foot"><span id="advInfo"></span><button type="button" id="btnAdvClear"><i class="bi bi-x-circle"></i> Filtreleri temizle</button></div>
             </div>
             <input type="hidden" id="filterStatus" value="all" />
             <div class="fchips" id="filterChips" role="tablist" aria-label="Durum filtresi">
@@ -2105,6 +2140,7 @@ const DEFAULT_SETTINGS = {
         sc.onclick = () => { si.value = ''; sc.classList.remove('show'); filter(); si.focus(); };
 
         document.getElementById('filterIlce').onchange = filter;
+        setupAdv();
         document.getElementById('sortSel').onchange = (e) => setSetting('sort', e.target.value);
         document.getElementById('btnExport').onclick = exportData;
         document.getElementById('btnReport').onclick = () => { closeSheet('settingsModal'); openReport(); };
@@ -2261,6 +2297,120 @@ const DEFAULT_SETTINGS = {
             logActivity(uid, 'Alındı işareti geri alındı', 'status');
             saveData(); filter(true);
         } } });
+    }
+
+    /* ===== GELİŞMİŞ FİLTRE: ilçe, statü, geçiş tarihi, tüketim ===== */
+    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '' };
+    let adv = Object.assign({}, ADV_DEFAULT);
+    function trDateKey(s) {
+        s = String(s == null ? '' : s).trim();
+        let m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
+        if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+        return '';
+    }
+    function trNum(s) {
+        s = String(s == null ? '' : s).trim().replace(/\s/g, '');
+        if (!s) return NaN;
+        if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+        else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        return parseFloat(s);
+    }
+    function advActiveCount() {
+        return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
+            ((adv.gFrom || adv.gTo) ? 1 : 0) + ((adv.tMin !== '' || adv.tMax !== '') ? 1 : 0);
+    }
+    function applyAdv(list) {
+        const min = adv.tMin === '' ? null : Number(adv.tMin), max = adv.tMax === '' ? null : Number(adv.tMax);
+        return list.filter(r => {
+            if (adv.statu && String(r.statu || '').trim() !== adv.statu) return false;
+            if (adv.gFrom || adv.gTo) {
+                const k = trDateKey(r.gecis);
+                if (!k || (adv.gFrom && k < adv.gFrom) || (adv.gTo && k > adv.gTo)) return false;
+            }
+            if (min !== null || max !== null) {
+                const v = trNum(r.tuketim);
+                if (isNaN(v) || (min !== null && v < min) || (max !== null && v > max)) return false;
+            }
+            return true;
+        });
+    }
+    function populateAdv() {
+        const statuSel = document.getElementById('advStatu');
+        const counts = new Map();
+        let hasG = false, hasT = false;
+        app.allRecords.forEach(r => {
+            const k = String(r.statu || '').trim();
+            if (k) counts.set(k, (counts.get(k) || 0) + 1);
+            if (!hasG && trDateKey(r.gecis)) hasG = true;
+            if (!hasT && !isNaN(trNum(r.tuketim))) hasT = true;
+        });
+        const names = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'tr'));
+        const sig = names.map(n => n + ':' + counts.get(n)).join('|');
+        if (statuSel.dataset.sig !== sig) {
+            statuSel.innerHTML = '<option value="">Tümü</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)} (${counts.get(n)})</option>`).join('');
+            statuSel.dataset.sig = sig;
+        }
+        if (adv.statu && !counts.has(adv.statu)) adv.statu = '';
+        statuSel.value = adv.statu;
+        document.getElementById('advRowStatu').style.display = names.length ? '' : 'none';
+        document.getElementById('advRowGecis').style.display = hasG ? '' : 'none';
+        document.getElementById('advGQuick').style.display = hasG ? '' : 'none';
+        document.getElementById('advRowTuketim').style.display = hasT ? '' : 'none';
+        const hasIlce = document.getElementById('advRowIlce').style.display !== 'none';
+        document.getElementById('btnAdv').style.display = (hasIlce || names.length || hasG || hasT) ? '' : 'none';
+        document.getElementById('advGFrom').value = adv.gFrom;
+        document.getElementById('advGTo').value = adv.gTo;
+        document.getElementById('advTMin').value = adv.tMin;
+        document.getElementById('advTMax').value = adv.tMax;
+        const n = advActiveCount();
+        const btn = document.getElementById('btnAdv');
+        btn.classList.toggle('on', n > 0);
+        document.getElementById('advCount').textContent = n;
+        document.getElementById('advInfo').textContent = n ? n + ' filtre açık' : '';
+        document.getElementById('btnAdvClear').style.visibility = n ? 'visible' : 'hidden';
+        const q = advQuickRange();
+        document.querySelectorAll('#advGQuick button').forEach(b => b.classList.toggle('active', !!q[b.dataset.q] && q[b.dataset.q][0] === adv.gFrom && q[b.dataset.q][1] === adv.gTo));
+    }
+    function advQuickRange() {
+        const d = new Date(), y = d.getFullYear(), t = todayStr();
+        const back = m => { const x = new Date(); x.setMonth(x.getMonth() - m); return dayOf(x); };
+        return { m1: [back(1), t], m3: [back(3), t], y0: [y + '-01-01', y + '-12-31'], y1: [(y - 1) + '-01-01', (y - 1) + '-12-31'] };
+    }
+    function saveAdv() { storage.save('adv', adv); filter(); }
+    function setupAdv() {
+        adv = Object.assign({}, ADV_DEFAULT, storage.load('adv') || {});
+        const panel = document.getElementById('advPanel'), btn = document.getElementById('btnAdv');
+        btn.onclick = () => {
+            const open = !panel.classList.contains('open');
+            panel.classList.toggle('open', open);
+            btn.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        document.getElementById('advStatu').onchange = e => { adv.statu = e.target.value; saveAdv(); };
+        document.getElementById('advGFrom').onchange = e => { adv.gFrom = e.target.value; saveAdv(); };
+        document.getElementById('advGTo').onchange = e => { adv.gTo = e.target.value; saveAdv(); };
+        const num = v => { const n = trNum(v); return isNaN(n) ? '' : String(n); };
+        document.getElementById('advTMin').onchange = e => { adv.tMin = num(e.target.value); saveAdv(); };
+        document.getElementById('advTMax').onchange = e => { adv.tMax = num(e.target.value); saveAdv(); };
+        ['advGFrom', 'advGTo'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('click', () => { try { if (el.showPicker) el.showPicker(); } catch (e) {} });
+        });
+        document.getElementById('advGQuick').addEventListener('click', e => {
+            const b = e.target.closest('button[data-q]');
+            if (!b) return;
+            const r = advQuickRange()[b.dataset.q];
+            if (adv.gFrom === r[0] && adv.gTo === r[1]) { adv.gFrom = ''; adv.gTo = ''; }
+            else { adv.gFrom = r[0]; adv.gTo = r[1]; }
+            saveAdv();
+        });
+        document.getElementById('btnAdvClear').onclick = () => {
+            adv = Object.assign({}, ADV_DEFAULT);
+            document.getElementById('filterIlce').value = '';
+            saveAdv();
+        };
     }
 
     /* ===== FİLTRE ===== */
@@ -2749,7 +2899,7 @@ const DEFAULT_SETTINGS = {
             sel.value = names.includes(cur) ? cur : '';
             sel.dataset.sig = sig;
         }
-        sel.style.display = names.length ? '' : 'none';
+        document.getElementById('advRowIlce').style.display = names.length ? '' : 'none';
     }
 
     // keep === true: veri değişti, listedeki konum korunur. Aksi halde (arama/filtre) liste başa döner.
@@ -2772,6 +2922,8 @@ const DEFAULT_SETTINGS = {
         });
 
         if (il) app.filteredRecords = app.filteredRecords.filter(r => String(r.ilce || '').trim() === il);
+        app.filteredRecords = applyAdv(app.filteredRecords);
+        populateAdv();
 
         const byDist = (a, b) => {
             if (a.distanceKm === null && b.distanceKm === null) return 0;
@@ -2846,7 +2998,8 @@ const DEFAULT_SETTINGS = {
         const n = app.filteredRecords.length;
         const sortLbl = { distance: 'mesafeye göre', name: 'ada göre', follow: 'takip tarihine göre' }[app.settings.sort] || '';
         const st = document.getElementById('filterStatus').value;
-        return `<div class="list-head"><span>${n} kayıt</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
+        const fc = advActiveCount();
+        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
     }
 
     function renderRecords(keep) {
