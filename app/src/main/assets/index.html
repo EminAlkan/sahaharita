@@ -455,6 +455,8 @@ input[type=date],input[type=time]{min-height:46px}
 .notification i{font-size:1.15rem;flex-shrink:0}
 .notification span{flex:1}
 .notification.success i{color:#4ade80}.notification.warning i{color:#fbbf24}.notification.error i{color:#f87171}
+.notif-x{border:none;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:9px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;padding:0}
+.notif-x:active{background:rgba(255,255,255,.3)}
 .notif-act{border:none;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.8rem;padding:.4rem .75rem;border-radius:9px;cursor:pointer;flex-shrink:0}
 
 /* ===== DUYARLI ===== */
@@ -479,7 +481,7 @@ input[type=date],input[type=time]{min-height:46px}
 .modal-header{border-radius:22px 22px 0 0;padding-top:1.1rem}
 .modal-header::before{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.45)}
 .form-input,.form-select,.form-textarea{font-size:16px}
-.notification{top:72px;bottom:auto;left:.75rem;right:.75rem;transform:none;max-width:none;animation:toastTop .3s cubic-bezier(.4,0,.2,1)}
+.notification{top:calc(.4rem + env(safe-area-inset-top));bottom:auto;left:.6rem;right:.6rem;transform:none;max-width:none;padding:.6rem .5rem .6rem .9rem;animation:toastTop .3s cubic-bezier(.4,0,.2,1)}
 .map-controls-top-left{left:.7rem;top:.7rem}
 .map-controls-right{top:.7rem;right:.7rem}
 .map-legend{bottom:.8rem;left:.7rem}
@@ -2454,8 +2456,12 @@ const DEFAULT_SETTINGS = {
     }
 
     function updateFilterCounts() {
-        const c = { all: app.allRecords.length, today: todayItems().length, alindi: 0, ziyaret: 0, bekliyor: 0, istemiyor: 0, default: 0 };
-        app.allRecords.forEach(r => { if (c[r.status] !== undefined) c[r.status]++; });
+        const list = app.countBase || app.allRecords, t = todayStr();
+        const c = { all: list.length, today: 0, alindi: 0, ziyaret: 0, bekliyor: 0, istemiyor: 0, default: 0 };
+        list.forEach(r => {
+            if (c[r.status] !== undefined) c[r.status]++;
+            if (r.followUp && r.followUp.date && r.followUp.date <= t) c.today++;
+        });
         Object.keys(c).forEach(k => { const el = document.getElementById('cnt-' + k); if (el) el.textContent = c[k]; });
     }
 
@@ -2942,18 +2948,23 @@ const DEFAULT_SETTINGS = {
         const st = document.getElementById('filterStatus').value;
         const t = todayStr();
 
-        app.filteredRecords = app.allRecords.filter(r => {
-            if (st === 'today') { if (!(r.followUp && r.followUp.date && r.followUp.date <= t)) return false; }
-            else if (st !== 'all' && r.status !== st) return false;
+        // Önce arama + ilçe + gelişmiş filtre (durum çiplerindeki sayılar bu listeden sayılır)
+        let base = app.allRecords.filter(r => {
             if (!tokens.length) return true;
             const hay = fold([r.id, r.unvan, r.tel, r.mobil, r.adres, r.ilce, r.statu, (r.noteLog || []).map(n => n.text).join(' ')].join(' '));
             const digits = (String(r.tel) + ' ' + String(r.mobil)).replace(/\D/g, '');
             return tokens.every(tk => hay.includes(tk) || (/^\d{3,}$/.test(tk) && digits.includes(tk)));
         });
-
-        if (il) app.filteredRecords = app.filteredRecords.filter(r => String(r.ilce || '').trim() === il);
-        app.filteredRecords = applyAdv(app.filteredRecords);
+        if (il) base = base.filter(r => String(r.ilce || '').trim() === il);
+        base = applyAdv(base);
+        app.countBase = base;
         populateAdv();
+
+        // Sonra durum çipi
+        app.filteredRecords = base.filter(r => {
+            if (st === 'today') return !!(r.followUp && r.followUp.date && r.followUp.date <= t);
+            return st === 'all' || r.status === st;
+        });
 
         const byDist = (a, b) => {
             if (a.distanceKm === null && b.distanceKm === null) return 0;
@@ -4628,8 +4639,19 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
             b.onclick = () => { div.remove(); opts.action.fn(); };
             div.appendChild(b);
         }
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'notif-x';
+        x.setAttribute('aria-label', 'Bildirimi kapat');
+        x.innerHTML = '<i class="bi bi-x-lg"></i>';
+        x.onclick = (e) => { e.stopPropagation(); div.remove(); };
+        div.appendChild(x);
+        // Yukarı kaydırınca da kapanır
+        let sy = null;
+        div.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
+        div.addEventListener('touchend', e => { if (sy !== null && sy - e.changedTouches[0].clientY > 25) div.remove(); sy = null; });
         (document.getElementById('gdRoot') || document.body).appendChild(div);
-        setTimeout(() => div.remove(), opts && opts.action ? 6500 : 3600);
+        setTimeout(() => div.remove(), opts && opts.action ? 6500 : 3000);
     }
 
     // Satır içi düğmeler için tek bir genel nesne (tema adlarıyla çakışmaz)
