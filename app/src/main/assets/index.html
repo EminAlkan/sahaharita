@@ -49,6 +49,7 @@ button{font-family:inherit}
 .hdr-btn{position:relative;background:rgba(255,255,255,.12);border:none;color:#fff;width:40px;height:40px;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;transition:var(--transition)}
 .hdr-btn:hover{background:rgba(255,255,255,.22)}
 .hdr-btn:active{transform:scale(.94);background:rgba(255,255,255,.26)}
+.hdr-btn.fon::after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#60a5fa;border:2px solid var(--navy)}
 .hdr-btn.warn::after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#f59e0b;border:2px solid var(--navy)}
 @media (max-width:1024px){.mobile-header{display:flex}.app-layout{padding-top:60px}}
 
@@ -534,7 +535,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
     <div class="mobile-header-buttons">
         <button class="hdr-btn install-ui" id="btnHeaderInstall" title="Uygulamayı yükle" aria-label="Uygulamayı yükle"><i class="bi bi-download"></i></button>
         <button class="hdr-btn" id="btnHeaderBackup" title="Yedek al" aria-label="Yedek al"><i class="bi bi-shield-check"></i></button>
-        <button class="hdr-btn" id="btnHeaderSettings" title="Ayarlar" aria-label="Ayarlar"><i class="bi bi-gear"></i></button>
+        <button class="hdr-btn" id="btnHeaderFilter" title="Filtrele" aria-label="Filtrele"><i class="bi bi-funnel"></i></button>
+        <button class="hdr-btn" id="btnHeaderSearch" title="Ara" aria-label="Ara"><i class="bi bi-search"></i></button>
     </div>
 </div>
 
@@ -895,6 +897,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="card-title"><i class="bi bi-shield-check"></i> Veri ve yedek</div>
                 <div class="kv"><span>Kayıt sayısı</span><b id="infoCount">0</b></div>
                 <div class="kv"><span>Evrak sayısı</span><b id="infoPhotos">0</b></div>
+                <div class="kv"><span>Numara bildirimi (toplam)</span><b id="infoNumFix">0</b></div>
                 <div class="kv"><span>Son yedek</span><b id="infoBackup">-</b></div>
                 <div class="kv"><span>Kalıcı depolama</span><b id="infoPersist">-</b></div>
                 <div class="kv"><span>Tarayıcı hafızası</span><b id="infoStorage">-</b></div>
@@ -1306,6 +1309,7 @@ const DEFAULT_SETTINGS = {
         const photoCount = Object.values(app.photos).reduce((s, l) => s + (l ? l.length : 0), 0);
         document.getElementById('infoCount').textContent = app.allRecords.length;
         document.getElementById('infoPhotos').textContent = photoCount;
+        document.getElementById('infoNumFix').textContent = numFixList('').length;
         const last = storage.load('lastBackup');
         document.getElementById('infoBackup').textContent = last ? new Date(last).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Hiç alınmadı';
         let used = storageUsage(), quota = STORAGE_LIMIT_CHARS;
@@ -2164,7 +2168,17 @@ const DEFAULT_SETTINGS = {
         document.getElementById('btnHeaderBackup').onclick = backupData;
         document.getElementById('btnSideBackup').onclick = backupData;
         document.getElementById('btnBackupBar').onclick = backupData;
-        document.getElementById('btnHeaderSettings').onclick = openSettings;
+        // Üst çubuk: arama ve filtre (Ayarlar alttaki menüde)
+        document.getElementById('btnHeaderSearch').onclick = () => {
+            navTo('list');
+            setTimeout(() => { const si = document.getElementById('searchInput'); si.focus(); try { si.select(); } catch (e) {} }, 260);
+        };
+        document.getElementById('btnHeaderFilter').onclick = () => {
+            navTo('list');
+            const panel = document.getElementById('advPanel'), btn = document.getElementById('btnAdv');
+            if (!panel.classList.contains('open')) btn.click();
+            document.getElementById('recordsList').scrollTop = 0;
+        };
         document.getElementById('btnSideSettings').onclick = openSettings;
         document.getElementById('btnIosDismiss').onclick = () => { storage.save('iosDismissed', true); showIosBanner(); };
 
@@ -2255,12 +2269,14 @@ const DEFAULT_SETTINGS = {
     const num = String(val).trim();
     if (!num) { notify('Yeni numarayı yazın', 'warning'); return; }
 
-    const msg = '*' + r.id + '*\n' + r.unvan + '\n*Yeni numara:* ' + num;
+    const oldNum = String(r.mobil || r.tel || '').trim();
+    const msg = '*' + r.id + '*\n' + r.unvan + (oldNum && oldNum !== num ? '\n*Eski numara:* ' + oldNum : '') + '\n*Yeni numara:* ' + num;
     const team = getFormattedPhoneLink(app.settings.teamWa, 'wa');
     const url = (team !== '#' ? team : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
 
     document.getElementById('fieldTel').value = num;
-    logActivity(r._uid, 'Hatalı numara bildirildi: ' + num, 'info');
+    logActivity(r._uid, 'Hatalı numara bildirildi: ' + num, 'numfix', { oldNum: oldNum, newNum: num });
+    notify('Numara bildirimi kaydedildi (toplam ' + numFixList('').length + ')', 'success');
     window.location.href = url;
 }
   
@@ -2381,6 +2397,8 @@ const DEFAULT_SETTINGS = {
         btn.classList.toggle('on', n > 0);
         document.getElementById('advCount').textContent = n;
         document.getElementById('advInfo').textContent = n ? n + ' filtre açık' : '';
+        const hf = document.getElementById('btnHeaderFilter');
+        if (hf) hf.classList.toggle('fon', n > 0);
         document.getElementById('btnAdvClear').style.visibility = n ? 'visible' : 'hidden';
         const q = advQuickRange();
         document.querySelectorAll('#advGQuick button').forEach(b => b.classList.toggle('active', !!q[b.dataset.q] && q[b.dataset.q][0] === adv.gFrom && q[b.dataset.q][1] === adv.gTo));
@@ -3299,9 +3317,9 @@ const DEFAULT_SETTINGS = {
         renderNotes();
     }
 
-    function logActivity(uid, text, kind) {
+    function logActivity(uid, text, kind, extra) {
         if (!app.activities[uid]) app.activities[uid] = [];
-        app.activities[uid].push({ time: new Date().toISOString(), text: text, kind: kind || 'info' });
+        app.activities[uid].push(Object.assign({ time: new Date().toISOString(), text: text, kind: kind || 'info' }, extra || {}));
         if (app.selectedRecord && app.selectedRecord._uid === uid) renderActivity(uid);
         saveData();
         if (kind === 'call' || kind === 'wa') updateRecordRow(uid);
@@ -3341,6 +3359,9 @@ const DEFAULT_SETTINGS = {
 
         r.mobil = document.getElementById('fieldTel').value;
         r.adres = document.getElementById('fieldAdres').value.trim();
+
+        // Açıklama (not) girildiyse ve durum hâlâ "Belirsiz" ise "Ziyaret edildi" yap
+        if (document.getElementById('fieldNotes').value.trim() && document.getElementById('fieldStatus').value === 'default') setStatus('ziyaret');
 
         const prevStatus = r.status;
         r.status = document.getElementById('fieldStatus').value;
@@ -4339,6 +4360,11 @@ const DEFAULT_SETTINGS = {
         if (dayData.length) ws2['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: dayData.length, c: 4 } }) };
         XLSX.utils.book_append_sheet(wb, ws2, 'Günlük Notlar');
 
+        const nf = numFixList('').map(x => ({ TARIH: new Date(x.time).toLocaleString('tr-TR'), ID: x.r.id, UNVAN: x.r.unvan, ESKI_NUMARA: x.oldNum, YENI_NUMARA: x.newNum }));
+        const ws3 = XLSX.utils.json_to_sheet(nf.length ? nf : [{ TARIH: '', ID: '', UNVAN: '', ESKI_NUMARA: '', YENI_NUMARA: '' }]);
+        ws3['!cols'] = [{ wch: 20 }, { wch: 8 }, { wch: 28 }, { wch: 16 }, { wch: 16 }];
+        XLSX.utils.book_append_sheet(wb, ws3, 'Numara Bildirimleri');
+
         let name = await dialog({ title: 'Excel dosyası adı', message: 'İndirilecek dosyanın adını girin.', input: true, defaultValue: app.fileName || `GeoDash_${todayStr()}`, confirmText: 'İndir', icon: 'file-earmark-excel' });
         if (name === null || name === false) return;
         name = String(name).trim().replace(/\.xlsx$/i, '').replace(/[\\/:*?"<>|]/g, '_') || 'GeoDash';
@@ -4414,8 +4440,23 @@ const DEFAULT_SETTINGS = {
             counts: { alindi: completed, ziyaret: cnt('ziyaret'), bekliyor: cnt('bekliyor'), istemiyor: cnt('istemiyor'), default: cnt('default') },
             totalKm, avgKm: withDist.length ? totalKm / withDist.length : 0,
             alindiIn, notes, fu: todayItems(), calls, was, calledPeople: called.size, waPeople: waSet.size,
+            numFix: numFixList(key), numFixAll: numFixList('').length,
             byDay, activeDays
         };
+    }
+
+    // Numara güncelleme bildirimleri (ekibe WhatsApp ile gönderilenler). key: dönem öneki ('' = tümü)
+    function numFixList(key) {
+        const byUid = new Map(app.allRecords.map(r => [r._uid, r]));
+        const out = [];
+        Object.keys(app.activities).forEach(uid => (app.activities[uid] || []).forEach(a => {
+            const legacy = typeof a.text === 'string' && a.text.indexOf('Hatalı numara bildirildi: ') === 0;
+            if (a.kind !== 'numfix' && !legacy) return;
+            if (key && !inPeriod(dayOf(a.time), key)) return;
+            const r = byUid.get(uid) || { id: '-', unvan: 'Silinmiş kayıt', ilce: '' };
+            out.push({ time: a.time, r, oldNum: a.oldNum || '', newNum: a.newNum || String(a.text).replace('Hatalı numara bildirildi: ', '') });
+        }));
+        return out.sort((a, b) => String(b.time).localeCompare(String(a.time)));
     }
 
     const REP_LIST_MAX = 60;
@@ -4463,6 +4504,9 @@ const DEFAULT_SETTINGS = {
                 ${li(rep.alindiIn, x => `<li><span class="t">${x.time}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}${x.r.ilce ? ' (' + esc(x.r.ilce) + ')' : ''}</li>`) || '<div class="rep-empty">Bu dönemde alınan kayıt yok.</div>'}</div>
             <div class="card"><div class="card-title"><i class="bi bi-chat-left-text"></i> Notlar (${rep.notes.length})</div>
                 ${li(rep.notes, x => `<li><span class="t">${rep.multiDay ? esc(fmtDate(x.date)) + ' ' : ''}[${esc(x.r.id)}]</span>${esc(x.r.unvan)}: ${esc(x.text)}</li>`) || '<div class="rep-empty">Bu dönemde not alınmadı.</div>'}</div>
+            <div class="card"><div class="card-title"><i class="bi bi-telephone-x"></i> Numara güncelleme bildirimleri (${rep.numFix.length})</div>
+                ${rep.multiDay && repState.period === 'all' ? '' : `<div class="kv" style="margin-top:-.3rem"><span>Tüm zamanlar toplamı</span><b>${rep.numFixAll}</b></div>`}
+                ${li(rep.numFix, x => `<li><span class="t">${esc(new Date(x.time).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}: ${x.oldNum ? esc(x.oldNum) + ' → ' : ''}<b>${esc(x.newNum)}</b></li>`) || '<div class="rep-empty">Bu dönemde numara bildirimi yok.</div>'}</div>
             <div class="card"><div class="card-title"><i class="bi bi-pie-chart"></i> Güncel durum dağılımı</div>${bars}</div>
             <div class="card"><div class="card-title"><i class="bi bi-calendar-check"></i> Bugünün takipleri (${rep.fu.length})</div>
                 ${li(rep.fu, r => `<li><span class="t">${esc(r.followUp.time || '')}</span>[${esc(r.id)}] ${esc(r.unvan)} · ${r.followUp.type === 'ara' ? 'Arama' : 'Ziyaret'}</li>`) || '<div class="rep-empty">Takip yok.</div>'}</div>
@@ -4501,6 +4545,7 @@ ${line}
 Alınan              : ${rep.alindiIn.length}
 Arama               : ${rep.calls} (${rep.calledPeople} kişi)
 WhatsApp            : ${rep.was} (${rep.waPeople} kişi)
+Numara bildirimi    : ${rep.numFix.length} (tüm zamanlar: ${rep.numFixAll})
 Not                 : ${rep.notes.length}${rep.multiDay ? `\nAktif gün           : ${rep.activeDays}` : ''}
 
 GÜNCEL DURUM
@@ -4523,6 +4568,10 @@ ${alindi.length ? alindi.join('\n') : 'Alınan kayıt yok.'}
 NOTLAR (${notes.length})
 ${line}
 ${notes.length ? notes.join('\n') : 'Not alınmadı.'}
+
+NUMARA GÜNCELLEME BİLDİRİMLERİ (${rep.numFix.length})
+${line}
+${rep.numFix.length ? rep.numFix.map(x => `- ${new Date(x.time).toLocaleString('tr-TR')}  [${x.r.id}] ${x.r.unvan}: ${x.oldNum ? x.oldNum + ' -> ' : ''}${x.newNum}`).join('\n') : 'Bildirim yok.'}
 
 BUGÜNÜN TAKİPLERİ (${fu.length})
 ${line}

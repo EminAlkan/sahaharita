@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
     private fun askOverlay() {
         AlertDialog.Builder(this)
             .setTitle("Arayan bilgisi ekranın üstünde açılsın mı?")
-            .setMessage("Müşteri aradığında ünvanı, durumu, takibi ve son notu arama ekranının üstünde bir kartta gösterilir.\n\nAçılan ekranda GeoDash Pro için \"Diğer uygulamaların üzerinde göster\" iznini açın.")
+            .setMessage("Müşteriyi aradığınızda ya da müşteri sizi aradığında ünvanı, durumu, takibi ve son notu arama ekranının üstünde bir kartta gösterilir; bilgiler aramanın altında kalmaz.\n\nAçılan ekranda GeoDash Pro için \"Diğer uygulamaların üzerinde göster\" iznini açın.")
             .setPositiveButton("Aç") { _, _ -> requestOverlay() }
             .setNegativeButton("Sadece bildirim yeter", null)
             .show()
@@ -150,6 +150,47 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton("Vazgeç", null)
             .show()
+    }
+
+    // ----- Doğrudan arama: tuş takımı açılmadan arar, müşteri kartını arama ekranının üstünde gösterir -----
+    private var pendingCallUri: Uri? = null
+    private var askOverlayOnResume = false
+    private val callPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val u = pendingCallUri
+            pendingCallUri = null
+            if (!granted) getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("callDenied", true).apply()
+            if (u != null) { if (granted) startCall(u) else openExternal(u.toString()) }
+        }
+
+    private fun placeCall(uri: Uri) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+            startCall(uri); return
+        }
+        if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("callDenied", false)) {
+            openExternal(uri.toString()); return   // izin verilmediyse eskisi gibi tuş takımı açılır
+        }
+        pendingCallUri = uri
+        callPermission.launch(Manifest.permission.CALL_PHONE)
+    }
+
+    private fun startCall(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_CALL, uri))
+        } catch (e: Exception) {
+            openExternal(uri.toString()); return
+        }
+        val number = uri.schemeSpecificPart ?: return
+        val rec = CallerId.find(this, number) ?: return
+        if (CallerOverlay.canShow(this)) {
+            web.postDelayed({ CallerOverlay.show(this, rec, number, outgoing = true) }, 1500)
+        } else {
+            val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+            if (!prefs.getBoolean("askedOverlayCall", false)) {
+                prefs.edit().putBoolean("askedOverlayCall", true).apply()
+                askOverlayOnResume = true
+            }
+        }
     }
 
     lateinit var sync: NearbySync
@@ -262,6 +303,7 @@ class MainActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.host == HOST) return false
+                if (url.scheme == "tel") { placeCall(url); return true }
                 // tel:, mailto:, wa.me, Google Haritalar vb. telefonun kendi uygulamasında açılır
                 openExternal(url.toString())
                 return true
@@ -437,6 +479,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        if (askOverlayOnResume) {
+            askOverlayOnResume = false
+            askOverlay()
+        }
     }
 
     override fun onPause() {

@@ -53,7 +53,7 @@ object CallerOverlay {
         }
 
     @SuppressLint("ClickableViewAccessibility")
-    fun show(context: Context, o: JSONObject, number: String, preview: Boolean = false) {
+    fun show(context: Context, o: JSONObject, number: String, preview: Boolean = false, outgoing: Boolean = false) {
         if (!canShow(context)) return
         handler.post {
             hide(context)
@@ -79,7 +79,7 @@ object CallerOverlay {
                 setPadding(dp(app, 16), dp(app, 10), dp(app, 6), dp(app, 10))
             }
             head.addView(
-                text(app, if (preview) "GeoDash · Önizleme" else "GeoDash · Arayan müşteri  ·  $number", 12f, 0xCCFFFFFF.toInt(), lines = 1),
+                text(app, when { preview -> "GeoDash · Önizleme"; outgoing -> "GeoDash · Aranan müşteri  ·  $number"; else -> "GeoDash · Arayan müşteri  ·  $number" }, 12f, 0xCCFFFFFF.toInt(), lines = 1),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
             val close = TextView(app).apply {
