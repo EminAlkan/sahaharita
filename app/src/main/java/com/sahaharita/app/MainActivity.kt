@@ -476,8 +476,14 @@ class MainActivity : ComponentActivity() {
         web.saveState(outState)
     }
 
+    // Pil: arka planda sayfanın zamanlayıcıları (hatırlatma kontrolü, yedek kontrolü vb.) durdurulur.
+    // Birkaç saniye beklenir ki çıkarken başlayan otomatik yedek tamamlansın.
+    private val pauseTimersTask = Runnable { if (::web.isInitialized) web.pauseTimers() }
+
     override fun onResume() {
         super.onResume()
+        web.removeCallbacks(pauseTimersTask)
+        web.resumeTimers()
         web.onResume()
         if (askOverlayOnResume) {
             askOverlayOnResume = false
@@ -487,6 +493,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         web.onPause()
+        web.postDelayed(pauseTimersTask, 4000)
         super.onPause()
     }
 

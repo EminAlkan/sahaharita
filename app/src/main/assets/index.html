@@ -1971,6 +1971,15 @@ const DEFAULT_SETTINGS = {
         safe(setupPhoneBackup, 'telefon yedeği');
         safe(applySettings, 'ayarlar uygula');
         safe(getUserLocation, 'konum');
+        // Pil: uygulama arka plandayken / ekran kapalıyken GPS'i kapat, dönünce yeniden aç
+        document.addEventListener('visibilitychange', () => {
+            if (!('geolocation' in navigator)) return;
+            if (document.hidden) {
+                if (app.watchPositionId !== null) { navigator.geolocation.clearWatch(app.watchPositionId); app.watchPositionId = null; }
+            } else {
+                getUserLocation();
+            }
+        });
         safe(loadSavedData, 'veriler');
         // Eşitleme: açılıştaki hal temel alınır, bundan sonraki her değişiklik zamanlanır
         safe(() => { recSigs = storage.load('sigs'); if (!recSigs) { skipMt = true; trackChanges(); skipMt = false; } }, 'eşitleme');
