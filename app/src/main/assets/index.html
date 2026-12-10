@@ -712,6 +712,10 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <label class="form-label">Adres</label>
                         <textarea id="fieldAdres" class="form-textarea" style="min-height:64px;" placeholder="Adres"></textarea>
                     </div>
+                    <div class="form-field">
+                        <label class="form-label">Toplam tüketim (kWh)</label>
+                        <input type="text" id="fieldTuketim" class="form-input" inputmode="decimal" placeholder="Örn. 1250" />
+                    </div>
                 </div>
 
                 <div class="card">
@@ -2509,7 +2513,7 @@ const DEFAULT_SETTINGS = {
     /* ===== Kaydedilmemiş değişiklik takibi ===== */
     function formSnap() {
         const v = id => String(document.getElementById(id).value || '').trim();
-        return ['fieldTel', 'fieldAdres', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes'].map(v).join('\u0001');
+        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes'].map(v).join('\u0001');
     }
     function isDirty() { return !!app.selectedRecord && app.formSnap !== null && formSnap() !== app.formSnap; }
     function updateDirtyUI() {
@@ -3073,7 +3077,8 @@ const DEFAULT_SETTINGS = {
         const sortLbl = { distance: 'mesafeye göre', name: 'ada göre', follow: 'takip tarihine göre' }[app.settings.sort] || '';
         const st = document.getElementById('filterStatus').value;
         const fc = advActiveCount();
-        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
+        const tk = sumTuketim(app.filteredRecords);
+        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}${tk.count ? ' · <span style="text-transform:none">Σ ' + fmtKwh(tk.sum) + '</span>' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
     }
 
     function renderRecords(keep) {
@@ -3214,6 +3219,7 @@ const DEFAULT_SETTINGS = {
         mm.textContent = meta.join('  ' + String.fromCharCode(183) + '  ');
         mm.style.display = meta.length ? '' : 'none';
         document.getElementById('fieldAdres').value = r.adres || '';
+        document.getElementById('fieldTuketim').value = r.tuketim || '';
 
         setStatus(r.status);
 
@@ -3403,6 +3409,7 @@ const DEFAULT_SETTINGS = {
 
         r.mobil = document.getElementById('fieldTel').value;
         r.adres = document.getElementById('fieldAdres').value.trim();
+        r.tuketim = document.getElementById('fieldTuketim').value.trim();
 
         // Açıklama (not) girildiyse ve durum hâlâ "Belirsiz" ise "Ziyaret edildi" yap
         if (document.getElementById('fieldNotes').value.trim() && document.getElementById('fieldStatus').value === 'default') setStatus('ziyaret');
@@ -4485,6 +4492,8 @@ const DEFAULT_SETTINGS = {
             totalKm, avgKm: withDist.length ? totalKm / withDist.length : 0,
             alindiIn, notes, fu: todayItems(), calls, was, calledPeople: called.size, waPeople: waSet.size,
             numFix: numFixList(key), numFixAll: numFixList('').length,
+            tukIn: sumTuketim(alindiIn.map(x => x.r)), tukAll: sumTuketim(all.filter(r => r.status === 'alindi')),
+            hasTuketim: all.some(r => !isNaN(trNum(r.tuketim))),
             byDay, activeDays
         };
     }
@@ -4502,6 +4511,14 @@ const DEFAULT_SETTINGS = {
         }));
         return out.sort((a, b) => String(b.time).localeCompare(String(a.time)));
     }
+
+    // Tüketim toplamı (Excel'deki "1.250,5" gibi Türkçe sayılar da okunur)
+    function sumTuketim(list) {
+        let sum = 0, count = 0;
+        (list || []).forEach(r => { const v = trNum(r && r.tuketim); if (!isNaN(v)) { sum += v; count++; } });
+        return { sum, count };
+    }
+    function fmtKwh(n) { return Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kWh'; }
 
     const REP_LIST_MAX = 60;
     function openReport() {
@@ -4542,6 +4559,9 @@ const DEFAULT_SETTINGS = {
                 <div class="rep-card blue"><div class="k">${when} arama</div><div class="v">${rep.calls}</div><div class="s">${rep.calledPeople} kişi · ${rep.was} WhatsApp</div></div>
                 <div class="rep-card"><div class="k">Toplam kayıt</div><div class="v">${rep.total}</div><div class="s">${rep.fu.length} güncel takip</div></div>
                 <div class="rep-card ok"><div class="k">Genel alındı</div><div class="v">${rep.completed}</div><div class="s">%${rep.rate} tamamlandı</div></div>
+                ${rep.hasTuketim ? `
+                <div class="rep-card ok"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${rep.tukIn.count} kayıt</div></div>
+                <div class="rep-card ok"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
             ${dayTable}
             <div class="card"><div class="card-title"><i class="bi bi-check2-circle"></i> Alınanlar (${rep.alindiIn.length})</div>
@@ -4586,7 +4606,7 @@ ${line}
 
 DÖNEM ÖZETİ
 ${line}
-Alınan              : ${rep.alindiIn.length}
+Alınan              : ${rep.alindiIn.length}${rep.hasTuketim ? `\nAlınan tüketim      : ${fmtKwh(rep.tukIn.sum)}` : ''}
 Arama               : ${rep.calls} (${rep.calledPeople} kişi)
 WhatsApp            : ${rep.was} (${rep.waPeople} kişi)
 Numara bildirimi    : ${rep.numFix.length} (tüm zamanlar: ${rep.numFixAll})
@@ -4595,7 +4615,7 @@ Not                 : ${rep.notes.length}${rep.multiDay ? `\nAktif gün         
 GÜNCEL DURUM
 ${line}
 Toplam Kayıt        : ${rep.total}
-Alındı              : ${rep.completed} (%${rep.rate})
+Alındı              : ${rep.completed} (%${rep.rate})${rep.hasTuketim ? `\nToplam alınan tük.  : ${fmtKwh(rep.tukAll.sum)}` : ''}
 Ziyaret Edildi      : ${rep.counts.ziyaret}
 Bekleyen            : ${rep.counts.bekliyor}
 İstemeyen           : ${rep.counts.istemiyor}
