@@ -91,7 +91,11 @@ button{font-family:inherit}
 .search-row{display:flex;gap:.4rem;align-items:center}
 .search-row .search-box{flex:1 1 110px;min-width:0}
 .search-row select.form-select{flex:0 0 auto;width:auto;max-width:92px;padding:.66rem .35rem;font-size:.78rem;font-weight:600;text-overflow:ellipsis}
-.search-row .search-box input{padding-right:2rem}
+.search-row .search-box input{padding-right:4.4rem}
+.search-row .search-clear{right:2.55rem}
+.kb-toggle{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);height:28px;min-width:38px;padding:0 .35rem;border:1px solid var(--border-light);background:#fff;color:var(--primary-dark);border-radius:8px;font-size:.68rem;font-weight:800;letter-spacing:.3px;cursor:pointer;font-family:inherit}
+.kb-toggle:active{background:var(--primary-50)}
+.search-box input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .set-btns.three{grid-template-columns:repeat(3,1fr)}
 .set-btns.three .btn{padding:.65rem .3rem;font-size:.78rem;gap:.35rem}
 
@@ -577,7 +581,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <div class="search-row">
                 <div class="search-box">
                     <i class="bi bi-search"></i>
-                    <input type="search" id="searchInput" placeholder="Ara..." aria-label="Kayıt ara" autocomplete="off" />
+                    <input type="search" id="searchInput" placeholder="Ara..." aria-label="Kayıt ara" autocomplete="off" inputmode="numeric" />
+                    <button type="button" class="kb-toggle" id="btnKbMode" aria-label="Klavye türünü değiştir">ABC</button>
                     <button type="button" class="search-clear" id="btnSearchClear" aria-label="Aramayı temizle"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <select id="sortSel" class="form-select" aria-label="Sıralama">
@@ -2164,6 +2169,25 @@ const DEFAULT_SETTINGS = {
             window.searchTimer = setTimeout(filter, 250);
         };
         sc.onclick = () => { si.value = ''; sc.classList.remove('show'); filter(); si.focus(); };
+
+        // Arama klavyesi: varsayılan rakam (ID / telefon), "ABC" ile harfe geçilir; seçim hatırlanır
+        const kb = document.getElementById('btnKbMode');
+        const applyKb = () => {
+            const num = (storage.load('searchKb') || 'num') === 'num';
+            si.setAttribute('inputmode', num ? 'numeric' : 'search');
+            si.placeholder = num ? 'ID veya numara ara...' : 'Ünvan, adres, not ara...';
+            kb.textContent = num ? 'ABC' : '123';
+            kb.title = num ? 'Harf klavyesine geç' : 'Rakam klavyesine geç';
+        };
+        applyKb();
+        kb.addEventListener('pointerdown', e => e.preventDefault()); // arama kutusu odağını kaybetmesin
+        kb.onclick = () => {
+            storage.save('searchKb', (storage.load('searchKb') || 'num') === 'num' ? 'txt' : 'num');
+            applyKb();
+            // Klavyenin yeni türle açılması için kutuyu yeniden odakla
+            si.blur();
+            setTimeout(() => si.focus(), 60);
+        };
 
         document.getElementById('filterIlce').onchange = filter;
         setupAdv();
