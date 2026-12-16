@@ -220,6 +220,11 @@ body.compact .record-title{margin-bottom:.15rem}
 .map-legend.collapsed .legend-head .chev{transform:rotate(180deg)}
 .legend-body{padding:.1rem .8rem .7rem}
 .map-legend.collapsed .legend-body{display:none}
+.pop-opts{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .6rem}
+.pop-opts label{display:flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--text-primary);padding:.45rem .55rem;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer}
+.pop-opts input{width:18px;height:18px;accent-color:var(--primary);flex-shrink:0}
+.legend-sep{font-size:.66rem;font-weight:800;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.4px;margin:.55rem 0 .35rem;border-top:1px solid var(--border);padding-top:.5rem}
+.legend-shape{width:14px;height:14px;flex-shrink:0}
 .legend-item{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem;font-weight:500;color:var(--text-secondary)}
 .legend-item:last-child{margin-bottom:0}
 .legend-dot{width:12px;height:12px;border-radius:50%}
@@ -655,6 +660,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="legend-item"><div class="legend-dot" style="background:#d97706;"></div><span>Bekliyor</span></div>
                 <div class="legend-item"><div class="legend-dot" style="background:#dc2626;"></div><span>İstemiyor</span></div>
                 <div class="legend-item"><div class="legend-dot" style="background:#94a3b8;"></div><span>Belirsiz</span></div>
+                <div id="legendStatu"></div>
             </div>
         </div>
     </div>
@@ -969,7 +975,27 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <select data-set="sort"><option value="distance">Mesafe</option><option value="name">Ünvan</option><option value="follow">Takip tarihi</option></select></div>
                 <div class="set-row"><div class="set-label"><b>Harita kümeleme</b><small>Yakın işaretleri tek balonda toplar</small></div>
                     <label class="switch"><input type="checkbox" data-set="cluster" /><span></span></label></div>
+                <div class="set-row"><div class="set-label"><b>Haritada statü</b><small>İşaretin ortasındaki şekil statüyü gösterir (renk ziyaret durumudur). Açıklaması haritanın sol altında.</small></div>
+                    <select data-set="statuShape"><option value="off">Gösterme</option><option value="shape">Şekille göster</option></select></div>
             </div>
+
+            <div class="card">
+                <div class="card-title"><i class="bi bi-chat-square-text"></i> Haritada konuma dokununca</div>
+                <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .6rem">Açılan balonda hangi bilgiler görünsün?</small>
+                <div class="pop-opts">
+                    <label><input type="checkbox" data-set="popId" /> ID</label>
+                    <label><input type="checkbox" data-set="popStatus" /> Ziyaret durumu</label>
+                    <label><input type="checkbox" data-set="popStatu" /> Statü</label>
+                    <label><input type="checkbox" data-set="popPhone" /> Telefon</label>
+                    <label><input type="checkbox" data-set="popAddr" /> İlçe / adres</label>
+                    <label><input type="checkbox" data-set="popGecis" /> Geçiş tarihi</label>
+                    <label><input type="checkbox" data-set="popTuketim" /> Tüketim</label>
+                    <label><input type="checkbox" data-set="popFollow" /> Takip</label>
+                    <label><input type="checkbox" data-set="popNote" /> Son not</label>
+                    <label><input type="checkbox" data-set="popDist" /> Mesafe</label>
+                </div>
+            </div>
+
 
             <div class="card">
                 <div class="card-title"><i class="bi bi-bell"></i> Takip</div>
@@ -1089,6 +1115,9 @@ const DEFAULT_SETTINGS = {
     speed: 40, roadFactor: 1.3,
     autoCrop: true, photoFilter: 'gray',
     teamWa: '',
+    statuShape: 'off',
+    popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
+    popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
     autoBackup: true, savePhotos: true
 };
     const STORAGE_LIMIT_CHARS = 5000000;
@@ -1263,6 +1292,7 @@ const DEFAULT_SETTINGS = {
         if (k === 'sort') { document.getElementById('sortSel').value = v; filter(); }
         else if (k === 'density') document.body.classList.toggle('compact', v === 'compact');
         else if (k === 'cluster') { rebuildMarkerLayer(); renderMarkers(); }
+        else if (k === 'statuShape') { markerSig = ''; renderMarkers(); updateLegendStatu(); }
         else if (k === 'autoCrop') document.getElementById('optCrop').checked = !!v;
         else if (k === 'photoFilter') document.getElementById('optFilter').value = v;
         else if (k === 'autoBackup' || k === 'savePhotos') { updateFsUI(); if (k === 'autoBackup' && v) { app.backupDirty = true; scheduleAutoBackup(1000); } }
@@ -2377,12 +2407,22 @@ const DEFAULT_SETTINGS = {
         if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
         return '';
     }
+    // Tüketim gibi sayıları okur. Türkçe (15.000,5) ve İngilizce (15,000.5) yazımı, "15.000" / "15,000" binlik
+    // ayırıcısını ve "kWh" ekini tanır. Excel'den sayı olarak gelen değerler olduğu gibi kullanılır.
     function trNum(s) {
-        s = String(s == null ? '' : s).trim().replace(/\s/g, '');
+        if (typeof s === 'number') return s;
+        s = String(s == null ? '' : s).trim().replace(/\s/g, '').replace(/kwh$/i, '');
         if (!s) return NaN;
-        if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-        else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
-        return parseFloat(s);
+        const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+        if (lc >= 0 && ld >= 0) {
+            s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else if (lc >= 0) {
+            s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+        } else if (ld >= 0) {
+            if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        }
+        const v = Number(s);
+        return isFinite(v) ? v : NaN;
     }
     function advActiveCount() {
         return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
@@ -2722,7 +2762,7 @@ const DEFAULT_SETTINGS = {
                         ilce: at(row, C.ilce),
                         statu: at(row, C.statu),
                         gecis: dateAt(row, C.gecis),
-                        tuketim: at(row, C.tuketim),
+                        tuketim: (C.tuketim >= 0 && typeof row[C.tuketim] === 'number') ? row[C.tuketim] : at(row, C.tuketim),
                         distanceKm: null
                     }));
                 }
@@ -3149,28 +3189,85 @@ const DEFAULT_SETTINGS = {
     /* ===== HARİTA İŞARETLERİ: ikon önbelleği + toplu ekleme + gerektiğinde çizim ===== */
     const iconCache = {};
     let markerSig = '';
-    function statusIcon(st) {
-        if (iconCache[st]) return iconCache[st];
+    // Statü şekilleri: işaretin ortasındaki beyaz şekil statüyü gösterir (renk = ziyaret durumu)
+    const SHAPE_NAMES = ['Yuvarlak', 'Kare', 'Üçgen', 'Baklava', 'Halka', 'Artı'];
+    function shapeSvg(i, color) {
+        const c = color || 'white';
+        return [
+            `<circle cx="12" cy="12" r="4.5" fill="${c}" opacity="0.95"/>`,
+            `<rect x="7.6" y="7.6" width="8.8" height="8.8" rx="1" fill="${c}"/>`,
+            `<path d="M12 6.6L17.6 16.4H6.4Z" fill="${c}"/>`,
+            `<path d="M12 6L18 12L12 18L6 12Z" fill="${c}"/>`,
+            `<circle cx="12" cy="12" r="4.3" fill="none" stroke="${c}" stroke-width="2.6"/>`,
+            `<path d="M10.4 6.5h3.2v3.9h3.9v3.2h-3.9v3.9h-3.2v-3.9H6.5v-3.2h3.9z" fill="${c}"/>`
+        ][i] || '';
+    }
+    let shapeMapSig = '', shapeMap = new Map();
+    // En çok görülen 5 statü: kare, üçgen, baklava, halka, artı. Statüsüz ve diğerleri: yuvarlak.
+    function statuShapes() {
+        const counts = new Map();
+        app.allRecords.forEach(r => { const k = String(r.statu || '').trim(); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
+        const names = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b, 'tr'));
+        const sig = names.join('|');
+        if (sig !== shapeMapSig) {
+            shapeMapSig = sig;
+            shapeMap = new Map(names.slice(0, 5).map((n, i) => [n, i + 1]));
+        }
+        return { map: shapeMap, names, others: names.length > 5 };
+    }
+    function shapeOf(r) {
+        if (app.settings.statuShape !== 'shape') return 0;
+        return statuShapes().map.get(String(r.statu || '').trim()) || 0;
+    }
+    function updateLegendStatu() {
+        const box = document.getElementById('legendStatu');
+        if (!box) return;
+        if (app.settings.statuShape !== 'shape') { box.innerHTML = ''; return; }
+        const s = statuShapes();
+        if (!s.names.length) { box.innerHTML = ''; return; }
+        const item = (i, label) => `<div class="legend-item"><svg class="legend-shape" viewBox="5 5 14 14">${shapeSvg(i, '#475569')}</svg><span>${esc(label)}</span></div>`;
+        box.innerHTML = '<div class="legend-sep">Statü</div>' +
+            [...s.map.entries()].map(([n, i]) => item(i, n)).join('') +
+            item(0, s.others ? 'Diğer / statüsüz' : 'Statüsüz');
+    }
+    function statusIcon(st, shape) {
+        shape = shape || 0;
+        const key = st + '|' + shape;
+        if (iconCache[key]) return iconCache[key];
         const color = STATUS[st].color;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42"><path fill="${color}" stroke="white" stroke-width="2" d="M12 0C5.373 0 0 5.373 0 12c0 8.438 12 24 12 24s12-15.563 12-24c0-6.627-5.373-12-12-12z"/><circle cx="12" cy="12" r="4.5" fill="white" opacity="0.95"/></svg>`;
-        return (iconCache[st] = L.icon({
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42"><path fill="${color}" stroke="white" stroke-width="2" d="M12 0C5.373 0 0 5.373 0 12c0 8.438 12 24 12 24s12-15.563 12-24c0-6.627-5.373-12-12-12z"/>${shapeSvg(shape)}</svg>`;
+        return (iconCache[key] = L.icon({
             iconUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
             iconSize: [28, 42], iconAnchor: [14, 42], popupAnchor: [0, -37]
         }));
     }
     function popupHtml(r) {
-        const color = STATUS[r.status].color;
+        const S = app.settings, color = STATUS[r.status].color;
         const phone = r.mobil || r.tel || '';
+        const chips = [];
+        if (S.popId) chips.push(`<span class="pop-chip">ID: ${esc(r.id)}</span>`);
+        if (S.popStatus) chips.push(`<span class="pop-chip" style="background:${color};color:#fff;">${STATUS[r.status].label}</span>`);
+        if (S.popStatu && r.statu) chips.push(`<span class="pop-chip">${esc(r.statu)}</span>`);
+        const lines = [];
+        if (S.popPhone && phone) lines.push(`<i class="bi bi-telephone"></i> ${esc(phone)}`);
+        if (S.popAddr && (r.ilce || r.adres)) lines.push(`<i class="bi bi-geo-alt"></i> ${esc([r.ilce, r.adres].filter(Boolean).join(' - '))}`);
+        if (S.popGecis && r.gecis) lines.push(`<i class="bi bi-calendar-event"></i> Geçiş: ${esc(r.gecis)}`);
+        if (S.popTuketim && r.tuketim !== '' && r.tuketim != null) {
+            const v = trNum(r.tuketim);
+            lines.push(`<i class="bi bi-lightning-charge"></i> ${isNaN(v) ? esc(r.tuketim) : fmtKwh(v)}`);
+        }
+        if (S.popFollow && r.followUp && r.followUp.date) lines.push(`<i class="bi ${r.followUp.type === 'ara' ? 'bi-telephone-fill' : 'bi-geo-alt-fill'}"></i> Takip: ${fmtDate(r.followUp.date)} ${esc(r.followUp.time || '')}`);
+        if (S.popNote && r.noteLog && r.noteLog.length) {
+            const n = [...r.noteLog].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+            const t = String(n.text || '');
+            lines.push(`<i class="bi bi-chat-left-text"></i> ${esc(t.length > 90 ? t.slice(0, 90) + '…' : t)}`);
+        }
+        if (S.popDist) lines.push(`<i class="bi bi-signpost-split"></i> ${fmtDist(r.distanceKm)}`);
         return `
             <div class="pop">
                 <div class="pop-title">${esc(r.unvan)}</div>
-                <div class="pop-row">
-                    <span class="pop-chip">ID: ${esc(r.id)}</span>
-                    <span class="pop-chip" style="background:${color};color:#fff;">${STATUS[r.status].label}</span>
-                </div>
-                ${phone ? `<div class="pop-line"><i class="bi bi-telephone"></i> ${esc(phone)}</div>` : ''}
-                ${(r.ilce || r.adres) ? `<div class="pop-line"><i class="bi bi-geo-alt"></i> ${esc([r.ilce, r.adres].filter(Boolean).join(' - '))}</div>` : ''}
-                <div class="pop-line"><i class="bi bi-signpost-split"></i> ${fmtDist(r.distanceKm)}</div>
+                ${chips.length ? `<div class="pop-row">${chips.join('')}</div>` : ''}
+                ${lines.map(l => `<div class="pop-line">${l}</div>`).join('')}
                 <div class="pop-acts">
                     <button type="button" class="call" onclick="GeoDashPro.quickAction('call','${r._uid}')" ${phone ? '' : 'disabled'}><i class="bi bi-telephone-fill"></i> Ara</button>
                     <button type="button" class="nav" onclick="GeoDashPro.quickAction('nav','${r._uid}')"><i class="bi bi-signpost-2-fill"></i> Yol tarifi</button>
@@ -3181,12 +3278,13 @@ const DEFAULT_SETTINGS = {
     function renderMarkers() {
         if (!app.markerCluster) return;
         // Aynı kayıtlar aynı durumdaysa haritayı yeniden çizme (arama yazarken hız)
-        const sig = app.filteredRecords.map(r => r._uid + r.status).join(',');
+        const sig = app.settings.statuShape + '#' + app.filteredRecords.map(r => r._uid + r.status + shapeOf(r)).join(',');
         if (sig === markerSig) return;
         markerSig = sig;
+        updateLegendStatu();
         app.markerCluster.clearLayers();
         const markers = app.filteredRecords.map(r => {
-            const m = L.marker([r.lat, r.lng], { icon: statusIcon(r.status), title: r.unvan });
+            const m = L.marker([r.lat, r.lng], { icon: statusIcon(r.status, shapeOf(r)), title: r.unvan });
             m.bindPopup(() => popupHtml(r));
             return m;
         });
