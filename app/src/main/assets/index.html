@@ -2852,6 +2852,14 @@ const DEFAULT_SETTINGS = {
         if (r.followUp === undefined) r.followUp = null;
         ['adres', 'ilce', 'statu', 'gecis', 'tuketim', 'tel', 'mobil', 'email'].forEach(k => { if (r[k] === undefined || r[k] === null) r[k] = ''; });
         if (r.distanceKm === undefined) r.distanceKm = null;
+        if (r.status === 'alindi' && !r.alindiAt) {
+            const n = (r.noteLog || []).filter(x => /^✅ Alındı - \d{1,2}:\d{2}/.test(String(x.text || '')) && /^\d{4}-\d{2}-\d{2}$/.test(x.date || ''))
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+            if (n) {
+                const d = n.date.split('-').map(Number), t = String(n.text).match(/(\d{1,2}):(\d{2})/);
+                r.alindiAt = new Date(d[0], d[1] - 1, d[2], Number(t[1]), Number(t[2])).toISOString();
+            }
+        }
         return r;
     }
 
@@ -2929,7 +2937,32 @@ const DEFAULT_SETTINGS = {
                     durum: opt(['DURUM', 'STATUS'], 7), not: opt(['NOT', 'AÇIKLAMA'], 8),
                     adres: getCol(['ADRES'], -1), ilce: getCol(['İLÇE', 'ILCE'], -1), statu: getCol(['STATÜ', 'STATU'], -1),
                     gecis: getCol(['GEÇİŞ TARİHİ', 'GECIS TARIHI', 'GEÇİŞ', 'GECIS'], -1),
-                    tuketim: getCol(['TOPLAM TÜKETİM', 'TOPLAM TUKETIM', 'TÜKETİM', 'TUKETIM'], -1)
+                    tuketim: getCol(['TOPLAM TÜKETİM', 'TOPLAM TUKETIM', 'TÜKETİM', 'TUKETIM'], -1),
+                    alindiAt: getCol(['ALINDI_TARIHI', 'ALINDI TARİHİ', 'ALINDI TARIHI', 'ALINMA TARİHİ'], -1),
+                    takip: getCol(['TAKIP', 'TAKİP'], -1)
+                };
+                // "17.12.2026 14:35" ya da Excel tarih hücresi -> ISO zaman
+                const dateTimeAt = (row, i) => {
+                    if (i < 0 || row[i] == null || row[i] === '') return null;
+                    const v = row[i];
+                    let y, mo, d, H = 12, M = 0;
+                    if (typeof v === 'number' && v > 20000) {
+                        const p = XLSX.SSF.parse_date_code(v);
+                        if (!p) return null;
+                        y = p.y; mo = p.m; d = p.d; H = p.H || 0; M = p.M || 0;
+                    } else {
+                        const m = String(v).trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})(?:[ T,]+(\d{1,2}):(\d{2}))?/);
+                        if (!m) return null;
+                        d = +m[1]; mo = +m[2]; y = +m[3];
+                        if (m[4] !== undefined) { H = +m[4]; M = +m[5]; }
+                    }
+                    const dt = new Date(y, mo - 1, d, H, M);
+                    return isNaN(dt) ? null : dt.toISOString();
+                };
+                // "Ziyaret 18.12.2026 14:00" / "Arama 18.12.2026" -> takip
+                const takipAt = (row, i) => {
+                    const m = at(row, i).match(/^(Arama|Ziyaret)\s+(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}:\d{2}))?/i);
+                    return m ? { type: /^arama/i.test(m[1]) ? 'ara' : 'ziyaret', date: m[4] + '-' + m[3] + '-' + m[2], time: m[5] || '' } : null;
                 };
                 const at = (row, i) => (i < 0 || row[i] == null) ? '' : String(row[i]).trim();
                 const dateAt = (row, i) => {
@@ -2972,6 +3005,8 @@ const DEFAULT_SETTINGS = {
                         statu: at(row, C.statu),
                         gecis: dateAt(row, C.gecis),
                         tuketim: (C.tuketim >= 0 && typeof row[C.tuketim] === 'number') ? row[C.tuketim] : at(row, C.tuketim),
+                        alindiAt: dateTimeAt(row, C.alindiAt),
+                        followUp: takipAt(row, C.takip),
                         distanceKm: null
                     }));
                 }
@@ -3013,6 +3048,8 @@ const DEFAULT_SETTINGS = {
             if (!ex.mobil && n.mobil) ex.mobil = n.mobil;
             if (!ex.adres && n.adres) ex.adres = n.adres;
             if (ex.status === 'default' && n.status !== 'default') ex.status = n.status;
+            if (!ex.alindiAt && n.alindiAt && ex.status === 'alindi') ex.alindiAt = n.alindiAt;
+            if (!ex.followUp && n.followUp) ex.followUp = n.followUp;
             const have = new Set((ex.noteLog || []).map(x => x.text.trim().toLocaleLowerCase('tr')));
             (n.noteLog || []).forEach(x => { if (x.text && !have.has(x.text.trim().toLocaleLowerCase('tr'))) { ex.noteLog.push(x); have.add(x.text.trim().toLocaleLowerCase('tr')); } });
             updated++;
@@ -4715,6 +4752,7 @@ const DEFAULT_SETTINGS = {
                 'GEÇİŞ TARİHİ': r.gecis || '',
                 'TOPLAM TÜKETİM': r.tuketim || '',
                 DURUM: STATUS[r.status].label,
+                ALINDI_TARIHI: r.alindiAt ? new Date(r.alindiAt).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
                 TAKIP: r.followUp && r.followUp.date ? (r.followUp.type === 'ara' ? 'Arama ' : 'Ziyaret ') + fmtDate(r.followUp.date) + ' ' + (r.followUp.time || '') : '',
                 ARAMA_SAYISI: ci.n,
                 SON_ARAMA: ci.last,
@@ -4724,7 +4762,7 @@ const DEFAULT_SETTINGS = {
         });
 
         const ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }];
+        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Kayıtlar');
 
