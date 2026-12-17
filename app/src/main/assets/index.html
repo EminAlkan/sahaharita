@@ -171,6 +171,23 @@ body.standalone .install-ui,body.standalone #iosBanner{display:none!important}
 .record-distance{font-weight:700;color:var(--primary-dark);font-size:.78rem;white-space:nowrap;background:var(--primary-50);border:1px solid var(--primary-100);padding:.3rem .65rem;border-radius:20px}
 .fu-chip{font-weight:700;color:var(--visited);background:rgba(124,58,237,.08);padding:.1rem .45rem;border-radius:6px}
 .fu-chip.late{color:var(--danger);background:rgba(220,38,38,.08)}
+.touch-chip{font-weight:700;color:var(--text-tertiary);background:var(--bg-tertiary);padding:.1rem .45rem;border-radius:6px}
+.touch-chip.old{color:#b45309;background:#fffbeb}
+.goal-bar{display:none;gap:.45rem}
+.goal-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.35rem .5rem;min-width:0}
+.goal-top{display:flex;justify-content:space-between;gap:.3rem;font-size:.66rem;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+.goal-top b{color:var(--text-primary);overflow:hidden;text-overflow:ellipsis}
+.goal-track{height:5px;background:var(--bg-tertiary);border-radius:3px;margin-top:.25rem;overflow:hidden}
+.goal-track i{display:block;height:100%;background:var(--primary);border-radius:3px;transition:width .3s}
+.goal-item.done{border-color:#bbf7d0;background:#f0fdf4}
+.goal-item.done .goal-track i{background:var(--success)}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.cs-grid button{display:flex;align-items:center;gap:.45rem;padding:.65rem .6rem;border:1.5px solid var(--border-light);background:#fff;border-radius:12px;font-weight:700;font-size:.8rem;color:var(--text-primary);cursor:pointer;text-align:left;font-family:inherit}
+.cs-grid button i{font-size:1.05rem;color:var(--primary)}
+.cs-grid button:active{transform:scale(.97)}
+.cs-grid button.ok{border-color:#bbf7d0;background:#f0fdf4}
+.cs-grid button.ok i{color:var(--success)}
+.cs-grid button.no i{color:var(--danger)}
 .contact-chip{font-weight:700;color:var(--text-secondary);background:var(--bg-tertiary);padding:.1rem .45rem;border-radius:6px}
 
 /* Listeden hızlı işlem */
@@ -611,6 +628,10 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <button type="button" data-q="y0">Bu yıl</button>
                     <button type="button" data-q="y1">Geçen yıl</button>
                 </div>
+                <div class="adv-row" id="advRowDist"><label for="advDist">Mesafe</label>
+                    <select id="advDist" aria-label="Mesafe filtresi"><option value="">Tümü</option><option value="0.5">500 m içinde</option><option value="1">1 km içinde</option><option value="2">2 km içinde</option><option value="5">5 km içinde</option><option value="10">10 km içinde</option></select></div>
+                <div class="adv-row" id="advRowTouch"><label for="advTouch">Son temas</label>
+                    <select id="advTouch" aria-label="Son temas filtresi"><option value="">Tümü</option><option value="7">7 günden eski</option><option value="14">14 günden eski</option><option value="30">30 günden eski</option><option value="none">Hiç temas yok</option></select></div>
                 <div class="adv-row" id="advRowTuketim"><label>Tüketim</label>
                     <input type="number" id="advTMin" inputmode="decimal" placeholder="En az" aria-label="Tüketim en az" />
                     <input type="number" id="advTMax" inputmode="decimal" placeholder="En çok" aria-label="Tüketim en çok" /></div>
@@ -626,6 +647,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <button class="fchip" data-f="istemiyor"><span class="dot"></span>Ret <b id="cnt-istemiyor">0</b></button>
                 <button class="fchip" data-f="default"><span class="dot"></span>Belirsiz <b id="cnt-default">0</b></button>
             </div>
+            <div class="goal-bar" id="goalBar"></div>
             <div class="today-bar" id="todayBar">
                 <button type="button" class="today-btn" id="btnTodayList"><i class="bi bi-calendar-check"></i> <span id="todayText">Bugün: 0 ziyaret, 0 arama</span></button>
                 <button type="button" class="today-btn route" id="btnTodayRoute" disabled="disabled" title="Bugünün ziyaretleri için en kısa rota"><i class="bi bi-signpost-split"></i> Rota</button>
@@ -915,6 +937,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="kv"><span>Kayıt sayısı</span><b id="infoCount">0</b></div>
                 <div class="kv"><span>Evrak sayısı</span><b id="infoPhotos">0</b></div>
                 <div class="kv"><span>Numara bildirimi (toplam)</span><b id="infoNumFix">0</b></div>
+                <div class="kv"><span>Rapor arşivi (eski listelerden)</span><b id="infoArchive">0</b></div>
                 <div class="kv"><span>Son yedek</span><b id="infoBackup">-</b></div>
                 <div class="kv"><span>Kalıcı depolama</span><b id="infoPersist">-</b></div>
                 <div class="kv"><span>Tarayıcı hafızası</span><b id="infoStorage">-</b></div>
@@ -1001,6 +1024,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="card-title"><i class="bi bi-bell"></i> Takip</div>
                 <div class="set-row"><div class="set-label"><b>Hatırlatıcılar</b><small>Planlanan saatte telefona bildirim gelir (uygulama kapalıyken de). Ayrıca o gün takip varsa sabah 08:30'da özet bildirimi.</small></div>
                     <label class="switch"><input type="checkbox" data-set="reminders" /><span></span></label></div>
+                <div class="set-row"><div class="set-label"><b>Görüşme sonrası hızlı kayıt</b><small>Uygulamadan arayıp geri dönünce sonucu (Ulaşılamadı, Tekrar ara, Randevu, Alındı...) tek dokunuşla kaydeder</small></div>
+                    <label class="switch"><input type="checkbox" data-set="callSheet" /><span></span></label></div>
                 <div class="set-row" id="callerIdRow" style="display:none"><div class="set-label"><b>Arayanı tanı</b><small id="callerIdState">Listedeki bir numara aradığında müşteri bilgileri gösterilir</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnCallerId"><i class="bi bi-telephone-inbound"></i> Aç</button></div>
                 <div class="set-row" id="overlayRow" style="display:none"><div class="set-label"><b>Ekranın üstünde göster</b><small id="overlayState">Arama gelince müşteri kartı arama ekranının üstünde açılır</small></div>
@@ -1011,6 +1036,16 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
     <input type="tel" data-set="teamWa" placeholder="05XX XXX XX XX" inputmode="tel" /></div>
             </div>
          
+
+            <div class="card">
+                <div class="card-title"><i class="bi bi-trophy"></i> Hedefler</div>
+                <div class="set-row"><div class="set-label"><b>Günlük alındı hedefi</b><small>Listenin üstünde ilerleme çubuğu gösterilir. 0 = kapalı</small></div>
+                    <input type="number" data-set="goalDay" data-num="data-num" min="0" max="999" step="1" inputmode="numeric" /></div>
+                <div class="set-row"><div class="set-label"><b>Aylık alındı hedefi</b></div>
+                    <input type="number" data-set="goalMonth" data-num="data-num" min="0" max="99999" step="1" inputmode="numeric" /></div>
+                <div class="set-row"><div class="set-label"><b>Aylık tüketim hedefi (kWh)</b><small>Bu ay alınan kayıtların toplam tüketimi</small></div>
+                    <input type="number" data-set="goalKwh" data-num="data-num" min="0" max="999999999" step="100" inputmode="numeric" /></div>
+            </div>
 
             <div class="card">
                 <div class="card-title"><i class="bi bi-calculator"></i> Hesaplamalar</div>
@@ -1075,6 +1110,30 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 </div>
 
 <!-- ONAY / GİRİŞ -->
+<!-- GÖRÜŞME SONRASI HIZLI KAYIT -->
+<div class="dialog-backdrop" id="callSheet">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="csTitle" style="max-width:400px;text-align:left">
+        <div style="display:flex;align-items:center;gap:.7rem">
+            <div class="dialog-icon" style="margin:0;width:44px;height:44px;font-size:1.2rem;flex-shrink:0"><i class="bi bi-telephone"></i></div>
+            <div style="flex:1;min-width:0"><h4 id="csTitle" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></h4><div id="csSub" style="font-size:.78rem;color:var(--text-tertiary);font-weight:600"></div></div>
+        </div>
+        <p style="margin:.75rem 0 .5rem;font-size:.86rem;font-weight:700;color:var(--text-secondary)">Görüşme nasıl geçti?</p>
+        <div class="cs-grid" id="csGrid">
+            <button type="button" data-o="ulasilamadi"><i class="bi bi-telephone-x"></i> Ulaşılamadı</button>
+            <button type="button" data-o="tekrar"><i class="bi bi-arrow-repeat"></i> Yarın tekrar ara</button>
+            <button type="button" data-o="randevu"><i class="bi bi-calendar-check"></i> Ziyaret randevusu</button>
+            <button type="button" data-o="olumlu"><i class="bi bi-hand-thumbs-up"></i> Olumlu, bekliyor</button>
+            <button type="button" data-o="istemiyor" class="no"><i class="bi bi-x-octagon"></i> İstemiyor</button>
+            <button type="button" data-o="alindi" class="ok"><i class="bi bi-check2-circle"></i> Alındı</button>
+        </div>
+        <textarea id="csNote" class="form-input" rows="2" placeholder="Kısa not (isteğe bağlı)" style="margin-top:.65rem;resize:none;min-height:0"></textarea>
+        <div class="dialog-actions" style="margin-top:.65rem">
+            <button type="button" class="btn btn-ghost" id="csSkip">Geç</button>
+            <button type="button" class="btn btn-primary" id="csOpen"><i class="bi bi-box-arrow-up-right"></i> Kaydı aç</button>
+        </div>
+    </div>
+</div>
+
 <div class="dialog-backdrop" id="dialog">
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
         <div class="dialog-icon" id="dlgIcon"><i class="bi bi-question-lg"></i></div>
@@ -1115,6 +1174,7 @@ const DEFAULT_SETTINGS = {
     speed: 40, roadFactor: 1.3,
     autoCrop: true, photoFilter: 'gray',
     teamWa: '',
+    goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
     statuShape: 'off',
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
@@ -1239,8 +1299,9 @@ const DEFAULT_SETTINGS = {
     window.addEventListener('popstate', () => {
         if (skipPop > 0) { skipPop--; return; }
         const crop = document.getElementById('cropModal'), dlg = document.getElementById('dialog');
-        if (crop.classList.contains('active') || dlg.classList.contains('active')) {
-            if (dlg.classList.contains('active')) closeDialog(null); else closeCropEditor();
+        const csEl = document.getElementById('callSheet');
+        if (crop.classList.contains('active') || dlg.classList.contains('active') || (csEl && csEl.classList.contains('active'))) {
+            if (dlg.classList.contains('active')) closeDialog(null); else if (csEl && csEl.classList.contains('active')) closeCallSheet(); else closeCropEditor();
             if (layers.length) { try { history.pushState({ gd: 'keep' }, ''); } catch (e) {} }
             return;
         }
@@ -1292,6 +1353,7 @@ const DEFAULT_SETTINGS = {
         if (k === 'sort') { document.getElementById('sortSel').value = v; filter(); }
         else if (k === 'density') document.body.classList.toggle('compact', v === 'compact');
         else if (k === 'cluster') { rebuildMarkerLayer(); renderMarkers(); }
+        else if (k === 'goalDay' || k === 'goalMonth' || k === 'goalKwh') updateGoalBar();
         else if (k === 'statuShape') { markerSig = ''; renderMarkers(); updateLegendStatu(); }
         else if (k === 'autoCrop') document.getElementById('optCrop').checked = !!v;
         else if (k === 'photoFilter') document.getElementById('optFilter').value = v;
@@ -1351,6 +1413,7 @@ const DEFAULT_SETTINGS = {
         document.getElementById('infoCount').textContent = app.allRecords.length;
         document.getElementById('infoPhotos').textContent = photoCount;
         document.getElementById('infoNumFix').textContent = numFixList('').length;
+        document.getElementById('infoArchive').textContent = (app.archive || []).length + ' kayıt';
         const last = storage.load('lastBackup');
         document.getElementById('infoBackup').textContent = last ? new Date(last).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Hiç alınmadı';
         let used = storageUsage(), quota = STORAGE_LIMIT_CHARS;
@@ -1799,16 +1862,30 @@ const DEFAULT_SETTINGS = {
         return {
             app: 'GeoDashPro', version: APP_VERSION, exportedAt: new Date().toISOString(),
             fileName: app.fileName, settings: app.settings,
-            records: app.allRecords, activities: app.activities, photos: app.photos
+            records: app.allRecords, activities: app.activities, photos: app.photos, archive: app.archive || []
         };
     }
     async function backupData() {
         if (!app.allRecords.length) { notify('Yedeklenecek veri yok', 'warning'); return; }
         if (app.photosReady) await app.photosReady;
         flushSave();
+        const pc = Object.values(app.photos).reduce((s, l) => s + (l ? l.length : 0), 0);
+        const choice = await dialog({
+            title: 'Yedek al', icon: 'shield-check',
+            message: app.allRecords.length + ' kayıt' + (pc ? ', ' + pc + ' evrak' : '') + ' yedeklenecek.\nYedeği ne yapalım?',
+            confirmText: window.AndroidApp ? 'Telefona kaydet' : 'Bilgisayara indir',
+            altText: 'Paylaş (WhatsApp, Quick Share, e-posta)'
+        });
+        if (choice === null) return;
         const name = `GeoDash_Yedek_${todayStr()}.json`;
         const blob = new Blob([JSON.stringify(buildBackup())], { type: 'application/json' });
         const file = new File([blob], name, { type: 'application/json' });
+        if (choice === true) {
+            if (window.AndroidApp && typeof androidBackupNow === 'function') { await androidBackupNow(false); return; }
+            downloadBlob(blob, name);
+            markBackup();
+            return;
+        }
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({ files: [file], title: 'GeoDash yedeği' });
@@ -1846,6 +1923,8 @@ const DEFAULT_SETTINGS = {
             app.allRecords = data.records.map(normalizeRecord);
             app.activities = data.activities || {};
             app.photos = data.photos || {};
+            app.archive = Array.isArray(data.archive) ? data.archive : [];
+            storage.save('archive', app.archive);
             app.photosReplaced = true;
             app.fileName = data.fileName || '';
             if (data.settings) { app.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings); storage.save('settings', app.settings); rebuildMarkerLayer(); applySettings(); }
@@ -2021,6 +2100,8 @@ const DEFAULT_SETTINGS = {
         });
         safe(loadSavedData, 'veriler');
         // Eşitleme: açılıştaki hal temel alınır, bundan sonraki her değişiklik zamanlanır
+        safe(() => { app.archive = storage.load('archive') || []; }, 'arşiv');
+        safe(setupCallSheet, 'görüşme');
         safe(() => { recSigs = storage.load('sigs'); if (!recSigs) { skipMt = true; trackChanges(); skipMt = false; } }, 'eşitleme');
         app.photosReady = loadPhotos().then(() => {
             if (app.photoUid && isActive('detailModal')) renderPhotos(app.photoUid);
@@ -2322,6 +2403,7 @@ const DEFAULT_SETTINGS = {
     /* ===== HIZLI İŞLEMLER + İLETİŞİM LOGU ===== */
     function logContact(uid, kind, num) {
         logActivity(uid, (kind === 'call' ? 'Arandı: ' : 'WhatsApp açıldı: ') + num, kind);
+        if (kind === 'call') app.pendingCall = { uid: uid, t: Date.now() };
     }
   
   async function reportWrongNumber() {
@@ -2397,7 +2479,7 @@ const DEFAULT_SETTINGS = {
     }
 
     /* ===== GELİŞMİŞ FİLTRE: ilçe, statü, geçiş tarihi, tüketim ===== */
-    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '' };
+    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '', dist: '', touch: '' };
     let adv = Object.assign({}, ADV_DEFAULT);
     function trDateKey(s) {
         s = String(s == null ? '' : s).trim();
@@ -2426,7 +2508,8 @@ const DEFAULT_SETTINGS = {
     }
     function advActiveCount() {
         return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
-            ((adv.gFrom || adv.gTo) ? 1 : 0) + ((adv.tMin !== '' || adv.tMax !== '') ? 1 : 0);
+            ((adv.gFrom || adv.gTo) ? 1 : 0) + ((adv.tMin !== '' || adv.tMax !== '') ? 1 : 0) +
+            (adv.dist && app.userLocation ? 1 : 0) + (adv.touch ? 1 : 0);
     }
     function applyAdv(list) {
         const min = adv.tMin === '' ? null : Number(adv.tMin), max = adv.tMax === '' ? null : Number(adv.tMax);
@@ -2435,6 +2518,11 @@ const DEFAULT_SETTINGS = {
             if (adv.gFrom || adv.gTo) {
                 const k = trDateKey(r.gecis);
                 if (!k || (adv.gFrom && k < adv.gFrom) || (adv.gTo && k > adv.gTo)) return false;
+            }
+            if (adv.dist && app.userLocation && !(r.distanceKm !== null && r.distanceKm <= Number(adv.dist))) return false;
+            if (adv.touch) {
+                const d = touchDays(r);
+                if (adv.touch === 'none' ? d !== null : (d !== null && d < Number(adv.touch))) return false;
             }
             if (min !== null || max !== null) {
                 const v = trNum(r.tuketim);
@@ -2465,6 +2553,9 @@ const DEFAULT_SETTINGS = {
         document.getElementById('advRowGecis').style.display = hasG ? '' : 'none';
         document.getElementById('advGQuick').style.display = hasG ? '' : 'none';
         document.getElementById('advRowTuketim').style.display = hasT ? '' : 'none';
+        document.getElementById('advRowDist').style.display = app.userLocation ? '' : 'none';
+        document.getElementById('advDist').value = adv.dist || '';
+        document.getElementById('advTouch').value = adv.touch || '';
         const hasIlce = document.getElementById('advRowIlce').style.display !== 'none';
         document.getElementById('btnAdv').style.display = (hasIlce || names.length || hasG || hasT) ? '' : 'none';
         document.getElementById('advGFrom').value = adv.gFrom;
@@ -2503,6 +2594,8 @@ const DEFAULT_SETTINGS = {
         const num = v => { const n = trNum(v); return isNaN(n) ? '' : String(n); };
         document.getElementById('advTMin').onchange = e => { adv.tMin = num(e.target.value); saveAdv(); };
         document.getElementById('advTMax').onchange = e => { adv.tMax = num(e.target.value); saveAdv(); };
+        document.getElementById('advDist').onchange = e => { adv.dist = e.target.value; saveAdv(); };
+        document.getElementById('advTouch').onchange = e => { adv.touch = e.target.value; saveAdv(); };
         ['advGFrom', 'advGTo'].forEach(id => {
             const el = document.getElementById(id);
             el.addEventListener('click', () => { try { if (el.showPicker) el.showPicker(); } catch (e) {} });
@@ -2520,6 +2613,122 @@ const DEFAULT_SETTINGS = {
             document.getElementById('filterIlce').value = '';
             saveAdv();
         };
+    }
+
+    /* ===== SON TEMAS: kayda en son ne zaman dokunuldu (arama, WhatsApp, not, durum) ===== */
+    function lastTouch(r) {
+        let t = 0;
+        (app.activities[r._uid] || []).forEach(a => { if (a.kind === 'nav') return; const v = Date.parse(a.time); if (v > t) t = v; });
+        (r.noteLog || []).forEach(n => { if (n.date) { const v = Date.parse(n.date + 'T12:00:00'); if (v > t) t = v; } });
+        if (r.alindiAt) { const v = Date.parse(r.alindiAt); if (v > t) t = v; }
+        return t;
+    }
+    function touchDays(r) {
+        const t = lastTouch(r);
+        if (!t) return null;
+        const a = new Date(); a.setHours(0, 0, 0, 0);
+        const b = new Date(t); b.setHours(0, 0, 0, 0);
+        return Math.max(0, Math.round((a - b) / 864e5));
+    }
+
+    /* ===== HEDEFLER ===== */
+    function updateGoalBar() {
+        const el = document.getElementById('goalBar');
+        if (!el) return;
+        const S = app.settings, gD = Number(S.goalDay) || 0, gM = Number(S.goalMonth) || 0, gK = Number(S.goalKwh) || 0;
+        if (!gD && !gM && !gK) { el.style.display = 'none'; el.innerHTML = ''; return; }
+        const t = todayStr(), m = t.slice(0, 7);
+        const al = app.allRecords.concat(app.archive || []).filter(r => r.alindiAt);
+        const dayN = al.filter(r => dayOf(r.alindiAt) === t).length;
+        const mon = al.filter(r => dayOf(r.alindiAt).startsWith(m));
+        const monK = sumTuketim(mon).sum;
+        const n0 = x => Number(x).toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+        // kWh kısaltma: 15.000 -> 15 bin, 1.250.000 -> 1,3 mn (dar ekrana sığsın)
+        const kPair = (v, g) => g >= 1e6 ? `${(v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}/${(g / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} mn`
+            : g >= 1e4 ? `${n0(v / 1000)}/${n0(g / 1000)} bin` : `${n0(v)}/${n0(g)}`;
+        const item = (label, v, g, pair) => {
+            const p = Math.min(100, Math.round(v / g * 100));
+            return `<div class="goal-item ${v >= g ? 'done' : ''}" title="%${p}"><div class="goal-top"><span>${label}</span><b>${pair ? pair(v, g) : n0(v) + ' / ' + n0(g)}</b></div><div class="goal-track"><i style="width:${p}%"></i></div></div>`;
+        };
+        const parts = [gD && item('Bugün', dayN, gD), gM && item('Bu ay', mon.length, gM), gK && item('kWh', monK, gK, kPair)].filter(Boolean);
+        el.innerHTML = parts.join('');
+        el.style.display = 'grid';
+        el.style.gridTemplateColumns = `repeat(${parts.length}, minmax(0, 1fr))`;
+    }
+
+    /* ===== GÖRÜŞME SONRASI HIZLI KAYIT ===== */
+    let csUid = null;
+    function openCallSheet(uid) {
+        const r = app.allRecords.find(x => x._uid === uid);
+        if (!r) return;
+        csUid = uid;
+        document.getElementById('csTitle').textContent = r.unvan || 'Kayıt';
+        document.getElementById('csSub').textContent = '#' + r.id + ' · ' + STATUS[r.status].label + (r.mobil || r.tel ? ' · ' + (r.mobil || r.tel) : '');
+        document.getElementById('csNote').value = '';
+        document.getElementById('callSheet').classList.add('active');
+    }
+    function closeCallSheet() { document.getElementById('callSheet').classList.remove('active'); csUid = null; }
+    function callOutcome(o) {
+        const r = app.allRecords.find(x => x._uid === csUid);
+        if (!r) { closeCallSheet(); return; }
+        const extra = document.getElementById('csNote').value.trim();
+        const LABEL = { ulasilamadi: 'Ulaşılamadı', tekrar: 'Tekrar aranacak', randevu: 'Ziyaret randevusu verildi', olumlu: 'Olumlu, bekliyor', istemiyor: 'İstemiyor', alindi: 'Alındı' };
+        const uid = r._uid;
+        closeCallSheet();
+        if (o === 'randevu') {
+            // Tarih / saat seçilsin diye detay açılır; not ve durum hazır gelir
+            selectRecord(uid);
+            setTimeout(() => {
+                document.getElementById('fieldNotes').value = '📞 ' + LABEL[o] + (extra ? ': ' + extra : '');
+                if (['default', 'ziyaret'].includes(document.getElementById('fieldStatus').value)) setStatus('bekliyor');
+                setFuType('ziyaret');
+                updateDirtyUI();
+                notify('Ziyaret tarihini ve saatini seçip Kaydet\'e basın', 'success');
+            }, 80);
+            return;
+        }
+        if (o === 'alindi') {
+            if (extra) r.noteLog.push({ id: newId(), date: todayStr(), text: '📞 ' + extra });
+            markAlindi(uid);
+            return;
+        }
+        r.noteLog.push({ id: newId(), date: todayStr(), text: '📞 ' + LABEL[o] + (extra ? ': ' + extra : '') });
+        if (o === 'tekrar') {
+            r.followUp = { type: 'ara', date: dateOffset(1), time: '' };
+            if (r.status === 'default') r.status = 'bekliyor';
+        } else if (o === 'olumlu') {
+            if (r.status !== 'alindi') r.status = 'bekliyor';
+        } else if (o === 'istemiyor') {
+            r.status = 'istemiyor';
+            r.followUp = null;
+        }
+        logActivity(uid, 'Görüşme sonucu: ' + LABEL[o], 'outcome');
+        saveData();
+        filter(true);
+        notify(esc(r.unvan) + ': ' + LABEL[o], 'success');
+    }
+    function setupCallSheet() {
+        document.getElementById('csGrid').addEventListener('click', e => {
+            const b = e.target.closest('button[data-o]');
+            if (b) callOutcome(b.dataset.o);
+        });
+        document.getElementById('csSkip').onclick = closeCallSheet;
+        document.getElementById('csOpen').onclick = () => {
+            const uid = csUid, extra = document.getElementById('csNote').value.trim();
+            closeCallSheet();
+            selectRecord(uid);
+            if (extra) setTimeout(() => { document.getElementById('fieldNotes').value = extra; updateDirtyUI(); }, 80);
+        };
+        document.getElementById('callSheet').addEventListener('click', e => { if (e.target.id === 'callSheet') closeCallSheet(); });
+        // Aramadan uygulamaya dönünce sor
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden || !app.pendingCall) return;
+            const p = app.pendingCall, dt = Date.now() - p.t;
+            app.pendingCall = null;
+            if (!app.settings.callSheet || dt < 3000 || dt > 3 * 3600e3) return;
+            if (isActive('detailModal') && app.selectedRecord && app.selectedRecord._uid === p.uid) return;
+            setTimeout(() => openCallSheet(p.uid), 350);
+        });
     }
 
     /* ===== FİLTRE ===== */
@@ -2824,9 +3033,20 @@ const DEFAULT_SETTINGS = {
             });
             if (res === null) return;
             if (res === 'alt') {
-                const ok = await dialog({ title: 'Tüm veriler silinsin mi?', message: 'Mevcut notlar, evraklar ve geçmiş kalıcı olarak silinir.\nÖnce yedek almanızı öneririz.', confirmText: 'Evet, değiştir', danger: true });
+                const ok = await dialog({ title: 'Eski liste değiştirilsin mi?', message: 'Mevcut kayıtlar ve evraklar silinir.\nGünlük rapor geçmişi (alınanlar, notlar, aramalar) arşivde korunur; raporlarda görünmeye devam eder.\nÖnce yedek almanızı öneririz.', confirmText: 'Evet, değiştir', danger: true });
                 if (!ok) return;
-                app.allRecords = records; app.activities = {}; app.photos = {}; app.photosDirty = true; app.photosReplaced = true;
+                // Rapor geçmişi olan eski kayıtlar arşive (rapor ve hedefler için)
+                const arch = (app.archive || []).slice(), keep = new Set(arch.map(a => a._uid));
+                app.allRecords.forEach(r => {
+                    if (r.alindiAt || (r.noteLog && r.noteLog.length) || (app.activities[r._uid] && app.activities[r._uid].length)) {
+                        const o = Object.assign({}, r); delete o.distanceKm; arch.push(o); keep.add(r._uid);
+                    }
+                });
+                const acts = {};
+                Object.keys(app.activities).forEach(u => { if (keep.has(u)) acts[u] = app.activities[u]; });
+                app.archive = arch;
+                storage.save('archive', arch);
+                app.allRecords = records; app.activities = acts; app.photos = {}; app.photosDirty = true; app.photosReplaced = true;
                 message = `${records.length} kayıt yüklendi (eski veriler silindi)`;
             } else {
                 const m = mergeRecords(records);
@@ -3064,6 +3284,7 @@ const DEFAULT_SETTINGS = {
         }
 
         updateTodayBar();
+        updateGoalBar();
         updateFilterCounts();
         renderRecords(keep);
         renderMarkers();
@@ -3094,6 +3315,7 @@ const DEFAULT_SETTINGS = {
                             <span class="st-label">${STATUS[r.status].label}</span>
                             ${r.followUp && r.followUp.date ? `<span class="fu-chip ${r.followUp.date < t ? 'late' : ''}"><i class="bi ${r.followUp.type === 'ara' ? 'bi-telephone-fill' : 'bi-geo-alt-fill'}"></i> ${fmtDate(r.followUp.date)} ${esc(r.followUp.time || '')}</span>` : ''}
                             ${calls ? `<span class="contact-chip"><i class="bi bi-telephone-outbound"></i> ${calls}</span>` : ''}
+                            ${(() => { const d = touchDays(r); return d === null ? '' : `<span class="touch-chip ${d >= 30 ? 'old' : ''}" title="Son temas"><i class="bi bi-clock-history"></i> ${d === 0 ? 'bugün' : d + ' gün'}</span>`; })()}
                             ${phone ? '<span><i class="bi bi-telephone"></i> ' + esc(phone) + '</span>' : ''}
                         </div>
                     </div>
@@ -3384,7 +3606,7 @@ const DEFAULT_SETTINGS = {
         app.allRecords.forEach(r => (r.noteLog || []).forEach(n => {
             String(n.text || '').split('\n').forEach(line => {
                 const t = line.replace(/^\d{2}\.\d{2}\.\d{4}:\s*/, '').trim();
-                if (!t || t.startsWith('✅ Alındı')) return;
+                if (!t || t.startsWith('✅ Alındı') || t.startsWith('📞 ')) return;
                 const key = t.toLocaleLowerCase('tr');
                 const e = map.get(key) || { text: t, count: 0, last: '' };
                 e.count++;
@@ -3511,6 +3733,12 @@ const DEFAULT_SETTINGS = {
 
         // Açıklama (not) girildiyse ve durum hâlâ "Belirsiz" ise "Ziyaret edildi" yap
         if (document.getElementById('fieldNotes').value.trim() && document.getElementById('fieldStatus').value === 'default') setStatus('ziyaret');
+        // İleri tarihli takip (arama / ziyaret) planlandıysa durum "Bekliyor" olsun
+        {
+            const ft = document.getElementById('fieldFuType').value, fd = document.getElementById('fieldFuDate').value;
+            const fti = document.getElementById('fieldFuTime').value, cur = document.getElementById('fieldStatus').value;
+            if (ft && fd && (cur === 'default' || cur === 'ziyaret') && new Date(fd + 'T' + (fti || '23:59') + ':00').getTime() > Date.now()) setStatus('bekliyor');
+        }
 
         const prevStatus = r.status;
         r.status = document.getElementById('fieldStatus').value;
@@ -4327,6 +4555,8 @@ const DEFAULT_SETTINGS = {
         if (app.markerCluster) app.markerCluster.clearLayers();
         app.activities = {};
         app.photos = {};
+        app.archive = [];
+        storage.clear('archive');
         app.photosDirty = false;
         app.photosReplaced = true;
         clearTimeout(saveTimer);
@@ -4548,6 +4778,7 @@ const DEFAULT_SETTINGS = {
 
     function computeReport() {
         const all = app.allRecords, today = todayStr();
+        const hist = all.concat(app.archive || []);   // rapor olayları: güncel liste + eski listelerin arşivi
         const pi = periodInfo(), key = pi.key, multiDay = repState.period !== 'day';
         const cnt = (s) => all.filter(r => r.status === s).length;
         const total = all.length, completed = cnt('alindi');
@@ -4560,13 +4791,13 @@ const DEFAULT_SETTINGS = {
         const days = new Map(); // gün -> {alindi, calls, notes}
         const bump = (d, f) => { if (!multiDay) return; const e = days.get(d) || { alindi: 0, calls: 0, notes: 0 }; e[f]++; days.set(d, e); };
 
-        const alindiIn = all
+        const alindiIn = hist
             .filter(r => r.alindiAt && inPeriod(dayOf(r.alindiAt), key))
             .sort((a, b) => b.alindiAt.localeCompare(a.alindiAt))
             .map(r => { bump(dayOf(r.alindiAt), 'alindi'); return { time: tfmt(r.alindiAt), r }; });
 
         const notes = [];
-        all.forEach(r => (r.noteLog || []).forEach(n => {
+        hist.forEach(r => (r.noteLog || []).forEach(n => {
             if (inPeriod(n.date, key)) { notes.push({ r, text: n.text, date: n.date }); bump(n.date, 'notes'); }
         }));
         notes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -4598,7 +4829,7 @@ const DEFAULT_SETTINGS = {
 
     // Numara güncelleme bildirimleri (ekibe WhatsApp ile gönderilenler). key: dönem öneki ('' = tümü)
     function numFixList(key) {
-        const byUid = new Map(app.allRecords.map(r => [r._uid, r]));
+        const byUid = new Map(app.allRecords.concat(app.archive || []).map(r => [r._uid, r]));
         const out = [];
         Object.keys(app.activities).forEach(uid => (app.activities[uid] || []).forEach(a => {
             const legacy = typeof a.text === 'string' && a.text.indexOf('Hatalı numara bildirildi: ') === 0;
@@ -4617,6 +4848,13 @@ const DEFAULT_SETTINGS = {
         return { sum, count };
     }
     function fmtKwh(n) { return Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kWh'; }
+
+    function goalTxt(v, g) {
+        g = Number(g) || 0;
+        if (!g) return '';
+        const p = Math.round(v / g * 100);
+        return (p >= 100 ? '🎯 ' : '') + 'hedefin %' + p + "'i";
+    }
 
     const REP_LIST_MAX = 60;
     function openReport() {
@@ -4653,12 +4891,12 @@ const DEFAULT_SETTINGS = {
         document.getElementById('reportSub').textContent = 'Oluşturuldu: ' + new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' });
         document.getElementById('reportBody').innerHTML = `
             <div class="rep-cards">
-                <div class="rep-card ok"><div class="k">${when} alınan</div><div class="v">${rep.alindiIn.length}</div><div class="s">${perDayAvg ? 'günde ort. ' + perDayAvg : 'kayıt'}</div></div>
+                <div class="rep-card ok"><div class="k">${when} alınan</div><div class="v">${rep.alindiIn.length}</div><div class="s">${goalTxt(rep.alindiIn.length, repState.period === 'day' ? app.settings.goalDay : repState.period === 'month' ? app.settings.goalMonth : 0) || (perDayAvg ? 'günde ort. ' + perDayAvg : 'kayıt')}</div></div>
                 <div class="rep-card blue"><div class="k">${when} arama</div><div class="v">${rep.calls}</div><div class="s">${rep.calledPeople} kişi · ${rep.was} WhatsApp</div></div>
                 <div class="rep-card"><div class="k">Toplam kayıt</div><div class="v">${rep.total}</div><div class="s">${rep.fu.length} güncel takip</div></div>
                 <div class="rep-card ok"><div class="k">Genel alındı</div><div class="v">${rep.completed}</div><div class="s">%${rep.rate} tamamlandı</div></div>
                 ${rep.hasTuketim ? `
-                <div class="rep-card ok"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${rep.tukIn.count} kayıt</div></div>
+                <div class="rep-card ok"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${goalTxt(rep.tukIn.sum, repState.period === 'month' ? app.settings.goalKwh : 0) || rep.tukIn.count + ' kayıt'}</div></div>
                 <div class="rep-card ok"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
             ${dayTable}
