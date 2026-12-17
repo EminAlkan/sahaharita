@@ -411,7 +411,7 @@ input[type=date],input[type=time]{min-height:46px}
 /* ===== RAPOR ===== */
 .rep-date{font-size:.76rem;color:var(--text-tertiary);margin:.1rem 0 .7rem;font-weight:600}
 .rep-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin-bottom:.75rem}
-.rep-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:.75rem .85rem}
+.rep-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:.75rem .85rem;min-width:0;overflow-wrap:anywhere}
 .rep-card .k{font-size:.68rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.4px}
 .rep-card .v{font-size:1.6rem;font-weight:800;letter-spacing:-.6px;line-height:1.2}
 .rep-card .s{font-size:.72rem;color:var(--text-secondary);font-weight:600}
@@ -2489,22 +2489,35 @@ const DEFAULT_SETTINGS = {
         if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
         return '';
     }
-    // Tüketim gibi sayıları okur. Türkçe (15.000,5) ve İngilizce (15,000.5) yazımı, "15.000" / "15,000" binlik
-    // ayırıcısını ve "kWh" ekini tanır. Excel'den sayı olarak gelen değerler olduğu gibi kullanılır.
+    // Tüketim (kWh) okuyucu. Nokta da virgül de binlik ya da ondalık olabilir:
+    //  "15.074" / "15,074" -> 15074 (3 hane = binlik; ortalama tüketim 15 bin üstü)
+    //  "15.074,5" / "15,074.5" -> 15074,5   "15074,07" / "15074.07" -> 15074,07
+    //  "15.074.070011988" (bozuk ondalık) -> 15074,07
+    // Bir kayıt için 50 milyon kWh üstü değer hatalı sayılır (NaN) ve raporda "okunamayan" olarak listelenir.
+    const KWH_MAX = 5e7;
     function trNum(s) {
-        if (typeof s === 'number') return s;
-        s = String(s == null ? '' : s).trim().replace(/\s/g, '').replace(/kwh$/i, '');
+        const ok = v => (isFinite(v) && Math.abs(v) <= KWH_MAX) ? v : NaN;
+        if (typeof s === 'number') return ok(s);
+        s = String(s == null ? '' : s).replace(/kwh/ig, '').replace(/[\s\u00a0'’]/g, '');
         if (!s) return NaN;
-        const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
-        if (lc >= 0 && ld >= 0) {
-            s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-        } else if (lc >= 0) {
-            s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
-        } else if (ld >= 0) {
-            if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return NaN;
+        const neg = s[0] === '-'; if (neg) s = s.slice(1);
+        s = s.replace(/^[.,]+|[.,]+$/g, '');
+        const parts = s.split(/[.,]/), seps = s.replace(/\d/g, '');
+        let v;
+        if (parts.length === 1) v = Number(s);
+        else {
+            const mixed = seps.includes('.') && seps.includes(',');
+            const head = parts[0], tail = parts.slice(1);
+            const allThousands = head.length >= 1 && head.length <= 3 && head !== '0' && tail.every(p => p.length === 3);
+            if (!mixed && allThousands) v = Number(parts.join(''));
+            else v = Number(parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]);
         }
-        const v = Number(s);
-        return isFinite(v) ? v : NaN;
+        return ok(neg ? -v : v);
+    }
+    // Tüketimi yazılı ama okunamayan (hatalı) kayıtlar
+    function badTuketim(list) {
+        return (list || []).filter(r => r && r.tuketim !== '' && r.tuketim != null && isNaN(trNum(r.tuketim)));
     }
     function advActiveCount() {
         return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
@@ -3513,7 +3526,7 @@ const DEFAULT_SETTINGS = {
         if (S.popGecis && r.gecis) lines.push(`<i class="bi bi-calendar-event"></i> Geçiş: ${esc(r.gecis)}`);
         if (S.popTuketim && r.tuketim !== '' && r.tuketim != null) {
             const v = trNum(r.tuketim);
-            lines.push(`<i class="bi bi-lightning-charge"></i> ${isNaN(v) ? esc(r.tuketim) : fmtKwh(v)}`);
+            lines.push(`<i class="bi bi-lightning-charge"></i> ${isNaN(v) ? '⚠ ' + esc(r.tuketim) : fmtKwh(v)}`);
         }
         if (S.popFollow && r.followUp && r.followUp.date) lines.push(`<i class="bi ${r.followUp.type === 'ara' ? 'bi-telephone-fill' : 'bi-geo-alt-fill'}"></i> Takip: ${fmtDate(r.followUp.date)} ${esc(r.followUp.time || '')}`);
         if (S.popNote && r.noteLog && r.noteLog.length) {
@@ -4866,6 +4879,7 @@ const DEFAULT_SETTINGS = {
             numFix: numFixList(key), numFixAll: numFixList('').length,
             tukIn: sumTuketim(alindiIn.map(x => x.r)), tukAll: sumTuketim(all.filter(r => r.status === 'alindi')),
             hasTuketim: all.some(r => !isNaN(trNum(r.tuketim))),
+            badTuk: badTuketim(all),
             byDay, activeDays
         };
     }
@@ -4890,7 +4904,12 @@ const DEFAULT_SETTINGS = {
         (list || []).forEach(r => { const v = trNum(r && r.tuketim); if (!isNaN(v)) { sum += v; count++; } });
         return { sum, count };
     }
-    function fmtKwh(n) { return Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kWh'; }
+    function fmtKwh(n) {
+        n = Number(n || 0);
+        const a = Math.abs(n);
+        if (a >= 1e6) return (n / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' mn kWh';
+        return n.toLocaleString('tr-TR', { maximumFractionDigits: a >= 1000 ? 0 : 1 }) + ' kWh';
+    }
 
     function goalTxt(v, g) {
         g = Number(g) || 0;
@@ -4942,6 +4961,9 @@ const DEFAULT_SETTINGS = {
                 <div class="rep-card ok"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${goalTxt(rep.tukIn.sum, repState.period === 'month' ? app.settings.goalKwh : 0) || rep.tukIn.count + ' kayıt'}</div></div>
                 <div class="rep-card ok"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
+            ${rep.badTuk.length ? `<div class="card"><div class="card-title" style="color:var(--danger)"><i class="bi bi-exclamation-triangle"></i> Tüketimi okunamayan kayıtlar (${rep.badTuk.length})</div>
+                <div class="rep-empty" style="text-align:left;margin-bottom:.4rem">Bu değerler toplama katılmadı. Kayda dokunup tüketimi düzeltin.</div>
+                <ul class="rep-list">${rep.badTuk.slice(0, REP_LIST_MAX).map(r => `<li data-uid="${esc(r._uid)}" style="cursor:pointer"><span class="t">⚠</span>[${esc(r.id)}] ${esc(r.unvan)}: <b>${esc(String(r.tuketim))}</b></li>`).join('')}</ul></div>` : ''}
             ${dayTable}
             <div class="card"><div class="card-title"><i class="bi bi-check2-circle"></i> Alınanlar (${rep.alindiIn.length})</div>
                 ${li(rep.alindiIn, x => `<li><span class="t">${x.time}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}${x.r.ilce ? ' (' + esc(x.r.ilce) + ')' : ''}</li>`) || '<div class="rep-empty">Bu dönemde alınan kayıt yok.</div>'}</div>
@@ -4965,6 +4987,12 @@ const DEFAULT_SETTINGS = {
             if (!b || b.dataset.p === repState.period) return;
             repState.period = b.dataset.p; repState.offset = 0;
             renderReport();
+        });
+        document.getElementById('reportBody').addEventListener('click', e => {
+            const li = e.target.closest('li[data-uid]');
+            if (!li) return;
+            closeSheet('reportModal');
+            setTimeout(() => selectRecord(li.dataset.uid), 250);
         });
         document.getElementById('repPrev').onclick = () => { repState.offset--; renderReport(); };
         document.getElementById('repNext').onclick = () => { if (repState.offset < 0) { repState.offset++; renderReport(); } };
