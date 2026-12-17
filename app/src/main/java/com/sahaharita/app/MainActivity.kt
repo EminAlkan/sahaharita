@@ -126,6 +126,34 @@ class MainActivity : ComponentActivity() {
             .show()
     }
 
+    /** Excel / rapor kaydedilince: nerede olduğunu göster, Aç ya da Paylaş */
+    fun showSavedFile(where: String, uri: Uri, mime: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Dosya kaydedildi ✓")
+            .setMessage(where)
+            .setPositiveButton("Aç") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                } catch (e: ActivityNotFoundException) {
+                    toast("Bu dosyayı açacak uygulama yok. Excel ya da Google E-Tablolar'ı yükleyin, ya da Paylaş ile gönderin.")
+                } catch (e: Exception) {
+                    toast("Dosya açılamadı: ${e.message}")
+                }
+            }
+            .setNeutralButton("Paylaş") { _, _ ->
+                try {
+                    val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    send.clipData = android.content.ClipData.newRawUri("", uri)
+                    startActivity(Intent.createChooser(send, "Paylaş"))
+                } catch (e: Exception) {
+                    toast("Paylaşılamadı: ${e.message}")
+                }
+            }
+            .setNegativeButton("Tamam", null)
+            .show()
+    }
+
     fun pickFolder() {
         try {
             folderPicker.launch(FileStore.treeUri(this))

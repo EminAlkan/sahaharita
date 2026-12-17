@@ -4749,8 +4749,13 @@ const DEFAULT_SETTINGS = {
         name = String(name).trim().replace(/\.xlsx$/i, '').replace(/[\\/:*?"<>|]/g, '_') || 'GeoDash';
         app.fileName = name;
         storage.save('fileName', name);
-        XLSX.writeFile(wb, name + '.xlsx');
-        notify('Excel dosyası indirildi', 'success');
+        try {
+            XLSX.writeFile(wb, name + '.xlsx');
+            if (!window.AndroidApp) notify('Excel dosyası indirildi', 'success');
+        } catch (err) {
+            console.error(err);
+            notify('Excel oluşturulamadı: ' + esc(err && err.message || err), 'error');
+        }
     }
 
     /* ===== RAPOR: günlük / aylık / tüm zamanlar ===== */

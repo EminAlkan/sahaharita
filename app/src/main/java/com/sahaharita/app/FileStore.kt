@@ -52,30 +52,32 @@ object FileStore {
         return emptyList<String>() to name
     }
 
-    /** Yazar; kullanıcıya gösterilecek konumu döndürür. */
-    fun save(context: Context, name: String, mime: String, bytes: ByteArray): String {
+    class Saved(val where: String, val uri: Uri)
+
+    /** Yazar; kullanıcıya gösterilecek konumu ve dosyanın adresini döndürür. */
+    fun save(context: Context, name: String, mime: String, bytes: ByteArray): Saved {
         val (dirs, file) = route(name)
         val tree = treeUri(context)
         if (tree != null) {
-            writeTree(context, tree, dirs, file, mime, bytes)
+            val uri = writeTree(context, tree, dirs, file, mime, bytes)
             if (DAILY_BACKUP.matches(name)) {
                 writeTree(context, tree, emptyList(), "GeoDash_Yedek_Son.json", mime, bytes)
                 pruneTree(context, tree)
             }
-            return (listOf(folderName(context)) + dirs + file).joinToString("/")
+            return Saved((listOf(folderName(context)) + dirs + file).joinToString("/"), uri)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            writeDownloads(context, dirs, file, mime, bytes)
+            val uri = writeDownloads(context, dirs, file, mime, bytes)
             if (DAILY_BACKUP.matches(name)) {
                 writeDownloads(context, emptyList(), "GeoDash_Yedek_Son.json", mime, bytes)
                 pruneDownloads(context)
             }
-            return (listOf("İndirilenler/GeoDash") + dirs + file).joinToString("/")
+            return Saved((listOf("İndirilenler/GeoDash") + dirs + file).joinToString("/"), uri)
         }
         throw IllegalStateException("Önce Ayarlar'dan bir yedek klasörü seçin")
     }
 
-    private fun writeTree(context: Context, tree: Uri, dirs: List<String>, file: String, mime: String, bytes: ByteArray) {
+    private fun writeTree(context: Context, tree: Uri, dirs: List<String>, file: String, mime: String, bytes: ByteArray): Uri {
         var dir = DocumentFile.fromTreeUri(context, tree) ?: throw IllegalStateException("Klasöre erişilemiyor")
         for (d in dirs) {
             dir = dir.findFile(d)?.takeIf { it.isDirectory } ?: dir.createDirectory(d)
@@ -85,6 +87,7 @@ object FileStore {
             ?: throw IllegalStateException("Dosya oluşturulamadı")
         context.contentResolver.openOutputStream(target.uri, "wt")?.use { it.write(bytes) }
             ?: throw IllegalStateException("Dosyaya yazılamadı")
+        return target.uri
     }
 
     private fun pruneTree(context: Context, tree: Uri) {
@@ -102,7 +105,7 @@ object FileStore {
         (listOf(Environment.DIRECTORY_DOWNLOADS, "GeoDash") + dirs).joinToString("/") + "/"
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun writeDownloads(context: Context, dirs: List<String>, file: String, mime: String, bytes: ByteArray) {
+    private fun writeDownloads(context: Context, dirs: List<String>, file: String, mime: String, bytes: ByteArray): Uri {
         val resolver = context.contentResolver
         val rel = relPath(dirs)
         // Aynı adlı dosya varsa üzerine yaz (aynı evrak/yedek tekrar kaydedilince kopya oluşmasın)
@@ -114,7 +117,7 @@ object FileStore {
 
         if (existing != null) {
             resolver.openOutputStream(existing, "wt")?.use { it.write(bytes) }
-            return
+            return existing
         }
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, file)
@@ -128,6 +131,7 @@ object FileStore {
         values.clear()
         values.put(MediaStore.Downloads.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
+        return uri
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

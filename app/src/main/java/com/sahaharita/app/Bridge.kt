@@ -18,9 +18,16 @@ class Bridge(private val activity: MainActivity) {
         name.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]+"), "_").trim().ifEmpty { "dosya" }.take(120)
 
     private fun mimeOf(name: String, given: String): String {
-        if (given.isNotBlank()) return given
-        val ext = name.substringAfterLast('.', "").lowercase()
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+        if (given.isNotBlank() && given != "application/octet-stream") return given
+        return when (val ext = name.substringAfterLast('.', "").lowercase()) {
+            "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            "xls" -> "application/vnd.ms-excel"
+            "pdf" -> "application/pdf"
+            "json" -> "application/json"
+            "txt" -> "text/plain"
+            "jpg", "jpeg" -> "image/jpeg"
+            else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+        }
     }
 
     /** Yedek, Excel, rapor ve evrakları seçilen klasöre (yoksa İndirilenler/GeoDash) kaydeder. */
@@ -30,8 +37,13 @@ class Bridge(private val activity: MainActivity) {
         val type = mimeOf(fileName, mime)
         try {
             val bytes = Base64.decode(base64, Base64.DEFAULT)
-            val where = FileStore.save(activity, fileName, type, bytes)
-            if (!type.startsWith("image/")) activity.toast("Kaydedildi: $where")
+            val saved = FileStore.save(activity, fileName, type, bytes)
+            when {
+                type.startsWith("image/") -> {}
+                fileName.endsWith(".json", ignoreCase = true) -> activity.toast("Kaydedildi: ${saved.where}")
+                // Excel, rapor, PDF: nereye kaydedildiğini göster, açma / paylaşma imkânı ver
+                else -> activity.runOnUiThread { activity.showSavedFile(saved.where, saved.uri, type) }
+            }
         } catch (e: Exception) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && FileStore.treeUri(activity) == null) {
                 // Android 9 ve öncesi, klasör seçilmemiş: paylaşım menüsüyle kaydet
