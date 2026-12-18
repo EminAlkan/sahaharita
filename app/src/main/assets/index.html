@@ -114,6 +114,19 @@ button{font-family:inherit}
 .adv-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin:-.1rem 0 .1rem calc(62px + .35rem)}
 .adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:#fff;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
 .adv-quick button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.adv-foot #btnAdvEdit{color:var(--primary-dark)}
+.adv-edit{border-top:1px dashed var(--border-light);padding-top:.5rem;display:flex;flex-direction:column;gap:.35rem}
+.adv-edit[hidden]{display:none}
+.adv-edit-h{font-size:.66rem;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px}
+.adv-edit-list{display:flex;flex-wrap:wrap;gap:.3rem}
+.adv-edit-list label{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .55rem;border:1px solid var(--border-light);border-radius:16px;background:#fff;font-size:.75rem;font-weight:700;color:var(--text-primary);cursor:pointer}
+.adv-edit-list label.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.adv-edit-list input{display:none}
+.adv-edit-list .del{border:0;background:none;color:inherit;padding:0 0 0 .15rem;font-size:.8rem;cursor:pointer}
+.adv-edit-add{display:flex;gap:.35rem}
+.adv-edit-add input{flex:1;min-width:0;padding:.45rem .5rem;font-size:.8rem;border:1px solid var(--border-light);border-radius:8px;font-family:inherit;min-height:36px}
+.adv-edit-add button{padding:0 .8rem;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;font-size:.78rem}
+.adv-edit-note{font-size:.68rem;color:var(--text-tertiary);font-weight:600;line-height:1.35}
 .adv-foot{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--text-tertiary);font-weight:600}
 .adv-foot button{border:none;background:none;color:var(--danger);font-weight:800;font-size:.76rem;cursor:pointer;padding:.2rem 0}
 
@@ -635,7 +648,14 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="adv-row" id="advRowTuketim"><label>Tüketim</label>
                     <input type="number" id="advTMin" inputmode="decimal" placeholder="En az" aria-label="Tüketim en az" />
                     <input type="number" id="advTMax" inputmode="decimal" placeholder="En çok" aria-label="Tüketim en çok" /></div>
-                <div class="adv-foot"><span id="advInfo"></span><button type="button" id="btnAdvClear"><i class="bi bi-x-circle"></i> Filtreleri temizle</button></div>
+                <div id="advExtra" style="display:contents"></div>
+                <div class="adv-edit" id="advEdit" hidden>
+                    <div class="adv-edit-h">Filtrede görünsün (dokunarak aç/kapat)</div>
+                    <div class="adv-edit-list" id="advEditList"></div>
+                    <div class="adv-edit-add"><input type="text" id="advNewCol" placeholder="Yeni sütun adı (ör. Abone Grubu)" aria-label="Yeni sütun adı" /><button type="button" id="btnAdvAddCol"><i class="bi bi-plus-lg"></i> Ekle</button></div>
+                    <div class="adv-edit-note">Excel'deki diğer sütunlar (Abone Grubu vb.) burada kendiliğinden çıkar. Yeni eklediğiniz sütunu kayıt detayından doldurabilirsiniz; Excel'e de sütun olarak aktarılır.</div>
+                </div>
+                <div class="adv-foot"><span id="advInfo"></span><span><button type="button" id="btnAdvEdit"><i class="bi bi-sliders"></i> Düzenle</button> <button type="button" id="btnAdvClear"><i class="bi bi-x-circle"></i> Temizle</button></span></div>
             </div>
             <input type="hidden" id="filterStatus" value="all" />
             <div class="fchips" id="filterChips" role="tablist" aria-label="Durum filtresi">
@@ -744,6 +764,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <label class="form-label">Toplam tüketim (kWh)</label>
                         <input type="text" id="fieldTuketim" class="form-input" inputmode="decimal" placeholder="Örn. 1250" />
                     </div>
+                    <div id="extraFields"></div>
                 </div>
 
                 <div class="card">
@@ -2479,7 +2500,119 @@ const DEFAULT_SETTINGS = {
     }
 
     /* ===== GELİŞMİŞ FİLTRE: ilçe, statü, geçiş tarihi, tüketim ===== */
-    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '', dist: '', touch: '' };
+    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '', dist: '', touch: '', x: {} };
+    /* ===== EK SÜTUNLAR: Excel'deki diğer sütunlar (Abone Grubu vb.) ve elle eklenenler ===== */
+    const FILTER_BUILTIN = [['ilce', 'İlçe'], ['statu', 'Statü'], ['gecis', 'Geçiş tarihi'], ['dist', 'Mesafe'], ['touch', 'Son temas'], ['tuketim', 'Tüketim']];
+    function fprefs() {
+        const p = app.settings.filterPrefs || {};
+        return { hide: Array.isArray(p.hide) ? p.hide : [], show: Array.isArray(p.show) ? p.show : [] };
+    }
+    function setFprefs(p) { app.settings.filterPrefs = p; storage.save('settings', app.settings); }
+    function fOn(k) { return !fprefs().hide.includes(k); }
+    function extraCols() {
+        const s = new Set(Array.isArray(app.settings.extraCols) ? app.settings.extraCols : []);
+        app.allRecords.forEach(r => { if (r.extra) for (const k in r.extra) s.add(k); });
+        return [...s].sort((a, b) => a.localeCompare(b, 'tr'));
+    }
+    function xActive() {
+        const show = fprefs().show, x = adv.x || {};
+        return Object.keys(x).filter(k => x[k] !== '' && x[k] != null && show.includes(k));
+    }
+    function renderAdvExtra() {
+        const box = document.getElementById('advExtra');
+        const all = extraCols(), cols = fprefs().show.filter(c => all.includes(c));
+        const parts = cols.map(c => {
+            const m = new Map(); let empty = 0;
+            app.allRecords.forEach(r => { const v = String((r.extra || {})[c] || '').trim(); if (v) m.set(v, (m.get(v) || 0) + 1); else empty++; });
+            return { c, m, empty };
+        });
+        const sig = JSON.stringify(parts.map(p => [p.c, [...p.m], p.empty]));
+        if (box.dataset.sig !== sig) {
+            box.innerHTML = parts.map(p => {
+                const names = [...p.m.keys()].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true }));
+                if (names.length <= 80) return `<div class="adv-row"><label>${esc(p.c)}</label><select data-x="${esc(p.c)}" aria-label="${esc(p.c)} filtresi"><option value="">Tümü</option>${names.map(n => `<option value="${esc(n)}">${esc(n)} (${p.m.get(n)})</option>`).join('')}${p.empty ? `<option value="__bos__">(Boş) (${p.empty})</option>` : ''}</select></div>`;
+                return `<div class="adv-row"><label>${esc(p.c)}</label><input type="search" data-x="${esc(p.c)}" placeholder="İçinde geçen..." style="grid-column:span 2" aria-label="${esc(p.c)} filtresi" /></div>`;
+            }).join('');
+            box.dataset.sig = sig;
+        }
+        box.querySelectorAll('[data-x]').forEach(el => {
+            const v = (adv.x || {})[el.dataset.x] || '';
+            if (el.tagName === 'INPUT') { if (document.activeElement !== el) el.value = v.replace(/^~/, ''); }
+            else { el.value = v; if (v && el.value !== v) { adv.x = Object.assign({}, adv.x); delete adv.x[el.dataset.x]; } }
+        });
+    }
+    function renderAdvEdit() {
+        const p = fprefs(), cols = extraCols();
+        const withData = new Set(); app.allRecords.forEach(r => { if (r.extra) for (const k in r.extra) if (r.extra[k]) withData.add(k); });
+        document.getElementById('advEditList').innerHTML =
+            FILTER_BUILTIN.map(([k, l]) => { const on = !p.hide.includes(k); return `<label class="${on ? 'on' : ''}"><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''} /><i class="bi bi-${on ? 'check2' : 'plus'}"></i>${l}</label>`; }).join('') +
+            cols.map(c => { const on = p.show.includes(c); return `<label class="${on ? 'on' : ''}"><input type="checkbox" data-xc="${esc(c)}" ${on ? 'checked' : ''} /><i class="bi bi-${on ? 'check2' : 'plus'}"></i>${esc(c)}${withData.has(c) ? '' : `<button type="button" class="del" data-del="${esc(c)}" title="Sütunu sil" aria-label="${esc(c)} sütununu sil"><i class="bi bi-x-lg"></i></button>`}</label>`; }).join('');
+    }
+    function setupAdvEdit() {
+        const ed = document.getElementById('advEdit');
+        document.getElementById('btnAdvEdit').onclick = () => { ed.hidden = !ed.hidden; if (!ed.hidden) renderAdvEdit(); };
+        document.getElementById('advEditList').addEventListener('click', e => {
+            const d = e.target.closest('[data-del]');
+            if (!d) return;
+            e.preventDefault();
+            const c = d.dataset.del;
+            app.settings.extraCols = (app.settings.extraCols || []).filter(x => x !== c);
+            const p = fprefs(); p.show = p.show.filter(x => x !== c); setFprefs(p);
+            if (adv.x) { adv.x = Object.assign({}, adv.x); delete adv.x[c]; }
+            renderAdvEdit(); saveAdv();
+            notify('"' + c + '" sütunu silindi', 'info');
+        });
+        document.getElementById('advEditList').addEventListener('change', e => {
+            const el = e.target, p = fprefs();
+            if (el.dataset.k) {
+                const k = el.dataset.k;
+                p.hide = p.hide.filter(x => x !== k);
+                if (!el.checked) {
+                    p.hide.push(k);
+                    if (k === 'ilce') document.getElementById('filterIlce').value = '';
+                    if (k === 'statu') adv.statu = '';
+                    if (k === 'gecis') { adv.gFrom = ''; adv.gTo = ''; }
+                    if (k === 'dist') adv.dist = '';
+                    if (k === 'touch') adv.touch = '';
+                    if (k === 'tuketim') { adv.tMin = ''; adv.tMax = ''; }
+                }
+            } else if (el.dataset.xc) {
+                const c = el.dataset.xc;
+                p.show = p.show.filter(x => x !== c);
+                if (el.checked) p.show.push(c);
+                else if (adv.x) { adv.x = Object.assign({}, adv.x); delete adv.x[c]; }
+            } else return;
+            setFprefs(p); renderAdvEdit(); saveAdv();
+        });
+        const add = () => {
+            const inp = document.getElementById('advNewCol');
+            const c = inp.value.trim().replace(/\s+/g, ' ');
+            if (!c) { inp.focus(); return; }
+            if (extraCols().some(x => x.toLocaleLowerCase('tr') === c.toLocaleLowerCase('tr'))) { notify('Bu sütun zaten var', 'warning'); return; }
+            app.settings.extraCols = (app.settings.extraCols || []).concat([c]);
+            const p = fprefs(); p.show = p.show.concat([c]); setFprefs(p);
+            inp.value = '';
+            renderAdvEdit(); saveAdv();
+            notify('"' + c + '" eklendi. Kayıt detayından doldurabilirsiniz.', 'success');
+        };
+        document.getElementById('btnAdvAddCol').onclick = add;
+        document.getElementById('advNewCol').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+        document.getElementById('advExtra').addEventListener('change', e => {
+            const el = e.target.closest('[data-x]');
+            if (!el) return;
+            adv.x = Object.assign({}, adv.x);
+            const v = el.value.trim();
+            if (!v) delete adv.x[el.dataset.x];
+            else adv.x[el.dataset.x] = el.tagName === 'INPUT' ? '~' + v : v;
+            saveAdv();
+        });
+    }
+    function renderExtraFields(r) {
+        const show = fprefs().show, manual = app.settings.extraCols || [];
+        const cols = extraCols().filter(c => (r.extra || {})[c] || show.includes(c) || manual.includes(c));
+        document.getElementById('extraFields').innerHTML = cols.map(c =>
+            `<div class="form-field"><label class="form-label">${esc(c)}</label><input type="text" class="form-input" data-xf="${esc(c)}" value="${esc((r.extra || {})[c] || '')}" placeholder="${esc(c)}" /></div>`).join('');
+    }
     let adv = Object.assign({}, ADV_DEFAULT);
     function trDateKey(s) {
         s = String(s == null ? '' : s).trim();
@@ -2522,11 +2655,18 @@ const DEFAULT_SETTINGS = {
     function advActiveCount() {
         return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
             ((adv.gFrom || adv.gTo) ? 1 : 0) + ((adv.tMin !== '' || adv.tMax !== '') ? 1 : 0) +
-            (adv.dist && app.userLocation ? 1 : 0) + (adv.touch ? 1 : 0);
+            (adv.dist && app.userLocation ? 1 : 0) + (adv.touch ? 1 : 0) + xActive().length;
     }
     function applyAdv(list) {
         const min = adv.tMin === '' ? null : Number(adv.tMin), max = adv.tMax === '' ? null : Number(adv.tMax);
+        const xf = xActive().map(k => [k, adv.x[k]]);
         return list.filter(r => {
+            for (const [k, v] of xf) {
+                const rv = String((r.extra || {})[k] || '').trim();
+                if (v === '__bos__') { if (rv) return false; }
+                else if (v[0] === '~') { if (!fold(rv).includes(fold(v.slice(1)))) return false; }
+                else if (rv !== v) return false;
+            }
             if (adv.statu && String(r.statu || '').trim() !== adv.statu) return false;
             if (adv.gFrom || adv.gTo) {
                 const k = trDateKey(r.gecis);
@@ -2562,15 +2702,18 @@ const DEFAULT_SETTINGS = {
         }
         if (adv.statu && !counts.has(adv.statu)) adv.statu = '';
         statuSel.value = adv.statu;
-        document.getElementById('advRowStatu').style.display = names.length ? '' : 'none';
-        document.getElementById('advRowGecis').style.display = hasG ? '' : 'none';
-        document.getElementById('advGQuick').style.display = hasG ? '' : 'none';
-        document.getElementById('advRowTuketim').style.display = hasT ? '' : 'none';
-        document.getElementById('advRowDist').style.display = app.userLocation ? '' : 'none';
+        document.getElementById('advRowStatu').style.display = names.length && fOn('statu') ? '' : 'none';
+        document.getElementById('advRowGecis').style.display = hasG && fOn('gecis') ? '' : 'none';
+        document.getElementById('advGQuick').style.display = hasG && fOn('gecis') ? '' : 'none';
+        document.getElementById('advRowTuketim').style.display = hasT && fOn('tuketim') ? '' : 'none';
+        document.getElementById('advRowDist').style.display = app.userLocation && fOn('dist') ? '' : 'none';
+        document.getElementById('advRowTouch').style.display = fOn('touch') ? '' : 'none';
+        renderAdvExtra();
+        if (!document.getElementById('advEdit').hidden) renderAdvEdit();
         document.getElementById('advDist').value = adv.dist || '';
         document.getElementById('advTouch').value = adv.touch || '';
         const hasIlce = document.getElementById('advRowIlce').style.display !== 'none';
-        document.getElementById('btnAdv').style.display = (hasIlce || names.length || hasG || hasT) ? '' : 'none';
+        document.getElementById('btnAdv').style.display = (hasIlce || names.length || hasG || hasT || app.allRecords.length) ? '' : 'none';
         document.getElementById('advGFrom').value = adv.gFrom;
         document.getElementById('advGTo').value = adv.gTo;
         document.getElementById('advTMin').value = adv.tMin;
@@ -2594,6 +2737,8 @@ const DEFAULT_SETTINGS = {
     function saveAdv() { storage.save('adv', adv); filter(); }
     function setupAdv() {
         adv = Object.assign({}, ADV_DEFAULT, storage.load('adv') || {});
+        if (!adv.x || typeof adv.x !== 'object') adv.x = {};
+        setupAdvEdit();
         const panel = document.getElementById('advPanel'), btn = document.getElementById('btnAdv');
         btn.onclick = () => {
             const open = !panel.classList.contains('open');
@@ -2775,7 +2920,7 @@ const DEFAULT_SETTINGS = {
     /* ===== Kaydedilmemiş değişiklik takibi ===== */
     function formSnap() {
         const v = id => String(document.getElementById(id).value || '').trim();
-        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes'].map(v).join('\u0001');
+        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes'].map(v).join('\u0001') + [...document.querySelectorAll('#extraFields [data-xf]')].map(e => '\u0001' + e.value.trim()).join('');
     }
     function isDirty() { return !!app.selectedRecord && app.formSnap !== null && formSnap() !== app.formSnap; }
     function updateDirtyUI() {
@@ -2865,6 +3010,7 @@ const DEFAULT_SETTINGS = {
         if (r.followUp === undefined) r.followUp = null;
         ['adres', 'ilce', 'statu', 'gecis', 'tuketim', 'tel', 'mobil', 'email'].forEach(k => { if (r[k] === undefined || r[k] === null) r[k] = ''; });
         if (r.distanceKm === undefined) r.distanceKm = null;
+        if (!r.extra || typeof r.extra !== 'object' || Array.isArray(r.extra)) r.extra = {};
         if (r.status === 'alindi' && !r.alindiAt) {
             const n = (r.noteLog || []).filter(x => /^✅ Alındı - \d{1,2}:\d{2}/.test(String(x.text || '')) && /^\d{4}-\d{2}-\d{2}$/.test(x.date || ''))
                 .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
@@ -2954,6 +3100,13 @@ const DEFAULT_SETTINGS = {
                     alindiAt: getCol(['ALINDI_TARIHI', 'ALINDI TARİHİ', 'ALINDI TARIHI', 'ALINMA TARİHİ'], -1),
                     takip: getCol(['TAKIP', 'TAKİP'], -1)
                 };
+                // Tanınmayan diğer sütunlar (Abone Grubu vb.) kayda "ek sütun" olarak alınır
+                const USED = new Set(Object.values(C).filter(i => i >= 0));
+                const SKIPX = ['ARAMA_SAYISI', 'SON_ARAMA', 'MESAFE_KM', 'MESAFE'].map(norm);
+                const seenX = new Set();
+                const XC = !hasHeader ? [] : rows[0].map((h, i) => ({ i, name: String(h == null ? '' : h).trim().replace(/\s+/g, ' ') }))
+                    .filter(c => c.name && !USED.has(c.i) && !SKIPX.includes(norm(c.name)) && !/^__EMPTY/.test(c.name) && !seenX.has(norm(c.name)) && seenX.add(norm(c.name)));
+                const prevX = new Set(extraCols());
                 // "17.12.2026 14:35" ya da Excel tarih hücresi -> ISO zaman
                 const dateTimeAt = (row, i) => {
                     if (i < 0 || row[i] == null || row[i] === '') return null;
@@ -3020,6 +3173,7 @@ const DEFAULT_SETTINGS = {
                         tuketim: (C.tuketim >= 0 && typeof row[C.tuketim] === 'number') ? row[C.tuketim] : at(row, C.tuketim),
                         alindiAt: dateTimeAt(row, C.alindiAt),
                         followUp: takipAt(row, C.takip),
+                        extra: XC.reduce((o, c) => { const v = /TARIH/.test(norm(c.name)) ? dateAt(row, c.i) : at(row, c.i); if (v !== '' && v != null) o[c.name] = String(v); return o; }, {}),
                         distanceKm: null
                     }));
                 }
@@ -3027,6 +3181,8 @@ const DEFAULT_SETTINGS = {
                 if (records.length === 0) { notify('Geçerli konum verisi bulunamadı! X/Y (enlem/boylam) sütunlarını kontrol edin.', 'error'); return; }
                 if (skipped) setTimeout(() => notify(skipped + ' satır konumu (X/Y) olmadığı için atlandı', 'warning'), 3800);
                 await applyImport(records, file);
+                const newX = XC.map(c => c.name).filter(n => !prevX.has(n));
+                if (newX.length) setTimeout(() => notify('Yeni sütun: ' + newX.join(', ') + '. Filtreye eklemek için Filtre › Düzenle', 'info'), skipped ? 7600 : 3800);
             } catch (err) {
                 console.error(err);
                 notify('Excel dosyası okunurken hata oluştu!', 'error');
@@ -3063,6 +3219,7 @@ const DEFAULT_SETTINGS = {
             if (ex.status === 'default' && n.status !== 'default') ex.status = n.status;
             if (!ex.alindiAt && n.alindiAt && ex.status === 'alindi') ex.alindiAt = n.alindiAt;
             if (!ex.followUp && n.followUp) ex.followUp = n.followUp;
+            if (n.extra) for (const k in n.extra) if (n.extra[k]) { ex.extra = Object.assign({}, ex.extra); ex.extra[k] = n.extra[k]; }
             const have = new Set((ex.noteLog || []).map(x => x.text.trim().toLocaleLowerCase('tr')));
             (n.noteLog || []).forEach(x => { if (x.text && !have.has(x.text.trim().toLocaleLowerCase('tr'))) { ex.noteLog.push(x); have.add(x.text.trim().toLocaleLowerCase('tr')); } });
             updated++;
@@ -3282,14 +3439,14 @@ const DEFAULT_SETTINGS = {
             sel.value = names.includes(cur) ? cur : '';
             sel.dataset.sig = sig;
         }
-        document.getElementById('advRowIlce').style.display = names.length ? '' : 'none';
+        document.getElementById('advRowIlce').style.display = names.length && fOn('ilce') ? '' : 'none';
     }
 
     // keep === true: veri değişti, listedeki konum korunur. Aksi halde (arama/filtre) liste başa döner.
     function filter(keep) {
         keep = keep === true;
         populateIlce();
-        const il = document.getElementById('filterIlce').value;
+        const il = fOn('ilce') ? document.getElementById('filterIlce').value : '';
         // Türkçe karakter duyarsız, çok kelimeli arama: "ali sok" -> her iki kelime de geçmeli
         const tokens = fold(document.getElementById('searchInput').value).split(/\s+/).filter(Boolean);
         const st = document.getElementById('filterStatus').value;
@@ -3298,7 +3455,7 @@ const DEFAULT_SETTINGS = {
         // Önce arama + ilçe + gelişmiş filtre (durum çiplerindeki sayılar bu listeden sayılır)
         let base = app.allRecords.filter(r => {
             if (!tokens.length) return true;
-            const hay = fold([r.id, r.unvan, r.tel, r.mobil, r.adres, r.ilce, r.statu, (r.noteLog || []).map(n => n.text).join(' ')].join(' '));
+            const hay = fold([r.id, r.unvan, r.tel, r.mobil, r.adres, r.ilce, r.statu, r.extra ? Object.values(r.extra).join(' ') : '', (r.noteLog || []).map(n => n.text).join(' ')].join(' '));
             const digits = (String(r.tel) + ' ' + String(r.mobil)).replace(/\D/g, '');
             return tokens.every(tk => hay.includes(tk) || (/^\d{3,}$/.test(tk) && digits.includes(tk)));
         });
@@ -3590,6 +3747,7 @@ const DEFAULT_SETTINGS = {
         mm.style.display = meta.length ? '' : 'none';
         document.getElementById('fieldAdres').value = r.adres || '';
         document.getElementById('fieldTuketim').value = r.tuketim || '';
+        renderExtraFields(r);
 
         setStatus(r.status);
 
@@ -3780,6 +3938,11 @@ const DEFAULT_SETTINGS = {
         r.mobil = document.getElementById('fieldTel').value;
         r.adres = document.getElementById('fieldAdres').value.trim();
         r.tuketim = document.getElementById('fieldTuketim').value.trim();
+        {
+            const x = Object.assign({}, r.extra);
+            document.querySelectorAll('#extraFields [data-xf]').forEach(el => { const v = el.value.trim(); if (v) x[el.dataset.xf] = v; else delete x[el.dataset.xf]; });
+            r.extra = x;
+        }
 
         // Açıklama (not) girildiyse ve durum hâlâ "Belirsiz" ise "Ziyaret edildi" yap
         if (document.getElementById('fieldNotes').value.trim() && document.getElementById('fieldStatus').value === 'default') setStatus('ziyaret');
@@ -4667,7 +4830,7 @@ const DEFAULT_SETTINGS = {
         recSigs = next;
         storage.save('sigs', next);
     }
-    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim'];
+    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'extra'];
     function syncKey(r) { const k = idKey(r); return k ? 'id:' + k : 'uid:' + r._uid; }
     function syncFieldsJson(r) { const o = {}; SYNC_FIELDS.forEach(f => { o[f] = r[f] === undefined ? null : r[f]; }); return JSON.stringify(o); }
     function syncSnapshot() {
@@ -4749,6 +4912,7 @@ const DEFAULT_SETTINGS = {
             const calls = (app.activities[uid] || []).filter(a => a.kind === 'call');
             return { n: calls.length, last: calls.length ? new Date(calls[calls.length - 1].time).toLocaleString('tr-TR') : '' };
         };
+        const XCOLS = extraCols();
         const data = app.allRecords.map(r => {
             const ci = callInfo(r._uid);
             return {
@@ -4770,12 +4934,13 @@ const DEFAULT_SETTINGS = {
                 ARAMA_SAYISI: ci.n,
                 SON_ARAMA: ci.last,
                 NOT: [...(r.noteLog || [])].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(n => `${fmtDate(n.date)}: ${n.text}`).join('\n'),
-                MESAFE_KM: r.distanceKm !== null ? r.distanceKm.toFixed(2) : '-'
+                MESAFE_KM: r.distanceKm !== null ? r.distanceKm.toFixed(2) : '-',
+                ...Object.fromEntries(XCOLS.map(c => [c, (r.extra || {})[c] || '']))
             };
         });
 
         const ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }];
+        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }, ...XCOLS.map(() => ({ wch: 16 }))];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Kayıtlar');
 
