@@ -77,6 +77,21 @@ object FileStore {
         throw IllegalStateException("Önce Ayarlar'dan bir yedek klasörü seçin")
     }
 
+    /** Yedek yol: İndirilenler/GeoDash'e saat ekli yeni bir dosya olarak yazar. */
+    fun saveFallback(context: Context, name: String, mime: String, bytes: ByteArray): Saved {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return saveFallbackQ(context, name, mime, bytes)
+        throw IllegalStateException("Kaydedilemedi")
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveFallbackQ(context: Context, name: String, mime: String, bytes: ByteArray): Saved {
+        val stamp = java.text.SimpleDateFormat("HHmmss", java.util.Locale.US).format(java.util.Date())
+        val dot = name.lastIndexOf('.')
+        val alt = if (dot > 0) name.substring(0, dot) + "_" + stamp + name.substring(dot) else name + "_" + stamp
+        val uri = writeDownloads(context, emptyList(), alt, mime, bytes)
+        return Saved("İndirilenler/GeoDash/$alt", uri)
+    }
+
     private fun writeTree(context: Context, tree: Uri, dirs: List<String>, file: String, mime: String, bytes: ByteArray): Uri {
         var dir = DocumentFile.fromTreeUri(context, tree) ?: throw IllegalStateException("Klasöre erişilemiyor")
         for (d in dirs) {
@@ -116,8 +131,12 @@ object FileStore {
         )?.use { c -> if (c.moveToFirst()) Uri.withAppendedPath(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0).toString()) else null }
 
         if (existing != null) {
-            resolver.openOutputStream(existing, "wt")?.use { it.write(bytes) }
-            return existing
+            try {
+                resolver.openOutputStream(existing, "wt")?.use { it.write(bytes) } ?: throw IllegalStateException()
+                return existing
+            } catch (_: Exception) {
+                // Eski dosya başka bir kurulumdan kalmış olabilir (üzerine yazma izni yok): yeni dosya oluştur
+            }
         }
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, file)

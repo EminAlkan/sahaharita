@@ -45,6 +45,21 @@ class Bridge(private val activity: MainActivity) {
                 else -> activity.runOnUiThread { activity.showSavedFile(saved.where, saved.uri, type) }
             }
         } catch (e: Exception) {
+            // 1) Seçilen klasöre yazılamadıysa İndirilenler/GeoDash'e yeni adla yaz
+            try {
+                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                val saved = FileStore.saveFallback(activity, fileName, type, bytes)
+                if (type.startsWith("image/") || fileName.endsWith(".json", ignoreCase = true)) activity.toast("Kaydedildi: ${saved.where}")
+                else activity.runOnUiThread { activity.showSavedFile(saved.where, saved.uri, type) }
+                return
+            } catch (_: Exception) {}
+            // 2) O da olmazsa paylaşım menüsü (Drive, WhatsApp, Dosyalar'a kaydet...)
+            try {
+                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                startShare(listOf(writeShareFile(fileName, bytes)), listOf(type), fileName, "")
+                activity.toast("Klasöre kaydedilemedi, paylaşım menüsünden kaydedebilirsiniz")
+                return
+            } catch (_: Exception) {}
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && FileStore.treeUri(activity) == null) {
                 // Android 9 ve öncesi, klasör seçilmemiş: paylaşım menüsüyle kaydet
                 try {

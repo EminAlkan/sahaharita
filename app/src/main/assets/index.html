@@ -114,6 +114,15 @@ button{font-family:inherit}
 .adv-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin:-.1rem 0 .1rem calc(62px + .35rem)}
 .adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:#fff;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
 .adv-quick button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.col-row:last-child{border-bottom:0}
+.col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
+.col-name small{display:block;font-weight:600;color:var(--text-tertiary);font-size:.7rem}
+.col-chip{padding:.32rem .6rem;border:1px solid var(--border-light);border-radius:16px;background:#fff;font-size:.74rem;font-weight:700;color:var(--text-secondary);cursor:pointer;font-family:inherit}
+.col-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.col-chip.del{color:var(--danger);border-color:transparent;background:none;padding:.32rem .4rem}
+.col-empty{font-size:.8rem;color:var(--text-secondary);background:var(--bg-secondary);border-radius:10px;padding:.6rem .7rem;line-height:1.4}
+.x-chip{background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:.05rem .4rem;font-size:.7rem;font-weight:700}
 .adv-foot #btnAdvEdit{color:var(--primary-dark)}
 .adv-edit{border-top:1px dashed var(--border-light);padding-top:.5rem;display:flex;flex-direction:column;gap:.35rem}
 .adv-edit[hidden]{display:none}
@@ -653,7 +662,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <div class="adv-edit-h">Filtrede görünsün (dokunarak aç/kapat)</div>
                     <div class="adv-edit-list" id="advEditList"></div>
                     <div class="adv-edit-add"><input type="text" id="advNewCol" placeholder="Yeni sütun adı (ör. Abone Grubu)" aria-label="Yeni sütun adı" /><button type="button" id="btnAdvAddCol"><i class="bi bi-plus-lg"></i> Ekle</button></div>
-                    <div class="adv-edit-note">Excel'deki diğer sütunlar (Abone Grubu vb.) burada kendiliğinden çıkar. Yeni eklediğiniz sütunu kayıt detayından doldurabilirsiniz; Excel'e de sütun olarak aktarılır.</div>
+                    <div class="adv-edit-note">Excel'deki diğer başlıklar (Abone Grubu vb.) burada kendiliğinden çıkar; dokunup filtreye ekleyin. <a href="#" id="lnkCols">Haritada ve listede göstermek için: Ayarlar › Sütunlar</a></div>
                 </div>
                 <div class="adv-foot"><span id="advInfo"></span><span><button type="button" id="btnAdvEdit"><i class="bi bi-sliders"></i> Düzenle</button> <button type="button" id="btnAdvClear"><i class="bi bi-x-circle"></i> Temizle</button></span></div>
             </div>
@@ -1038,6 +1047,13 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <label><input type="checkbox" data-set="popNote" /> Son not</label>
                     <label><input type="checkbox" data-set="popDist" /> Mesafe</label>
                 </div>
+            </div>
+
+            <div class="card" id="colsCard">
+                <div class="card-title"><i class="bi bi-layout-three-columns"></i> Sütunlar (Excel başlıkları)</div>
+                <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem">Excel'deki ek başlıklar (Abone Grubu vb.) burada listelenir. Her biri için nerede görüneceğine dokunarak seçin. Kayıt detayında hepsi görünür ve düzenlenebilir.</small>
+                <div id="colsList"></div>
+                <div class="adv-edit-add" style="margin-top:.6rem"><input type="text" id="colNew" placeholder="Excel'de olmayan yeni sütun adı" aria-label="Yeni sütun adı" /><button type="button" id="btnColAdd"><i class="bi bi-plus-lg"></i> Ekle</button></div>
             </div>
 
 
@@ -1641,12 +1657,25 @@ const DEFAULT_SETTINGS = {
         for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         return new Blob([arr], { type: mime });
     }
+    // Tüm indirmeler buradan geçer. Android uygulamasında dosya doğrudan telefona yazılır
+    // (tarayıcı indirmesine güvenilmez), tarayıcıda normal indirme yapılır.
     function downloadBlob(blob, name) {
+        if (window.Android && typeof window.Android.saveFile === 'function') {
+            const rd = new FileReader();
+            rd.onload = () => {
+                try { const s = String(rd.result); window.Android.saveFile(name, blob.type || '', s.slice(s.indexOf(',') + 1)); }
+                catch (e) { notify('Dosya kaydedilemedi: ' + esc(e && e.message || e), 'error'); }
+            };
+            rd.onerror = () => notify('Dosya hazırlanamadı', 'error');
+            rd.readAsDataURL(blob);
+            return;
+        }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = name;
+        a.rel = 'noopener';
         document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
 
     async function fsInit() {
@@ -1914,11 +1943,7 @@ const DEFAULT_SETTINGS = {
                 return;
             } catch (e) { if (e.name === 'AbortError') return; }
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        downloadBlob(blob, name);
         markBackup();
     }
     function markBackup() {
@@ -2075,7 +2100,7 @@ const DEFAULT_SETTINGS = {
             document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeSheet(id); });
         });
     }
-    function openSettings() { syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
+    function openSettings() { renderColsCard(); syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
 
     // Blogger temaları telefonda bile "width=1100" gibi masaüstü genişliği verir; mobil görünümü zorla.
     function fixViewport() {
@@ -2555,12 +2580,8 @@ const DEFAULT_SETTINGS = {
             const d = e.target.closest('[data-del]');
             if (!d) return;
             e.preventDefault();
-            const c = d.dataset.del;
-            app.settings.extraCols = (app.settings.extraCols || []).filter(x => x !== c);
-            const p = fprefs(); p.show = p.show.filter(x => x !== c); setFprefs(p);
-            if (adv.x) { adv.x = Object.assign({}, adv.x); delete adv.x[c]; }
+            removeExtraCol(d.dataset.del);
             renderAdvEdit(); saveAdv();
-            notify('"' + c + '" sütunu silindi', 'info');
         });
         document.getElementById('advEditList').addEventListener('change', e => {
             const el = e.target, p = fprefs();
@@ -2586,14 +2607,9 @@ const DEFAULT_SETTINGS = {
         });
         const add = () => {
             const inp = document.getElementById('advNewCol');
-            const c = inp.value.trim().replace(/\s+/g, ' ');
-            if (!c) { inp.focus(); return; }
-            if (extraCols().some(x => x.toLocaleLowerCase('tr') === c.toLocaleLowerCase('tr'))) { notify('Bu sütun zaten var', 'warning'); return; }
-            app.settings.extraCols = (app.settings.extraCols || []).concat([c]);
-            const p = fprefs(); p.show = p.show.concat([c]); setFprefs(p);
+            if (!addExtraCol(inp.value)) { inp.focus(); return; }
             inp.value = '';
             renderAdvEdit(); saveAdv();
-            notify('"' + c + '" eklendi. Kayıt detayından doldurabilirsiniz.', 'success');
         };
         document.getElementById('btnAdvAddCol').onclick = add;
         document.getElementById('advNewCol').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
@@ -2606,6 +2622,68 @@ const DEFAULT_SETTINGS = {
             else adv.x[el.dataset.x] = el.tagName === 'INPUT' ? '~' + v : v;
             saveAdv();
         });
+    }
+    // Ek sütunun görüneceği yerler: f = filtre, p = harita balonu, l = liste
+    function colOn(c, place) {
+        if (place === 'f') return fprefs().show.includes(c);
+        const m = app.settings.colPlaces || {};
+        return Array.isArray(m[c]) && m[c].includes(place);
+    }
+    function setColPlace(c, place, on) {
+        if (place === 'f') {
+            const p = fprefs(); p.show = p.show.filter(x => x !== c); if (on) p.show.push(c);
+            if (!on && adv.x) { adv.x = Object.assign({}, adv.x); delete adv.x[c]; }
+            setFprefs(p);
+        } else {
+            const m = Object.assign({}, app.settings.colPlaces || {});
+            const a = (m[c] || []).filter(x => x !== place); if (on) a.push(place);
+            m[c] = a; app.settings.colPlaces = m; storage.save('settings', app.settings);
+        }
+    }
+    function placeCols(place) { return extraCols().filter(c => colOn(c, place)); }
+    function addExtraCol(c) {
+        c = String(c || '').trim().replace(/\s+/g, ' ');
+        if (!c) return false;
+        if (extraCols().some(x => x.toLocaleLowerCase('tr') === c.toLocaleLowerCase('tr'))) { notify('Bu sütun zaten var', 'warning'); return false; }
+        app.settings.extraCols = (app.settings.extraCols || []).concat([c]);
+        setColPlace(c, 'f', true);
+        notify('"' + c + '" eklendi. Kayıt detayından doldurabilirsiniz.', 'success');
+        return true;
+    }
+    function removeExtraCol(c) {
+        app.settings.extraCols = (app.settings.extraCols || []).filter(x => x !== c);
+        const m = Object.assign({}, app.settings.colPlaces || {}); delete m[c]; app.settings.colPlaces = m;
+        setColPlace(c, 'f', false);
+        notify('"' + c + '" sütunu silindi', 'info');
+    }
+    function renderColsCard() {
+        const box = document.getElementById('colsList');
+        if (!box) return;
+        const cols = extraCols();
+        const cnt = {}; app.allRecords.forEach(r => { if (r.extra) for (const k in r.extra) if (r.extra[k]) cnt[k] = (cnt[k] || 0) + 1; });
+        if (!cols.length) {
+            box.innerHTML = `<div class="col-empty">Henüz ek başlık yok. Abone Grubu gibi başlıkları olan Excel'i <b>Excel yükle</b> ile yeniden yükleyin (kayıtlarınız silinmez, birleşir). Başlıklar buraya kendiliğinden gelir.</div>`;
+            return;
+        }
+        const chip = (c, p, l) => `<button type="button" class="col-chip ${colOn(c, p) ? 'on' : ''}" data-c="${esc(c)}" data-p="${p}"><i class="bi bi-${colOn(c, p) ? 'check2' : 'plus'}"></i> ${l}</button>`;
+        box.innerHTML = cols.map(c => `<div class="col-row"><div class="col-name">${esc(c)}<small>${cnt[c] ? cnt[c] + ' kayıtta dolu' : 'boş'}</small></div>${chip(c, 'f', 'Filtre')}${chip(c, 'p', 'Harita')}${chip(c, 'l', 'Liste')}${cnt[c] ? '' : `<button type="button" class="col-chip del" data-del="${esc(c)}" aria-label="${esc(c)} sütununu sil"><i class="bi bi-trash"></i></button>`}</div>`).join('');
+    }
+    function setupColsCard() {
+        const box = document.getElementById('colsList');
+        if (!box) return;
+        box.addEventListener('click', e => {
+            const d = e.target.closest('[data-del]');
+            if (d) { removeExtraCol(d.dataset.del); renderColsCard(); filter(true); return; }
+            const b = e.target.closest('[data-c]');
+            if (!b) return;
+            setColPlace(b.dataset.c, b.dataset.p, !colOn(b.dataset.c, b.dataset.p));
+            renderColsCard(); filter(true);
+        });
+        const add = () => { const i = document.getElementById('colNew'); if (addExtraCol(i.value)) { i.value = ''; renderColsCard(); filter(true); } else i.focus(); };
+        document.getElementById('btnColAdd').onclick = add;
+        document.getElementById('colNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+        const lnk = document.getElementById('lnkCols');
+        if (lnk) lnk.onclick = e => { e.preventDefault(); openSettings(); setTimeout(() => { const c = document.getElementById('colsCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); };
     }
     function renderExtraFields(r) {
         const show = fprefs().show, manual = app.settings.extraCols || [];
@@ -2739,6 +2817,7 @@ const DEFAULT_SETTINGS = {
         adv = Object.assign({}, ADV_DEFAULT, storage.load('adv') || {});
         if (!adv.x || typeof adv.x !== 'object') adv.x = {};
         setupAdvEdit();
+        setupColsCard();
         const panel = document.getElementById('advPanel'), btn = document.getElementById('btnAdv');
         btn.onclick = () => {
             const open = !panel.classList.contains('open');
@@ -3182,7 +3261,7 @@ const DEFAULT_SETTINGS = {
                 if (skipped) setTimeout(() => notify(skipped + ' satır konumu (X/Y) olmadığı için atlandı', 'warning'), 3800);
                 await applyImport(records, file);
                 const newX = XC.map(c => c.name).filter(n => !prevX.has(n));
-                if (newX.length) setTimeout(() => notify('Yeni sütun: ' + newX.join(', ') + '. Filtreye eklemek için Filtre › Düzenle', 'info'), skipped ? 7600 : 3800);
+                if (newX.length) setTimeout(() => notify('Yeni başlık: ' + newX.join(', ') + '. Nerede görüneceğini Ayarlar › Sütunlar bölümünden seçin', 'info'), skipped ? 7600 : 3800);
             } catch (err) {
                 console.error(err);
                 notify('Excel dosyası okunurken hata oluştu!', 'error');
@@ -3524,6 +3603,7 @@ const DEFAULT_SETTINGS = {
                             ${calls ? `<span class="contact-chip"><i class="bi bi-telephone-outbound"></i> ${calls}</span>` : ''}
                             ${(() => { const d = touchDays(r); return d === null ? '' : `<span class="touch-chip ${d >= 30 ? 'old' : ''}" title="Son temas"><i class="bi bi-clock-history"></i> ${d === 0 ? 'bugün' : d + ' gün'}</span>`; })()}
                             ${phone ? '<span><i class="bi bi-telephone"></i> ' + esc(phone) + '</span>' : ''}
+                            ${placeCols('l').map(c => (r.extra || {})[c] ? `<span class="x-chip">${esc(c)}: ${esc(r.extra[c])}</span>` : '').join('')}
                         </div>
                     </div>
                     <div class="record-distance">${fmtDist(r.distanceKm)}</div>
@@ -3691,6 +3771,7 @@ const DEFAULT_SETTINGS = {
             const t = String(n.text || '');
             lines.push(`<i class="bi bi-chat-left-text"></i> ${esc(t.length > 90 ? t.slice(0, 90) + '…' : t)}`);
         }
+        placeCols('p').forEach(c => { const v = (r.extra || {})[c]; if (v) lines.push(`<i class="bi bi-tag"></i> ${esc(c)}: <b>${esc(v)}</b>`); });
         if (S.popDist) lines.push(`<i class="bi bi-signpost-split"></i> ${fmtDist(r.distanceKm)}`);
         return `
             <div class="pop">
@@ -4555,11 +4636,7 @@ const DEFAULT_SETTINGS = {
                 if (e.name === 'AbortError') return;
             }
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = fileName;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        downloadBlob(blob, fileName);
         window.location.href = `mailto:${record.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         logActivity(uid, photos.length + ' evrak için PDF hazırlandı', 'photo');
         notify('PDF indirildi, açılan e-postaya ekleyin.', 'warning');
@@ -4676,11 +4753,7 @@ const DEFAULT_SETTINGS = {
             }
         }
 
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = fileName;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        downloadBlob(blob, fileName);
         window.location.href = `mailto:${record.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         logActivity(uid, 'Evrak ' + (index + 1) + ' için e-posta hazırlandı', 'photo');
         notify('Evrak indirildi, açılan e-postaya ekleyin.', 'warning');
@@ -4966,7 +5039,8 @@ const DEFAULT_SETTINGS = {
         app.fileName = name;
         storage.save('fileName', name);
         try {
-            XLSX.writeFile(wb, name + '.xlsx');
+            const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name + '.xlsx');
             if (!window.AndroidApp) notify('Excel dosyası indirildi', 'success');
         } catch (err) {
             console.error(err);
@@ -5225,13 +5299,8 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
 
     function downloadReport() {
         const blob = new Blob([reportText()], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `GeoDash_Rapor_${periodInfo().file}.txt`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        notify('Rapor indirildi', 'success');
+        downloadBlob(blob, `GeoDash_Rapor_${periodInfo().file}.txt`);
+        if (!window.Android) notify('Rapor indirildi', 'success');
     }
     async function shareReport() {
         const text = reportText(), pi = periodInfo();
