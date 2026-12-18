@@ -114,6 +114,16 @@ button{font-family:inherit}
 .adv-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin:-.1rem 0 .1rem calc(62px + .35rem)}
 .adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:#fff;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
 .adv-quick button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+body:not(.edit-all-on) .edit-all{display:none!important}
+body.edit-all-on .loc-locked{display:none}
+.loc-locked{font-size:.76rem;color:var(--text-tertiary);font-weight:600;margin-top:.3rem}
+.loc-edit{display:flex;flex-direction:column;gap:.45rem;margin:.2rem 0 .6rem}
+.loc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.loc-btns .btn{padding:.55rem .4rem;font-size:.8rem}
+.loc-hint{color:var(--text-tertiary);font-size:.72rem}
+.pick-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:1200;background:#1e2a78;color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1rem;display:flex;gap:.7rem;align-items:center;font-weight:700;font-size:.85rem;box-shadow:var(--shadow-xl);max-width:92vw}
+.pick-banner button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:.35rem .7rem;font-weight:700}
+body.picking #map{cursor:crosshair}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
@@ -753,6 +763,24 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <button type="button" class="qa nav" id="btnQuickNav"><i class="bi bi-geo-alt-fill"></i><span>Yol tarifi</span></button>
                 </div>
 
+                <div class="card edit-all" id="editAllCard">
+                    <div class="card-title"><i class="bi bi-pencil-square"></i> Kayıt bilgileri <small style="margin-left:auto;font-weight:600;color:var(--text-tertiary);text-transform:none;letter-spacing:0">Ayarlar'dan kilitlenebilir</small></div>
+                    <div class="form-field"><label class="form-label">Ünvan</label><input type="text" id="eaUnvan" class="form-input" /></div>
+                    <div class="form-row">
+                        <div class="form-field"><label class="form-label">ID</label><input type="text" id="eaId" class="form-input" /></div>
+                        <div class="form-field"><label class="form-label">İlçe</label><input type="text" id="eaIlce" class="form-input" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label class="form-label">Statü</label><input type="text" id="eaStatu" class="form-input" /></div>
+                        <div class="form-field"><label class="form-label">Geçiş tarihi</label><input type="text" id="eaGecis" class="form-input" placeholder="gg.aa.yyyy" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label class="form-label">Telefon (Excel)</label><input type="tel" id="eaTel" class="form-input" /></div>
+                        <div class="form-field"><label class="form-label">E-posta</label><input type="email" id="eaEmail" class="form-input" /></div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btnEaLoc" style="width:100%"><i class="bi bi-geo-alt"></i> Konumu düzelt</button>
+                </div>
+
                 <div class="card">
                     <div class="card-title"><i class="bi bi-person-lines-fill"></i> İletişim bilgileri</div>
                     <div class="form-field">
@@ -836,9 +864,18 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="card">
                     <div class="card-title"><i class="bi bi-map"></i> Koordinatlar</div>
                     <div class="form-row">
-                        <div class="form-field"><label class="form-label">Enlem (X)</label><input type="number" id="fieldLat" class="form-input" readonly="readonly" /></div>
-                        <div class="form-field"><label class="form-label">Boylam (Y)</label><input type="number" id="fieldLng" class="form-input" readonly="readonly" /></div>
+                        <div class="form-field"><label class="form-label">Enlem (X)</label><input type="text" inputmode="decimal" id="fieldLat" class="form-input" readonly="readonly" /></div>
+                        <div class="form-field"><label class="form-label">Boylam (Y)</label><input type="text" inputmode="decimal" id="fieldLng" class="form-input" readonly="readonly" /></div>
                     </div>
+                    <div class="loc-edit edit-all">
+                        <div class="loc-btns">
+                            <button type="button" class="btn btn-secondary" id="btnLocHere"><i class="bi bi-crosshair"></i> Bulunduğum yer</button>
+                            <button type="button" class="btn btn-secondary" id="btnLocPick"><i class="bi bi-hand-index"></i> Haritada seç</button>
+                        </div>
+                        <input type="text" id="fieldLocPaste" class="form-input" placeholder="Google Haritalar linki ya da 37.071, 41.213 yapıştırın" aria-label="Konum yapıştır" />
+                        <small class="loc-hint">Değiştirdikten sonra <b>Kaydet</b>'e basın. Eski konum Geçmiş'e yazılır.</small>
+                    </div>
+                    <div class="loc-locked" id="locLocked"><i class="bi bi-lock"></i> Konumu düzeltmek için Ayarlar › Kayıt düzenleme › <b>Detayda tüm bilgileri düzenle</b>'yi açın.</div>
                     <div class="form-field">
                         <label class="form-label">Şu konumdan mesafe</label>
                         <input type="text" id="fieldDistance" class="form-input" readonly="readonly" />
@@ -1049,6 +1086,12 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 </div>
             </div>
 
+            <div class="card">
+                <div class="card-title"><i class="bi bi-pencil-square"></i> Kayıt düzenleme</div>
+                <div class="set-row"><div class="set-label"><b>Detayda tüm bilgileri düzenle</b><small>Açıkken ünvan, ID, telefon, e-posta, ilçe, statü, geçiş tarihi ve <b>konum</b> düzeltilebilir. Kapalıyken bunlar kilitli kalır (yanlışlıkla değişmesin).</small></div>
+                    <label class="switch"><input type="checkbox" data-set="editAll" /><span></span></label></div>
+            </div>
+
             <div class="card" id="colsCard">
                 <div class="card-title"><i class="bi bi-layout-three-columns"></i> Sütunlar (Excel başlıkları)</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem">Excel'deki ek başlıklar (Abone Grubu vb.) burada listelenir. Her biri için nerede görüneceğine dokunarak seçin. Kayıt detayında hepsi görünür ve düzenlenebilir.</small>
@@ -1212,7 +1255,7 @@ const DEFAULT_SETTINGS = {
     autoCrop: true, photoFilter: 'gray',
     teamWa: '',
     goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
-    statuShape: 'off',
+    statuShape: 'off', editAll: false,
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
     autoBackup: true, savePhotos: true
@@ -1391,6 +1434,7 @@ const DEFAULT_SETTINGS = {
         else if (k === 'density') document.body.classList.toggle('compact', v === 'compact');
         else if (k === 'cluster') { rebuildMarkerLayer(); renderMarkers(); }
         else if (k === 'goalDay' || k === 'goalMonth' || k === 'goalKwh') updateGoalBar();
+        else if (k === 'editAll') { document.body.classList.toggle('edit-all-on', !!v); setLocEditable(); }
         else if (k === 'statuShape') { markerSig = ''; renderMarkers(); updateLegendStatu(); }
         else if (k === 'autoCrop') document.getElementById('optCrop').checked = !!v;
         else if (k === 'photoFilter') document.getElementById('optFilter').value = v;
@@ -1405,6 +1449,8 @@ const DEFAULT_SETTINGS = {
     }
     function applySettings() {
         document.body.classList.toggle('compact', app.settings.density === 'compact');
+        document.body.classList.toggle('edit-all-on', !!app.settings.editAll);
+        setLocEditable();
         document.getElementById('sortSel').value = app.settings.sort;
         document.getElementById('optCrop').checked = !!app.settings.autoCrop;
         document.getElementById('optFilter').value = app.settings.photoFilter;
@@ -2685,6 +2731,91 @@ const DEFAULT_SETTINGS = {
         const lnk = document.getElementById('lnkCols');
         if (lnk) lnk.onclick = e => { e.preventDefault(); openSettings(); setTimeout(() => { const c = document.getElementById('colsCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); };
     }
+    /* ===== TÜM BİLGİLERİ DÜZENLE + KONUM DÜZELTME ===== */
+    const EA = [['eaUnvan', 'unvan'], ['eaId', 'id'], ['eaIlce', 'ilce'], ['eaStatu', 'statu'], ['eaGecis', 'gecis'], ['eaTel', 'tel'], ['eaEmail', 'email']];
+    function setLocEditable() {
+        const on = !!app.settings.editAll;
+        ['fieldLat', 'fieldLng'].forEach(id => { const el = document.getElementById(id); if (el) { if (on) el.removeAttribute('readonly'); else el.setAttribute('readonly', 'readonly'); } });
+    }
+    function locNum(s) { const v = Number(String(s == null ? '' : s).trim().replace(',', '.')); return isFinite(v) ? v : NaN; }
+    function parseLocText(s) {
+        s = String(s || '').trim();
+        if (!s) return null;
+        let m = s.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/) || s.match(/[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i)
+            || s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/) || s.match(/(-?\d{1,2},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)/);
+        if (!m) return null;
+        const lat = locNum(m[1]), lng = locNum(m[2]);
+        return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) ? { lat, lng } : null;
+    }
+    function setLocFields(lat, lng) {
+        document.getElementById('fieldLat').value = lat.toFixed(6);
+        document.getElementById('fieldLng').value = lng.toFixed(6);
+        if (app.userLocation) document.getElementById('fieldDistance').value = fmtDist(hav(app.userLocation, { lat, lng }));
+        updateDirtyUI();
+    }
+    function fillEditAll(r) {
+        EA.forEach(([id, f]) => { document.getElementById(id).value = r[f] == null ? '' : String(r[f]); });
+    }
+    function startLocPick() {
+        const r = app.selectedRecord;
+        if (!r || !app.map) { notify('Harita açık değil', 'warning'); return; }
+        app.pick = { uid: r._uid, keep: { lat: document.getElementById('fieldLat').value, lng: document.getElementById('fieldLng').value } };
+        bindPickClick();
+        closeModalNow();
+        navTo('map');
+        document.body.classList.add('picking');
+        let bn = document.getElementById('pickBanner');
+        if (!bn) {
+            bn = document.createElement('div'); bn.id = 'pickBanner'; bn.className = 'pick-banner';
+            bn.innerHTML = '<i class="bi bi-hand-index"></i><span>Yeni konuma dokunun</span><button type="button" id="btnPickCancel">İptal</button>';
+            document.body.appendChild(bn);
+            bn.querySelector('#btnPickCancel').onclick = () => endLocPick(null);
+        }
+        bn.style.display = '';
+        try { app.map.setView([locNum(app.pick.keep.lat) || r.lat, locNum(app.pick.keep.lng) || r.lng], Math.max(app.map.getZoom(), 17)); } catch (e) {}
+    }
+    function endLocPick(latlng) {
+        const p = app.pick;
+        app.pick = null;
+        document.body.classList.remove('picking');
+        const bn = document.getElementById('pickBanner'); if (bn) bn.style.display = 'none';
+        if (!p) return;
+        if (app.pickMarker) { app.map.removeLayer(app.pickMarker); app.pickMarker = null; }
+        selectRecord(p.uid);
+        setTimeout(() => {
+            switchTab('location');
+            if (latlng) setLocFields(latlng.lat, latlng.lng);
+            else if (p.keep.lat) { document.getElementById('fieldLat').value = p.keep.lat; document.getElementById('fieldLng').value = p.keep.lng; updateDirtyUI(); }
+        }, 120);
+    }
+    function setupEditAll() {
+        document.getElementById('btnEaLoc').onclick = () => switchTab('location');
+        document.getElementById('btnLocPick').onclick = startLocPick;
+        document.getElementById('btnLocHere').onclick = () => {
+            if (!navigator.geolocation) { notify('Konum alınamıyor', 'error'); return; }
+            notify('Konumunuz alınıyor...', 'info');
+            navigator.geolocation.getCurrentPosition(pos => {
+                setLocFields(pos.coords.latitude, pos.coords.longitude);
+                notify('Bulunduğunuz yer yazıldı (±' + Math.round(pos.coords.accuracy) + ' m). Kaydet\'e basın.', 'success');
+            }, () => notify('Konum alınamadı. Konum izni ve GPS açık mı?', 'error'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        };
+        const paste = document.getElementById('fieldLocPaste');
+        paste.addEventListener('input', () => {
+            const p = parseLocText(paste.value);
+            if (p) { setLocFields(p.lat, p.lng); paste.value = ''; notify('Konum alındı. Kaydet\'e basın.', 'success'); }
+        });
+        paste.addEventListener('change', () => { if (paste.value.trim() && !parseLocText(paste.value)) notify('Bu metinde konum bulunamadı. Örnek: 37.0712, 41.2134', 'warning'); });
+    }
+    function bindPickClick() {
+        if (!app.map || app._pickBound) return;
+        app._pickBound = true;
+        app.map.on('click', e => {
+            if (!app.pick) return;
+            const ll = e.latlng;
+            if (app.pickMarker) app.pickMarker.setLatLng(ll); else app.pickMarker = L.marker(ll).addTo(app.map);
+            setTimeout(() => endLocPick(ll), 250);
+        });
+    }
     function renderExtraFields(r) {
         const show = fprefs().show, manual = app.settings.extraCols || [];
         const cols = extraCols().filter(c => (r.extra || {})[c] || show.includes(c) || manual.includes(c));
@@ -2818,6 +2949,7 @@ const DEFAULT_SETTINGS = {
         if (!adv.x || typeof adv.x !== 'object') adv.x = {};
         setupAdvEdit();
         setupColsCard();
+        setupEditAll();
         const panel = document.getElementById('advPanel'), btn = document.getElementById('btnAdv');
         btn.onclick = () => {
             const open = !panel.classList.contains('open');
@@ -2999,7 +3131,7 @@ const DEFAULT_SETTINGS = {
     /* ===== Kaydedilmemiş değişiklik takibi ===== */
     function formSnap() {
         const v = id => String(document.getElementById(id).value || '').trim();
-        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes'].map(v).join('\u0001') + [...document.querySelectorAll('#extraFields [data-xf]')].map(e => '\u0001' + e.value.trim()).join('');
+        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes', 'fieldLat', 'fieldLng', 'eaUnvan', 'eaId', 'eaIlce', 'eaStatu', 'eaGecis', 'eaTel', 'eaEmail'].map(v).join('\u0001') + [...document.querySelectorAll('#extraFields [data-xf]')].map(e => '\u0001' + e.value.trim()).join('');
     }
     function isDirty() { return !!app.selectedRecord && app.formSnap !== null && formSnap() !== app.formSnap; }
     function updateDirtyUI() {
@@ -3842,8 +3974,10 @@ const DEFAULT_SETTINGS = {
         renderSuggestions();
         renderNotes();
 
-        document.getElementById('fieldLat').value = r.lat.toFixed(5);
-        document.getElementById('fieldLng').value = r.lng.toFixed(5);
+        document.getElementById('fieldLat').value = Number(r.lat).toFixed(6);
+        document.getElementById('fieldLng').value = Number(r.lng).toFixed(6);
+        fillEditAll(r);
+        document.getElementById('fieldLocPaste').value = '';
         document.getElementById('fieldDistance').value = fmtDist(r.distanceKm);
 
         renderPhotos(uid);
@@ -3985,6 +4119,13 @@ const DEFAULT_SETTINGS = {
     }
 
     // fromBack: Android geri tuşuyla kapatıldı (geçmiş girdisi zaten silindi)
+    // Konum seçmek için detayı geçici kapatır (değişiklik sorusu sorulmaz)
+    function closeModalNow() {
+        const snap = app.formSnap;
+        app.formSnap = formSnap();
+        closeModal();
+        app.formSnap = snap;
+    }
     async function closeModal(fromBack) {
         if (!isActive('detailModal')) return;
         if (isDirty()) {
@@ -4019,6 +4160,26 @@ const DEFAULT_SETTINGS = {
         r.mobil = document.getElementById('fieldTel').value;
         r.adres = document.getElementById('fieldAdres').value.trim();
         r.tuketim = document.getElementById('fieldTuketim').value.trim();
+        if (app.settings.editAll) {
+            const lat = locNum(document.getElementById('fieldLat').value), lng = locNum(document.getElementById('fieldLng').value);
+            if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { switchTab('location'); notify('Konum geçersiz. Enlem -90/90, boylam -180/180 arasında olmalı.', 'warning'); return false; }
+            if (Math.abs(lat - r.lat) > 1e-7 || Math.abs(lng - r.lng) > 1e-7) {
+                logActivity(r._uid, 'Konum düzeltildi (eski: ' + Number(r.lat).toFixed(6) + ', ' + Number(r.lng).toFixed(6) + ')', 'edit');
+                r.lat = lat; r.lng = lng;
+                r.distanceKm = app.userLocation ? hav(app.userLocation, r) : r.distanceKm;
+                markerSig = '';
+            }
+            const unv = document.getElementById('eaUnvan').value.trim();
+            if (!unv) { notify('Ünvan boş olamaz', 'warning'); return false; }
+            const ch = [];
+            EA.forEach(([id, f]) => {
+                let v = document.getElementById(id).value.trim();
+                if (f === 'id' && !v) v = '-';
+                if (String(r[f] == null ? '' : r[f]) !== v) { ch.push(f); r[f] = v; }
+            });
+            if (ch.length) { logActivity(r._uid, 'Bilgiler düzeltildi: ' + ch.map(f => ({ unvan: 'ünvan', id: 'ID', ilce: 'ilçe', statu: 'statü', gecis: 'geçiş tarihi', tel: 'telefon', email: 'e-posta' })[f]).join(', '), 'edit'); markerSig = ''; }
+            document.getElementById('modalTitle').innerHTML = `<i class="bi bi-building"></i> ${esc(r.unvan)}`;
+        }
         {
             const x = Object.assign({}, r.extra);
             document.querySelectorAll('#extraFields [data-xf]').forEach(el => { const v = el.value.trim(); if (v) x[el.dataset.xf] = v; else delete x[el.dataset.xf]; });
