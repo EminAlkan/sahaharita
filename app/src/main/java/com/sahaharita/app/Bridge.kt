@@ -13,6 +13,9 @@ import java.io.File
 
 /** Sayfadaki JavaScript'in çağırdığı Android işlemleri (android-bridge.js ile birlikte çalışır). */
 class Bridge(private val activity: MainActivity) {
+    @JavascriptInterface
+    fun setDarkBars(dark: Boolean) = activity.setDarkBars(dark)
+
 
     private fun safeName(name: String): String =
         name.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]+"), "_").trim().ifEmpty { "dosya" }.take(120)

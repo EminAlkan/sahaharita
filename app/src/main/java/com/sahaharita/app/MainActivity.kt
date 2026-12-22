@@ -31,6 +31,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
@@ -244,6 +245,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private var pageLoaded = false
+    private var rootView: LinearLayout? = null
+    private var bottomBarView: View? = null
+
+    /** Koyu tema açılınca alt çubuk ve kenarlar koyulaşır, simgeler açık renge döner. */
+    fun setDarkBars(dark: Boolean) {
+        runOnUiThread {
+            val bg = if (dark) Color.rgb(15, 21, 36) else Color.WHITE
+            rootView?.setBackgroundColor(bg)
+            bottomBarView?.setBackgroundColor(bg)
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !dark
+        }
+    }
     private var pendingOpenUid: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -264,6 +277,8 @@ class MainActivity : ComponentActivity() {
         val topBar = View(this).apply { setBackgroundColor(NAVY) }
         web = WebView(this)
         val bottomBar = View(this).apply { setBackgroundColor(Color.WHITE) }
+        rootView = root
+        bottomBarView = bottomBar
         root.addView(topBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))
         root.addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(bottomBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0))

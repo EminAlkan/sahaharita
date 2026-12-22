@@ -24,7 +24,7 @@
   --navy:#0f1f4d;--navy-2:#1a3278;
   --success:#15803d;--warning:#b45309;--danger:#dc2626;--visited:#7c3aed;
   --text-primary:#0f172a;--text-secondary:#52607a;--text-tertiary:#94a3b8;
-  --bg-primary:#ffffff;--bg-secondary:#f7f9fc;--bg-tertiary:#eef2f7;--canvas:#f3f5fa;
+  --bg-primary:#ffffff;--surface:#ffffff;--bg-secondary:#f7f9fc;--bg-tertiary:#eef2f7;--canvas:#f3f5fa;
   --border:#e4e9f1;--border-light:#d3dae6;
   --shadow-xs:0 1px 2px rgba(15,23,42,.05);
   --shadow-sm:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
@@ -54,7 +54,7 @@ button{font-family:inherit}
 @media (max-width:1024px){.mobile-header{display:flex}.app-layout{padding-top:60px}}
 
 /* ===== ALT GEZİNME (mobil) ===== */
-.bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:600;background:rgba(255,255,255,.98);backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:0 .25rem env(safe-area-inset-bottom);height:calc(var(--navh) + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);box-shadow:0 -4px 16px rgba(15,23,42,.06)}
+.bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--surface);backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:0 .25rem env(safe-area-inset-bottom);height:calc(var(--navh) + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);box-shadow:0 -4px 16px rgba(15,23,42,.06)}
 .bn-btn{position:relative;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-tertiary);font-size:.68rem;font-weight:700;cursor:pointer;transition:var(--transition)}
 .bn-btn i{font-size:1.35rem;line-height:1}
 .bn-btn.active{color:var(--primary)}
@@ -84,7 +84,7 @@ button{font-family:inherit}
 .search-box{position:relative;display:flex;align-items:center}
 .search-box input{width:100%;padding:.7rem 2.2rem .7rem 2.4rem;border:1px solid var(--border);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;transition:var(--transition);background:var(--bg-secondary);color:var(--text-primary)}
 .search-box input::placeholder{color:var(--text-tertiary)}
-.search-box input:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.12)}
+.search-box input:focus{outline:none;border-color:var(--primary);background:var(--surface);box-shadow:0 0 0 3px rgba(37,84,232,.12)}
 .search-box>i{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--text-tertiary);pointer-events:none}
 .search-clear{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:var(--bg-tertiary);color:var(--text-secondary);border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:.7rem}
 .search-clear.show{display:flex}
@@ -93,7 +93,7 @@ button{font-family:inherit}
 .search-row select.form-select{flex:0 0 auto;width:auto;max-width:92px;padding:.66rem .35rem;font-size:.78rem;font-weight:600;text-overflow:ellipsis}
 .search-row .search-box input{padding-right:4.4rem}
 .search-row .search-clear{right:2.55rem}
-.kb-toggle{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);height:28px;min-width:38px;padding:0 .35rem;border:1px solid var(--border-light);background:#fff;color:var(--primary-dark);border-radius:8px;font-size:.68rem;font-weight:800;letter-spacing:.3px;cursor:pointer;font-family:inherit}
+.kb-toggle{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);height:28px;min-width:38px;padding:0 .35rem;border:1px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:8px;font-size:.68rem;font-weight:800;letter-spacing:.3px;cursor:pointer;font-family:inherit}
 .kb-toggle:active{background:var(--primary-50)}
 .search-box input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .set-btns.three{grid-template-columns:repeat(3,1fr)}
@@ -109,10 +109,10 @@ button{font-family:inherit}
 .adv-panel.open{display:flex;animation:fadeIn .15s ease}
 .adv-row{display:grid;grid-template-columns:62px 1fr 1fr;gap:.35rem;align-items:center}
 .adv-row>label{font-size:.66rem;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px;line-height:1.2}
-.adv-row input,.adv-row select{width:100%;min-width:0;padding:.45rem .5rem;font-size:.8rem;border:1px solid var(--border-light);border-radius:8px;background:#fff;font-family:inherit;color:var(--text-primary);min-height:36px}
+.adv-row input,.adv-row select{width:100%;min-width:0;padding:.45rem .5rem;font-size:.8rem;border:1px solid var(--border-light);border-radius:8px;background:var(--surface);font-family:inherit;color:var(--text-primary);min-height:36px}
 .adv-row select{grid-column:span 2}
 .adv-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin:-.1rem 0 .1rem calc(62px + .35rem)}
-.adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:#fff;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
+.adv-quick button{padding:.22rem .55rem;border:1px solid var(--border-light);background:var(--surface);border-radius:14px;font-size:.7rem;font-weight:700;color:var(--primary-dark);cursor:pointer}
 .adv-quick button.active{background:var(--primary);border-color:var(--primary);color:#fff}
 body:not(.edit-all-on) .edit-all{display:none!important}
 body.edit-all-on .loc-locked{display:none}
@@ -124,11 +124,67 @@ body.edit-all-on .loc-locked{display:none}
 .pick-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:1200;background:#1e2a78;color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1rem;display:flex;gap:.7rem;align-items:center;font-weight:700;font-size:.85rem;box-shadow:var(--shadow-xl);max-width:92vw}
 .pick-banner button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:.35rem .7rem;font-weight:700}
 body.picking #map{cursor:crosshair}
+body.ftoff-report [data-ft~="report"]{display:none!important}
+body.ftoff-charts [data-ft~="charts"]{display:none!important}
+body.ftoff-goals [data-ft~="goals"]{display:none!important}
+body.ftoff-followup [data-ft~="followup"]{display:none!important}
+body.ftoff-route [data-ft~="route"]{display:none!important}
+body.ftoff-bulk [data-ft~="bulk"]{display:none!important}
+body.ftoff-templates [data-ft~="templates"]{display:none!important}
+body.ftoff-wa [data-ft~="wa"]{display:none!important}
+body.ftoff-quick [data-ft~="quick"]{display:none!important}
+body.ftoff-touch [data-ft~="touch"]{display:none!important}
+body.ftoff-distance [data-ft~="distance"]{display:none!important}
+body.ftoff-kwh [data-ft~="kwh"]{display:none!important}
+body.ftoff-photos [data-ft~="photos"]{display:none!important}
+body.ftoff-numfix [data-ft~="numfix"]{display:none!important}
+body.ftoff-sync [data-ft~="sync"]{display:none!important}
+body.ftoff-callerid [data-ft~="callerid"]{display:none!important}
+body.ftoff-report .bottom-nav{grid-template-columns:repeat(3,1fr)}
+body.ftoff-wa .quick-actions{grid-template-columns:1fr 1fr}
+body.ui-basic [data-lv="x"]{display:none!important}
+#settingsModal .set-hide{display:none!important}
+.set-top{position:sticky;top:-.9rem;z-index:5;margin:-.9rem -.9rem .4rem;padding:.7rem .9rem .5rem;background:var(--canvas);display:flex;gap:.5rem;align-items:center}
+.set-search{flex:1;min-width:0;display:flex;align-items:center;gap:.45rem;background:var(--surface);border:1px solid var(--border-light);border-radius:12px;padding:0 .7rem;height:42px}
+.set-search i{color:var(--text-tertiary)}
+.set-search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:.88rem;color:var(--text-primary);outline:none}
+.set-mode{display:flex;background:var(--bg-tertiary);border-radius:11px;padding:3px;gap:2px;flex-shrink:0}
+.set-mode button{border:0;background:none;padding:.5rem .65rem;border-radius:9px;font-weight:800;font-size:.76rem;color:var(--text-secondary)}
+.set-mode button.active{background:var(--primary);color:#fff}
+.set-nav{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;margin:0 -.9rem .3rem;padding:0 .9rem .3rem}
+.set-nav::-webkit-scrollbar{display:none}
+.set-nav button{flex-shrink:0;border:1px solid var(--border-light);background:var(--surface);border-radius:16px;padding:.35rem .75rem;font-weight:700;font-size:.76rem;color:var(--text-secondary)}
+.set-group{display:flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--primary);margin:1.1rem .2rem .5rem;scroll-margin-top:110px}
+.set-group:first-of-type{margin-top:.4rem}
+.set-note{display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem}
+.set-empty{display:none;text-align:center;color:var(--text-tertiary);font-weight:700;padding:2rem 0}
+.set-hit{background:var(--primary-50);border-radius:8px}
+/* ===== KOYU TEMA ===== */
+body.dark{--primary:#5b82ff;--primary-light:#7c9bff;--primary-dark:#9db4ff;--primary-50:#1b2547;--primary-100:#24315c;
+  --text-primary:#e7ecf6;--text-secondary:#a9b4ca;--text-tertiary:#76829b;
+  --bg-primary:#0f1524;--bg-secondary:#161e31;--bg-tertiary:#1e2840;--canvas:#0b111e;--surface:#141c2e;
+  --border:#232e46;--border-light:#2f3b57;
+  --success:#34c77b;--warning:#f0a43a;--danger:#f26464;--visited:#a68bff;color-scheme:dark}
+body.dark .bottom-nav{background:rgba(15,21,36,.97)}
+body.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+body.dark .leaflet-container{background:#0b111e}
+body.dark .leaflet-popup-content-wrapper,body.dark .leaflet-popup-tip{background:var(--surface);color:var(--text-primary)}
+body.dark input,body.dark select,body.dark textarea{color:var(--text-primary);background-color:var(--surface);border-color:var(--border-light)}
+body.dark .form-input[readonly]{background:var(--bg-tertiary)}
+body.dark .info-bar,body.dark .ios-note{filter:brightness(.85)}
+body.dark [style*="background:#f0fdf4"],body.dark [style*="background:#fffbeb"],body.dark [style*="background:#fef2f2"]{background:var(--bg-tertiary)!important}
+body.dark .info-bar.warn{background:#2b2312;border-color:#5a4415;color:#fcd78a}
+body.dark .action-buttons{background:linear-gradient(to top,var(--bg-primary) 70%,transparent)!important}
+body.dark .notification{background:#2a3654;color:#fff}
+body.dark .fchip.active{background:var(--primary);border-color:var(--primary)}
+body.dark .qa.call{color:#4ade80;border-color:#1f5137;background:#12261c}
+body.dark .qa.wa{color:#34d399;border-color:#1c4d3d;background:#11251f}
+body.dark .btn-ghost{background:var(--bg-tertiary);color:var(--text-primary)}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
 .col-name small{display:block;font-weight:600;color:var(--text-tertiary);font-size:.7rem}
-.col-chip{padding:.32rem .6rem;border:1px solid var(--border-light);border-radius:16px;background:#fff;font-size:.74rem;font-weight:700;color:var(--text-secondary);cursor:pointer;font-family:inherit}
+.col-chip{padding:.32rem .6rem;border:1px solid var(--border-light);border-radius:16px;background:var(--surface);font-size:.74rem;font-weight:700;color:var(--text-secondary);cursor:pointer;font-family:inherit}
 .col-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .col-chip.del{color:var(--danger);border-color:transparent;background:none;padding:.32rem .4rem}
 .col-empty{font-size:.8rem;color:var(--text-secondary);background:var(--bg-secondary);border-radius:10px;padding:.6rem .7rem;line-height:1.4}
@@ -138,7 +194,7 @@ body.picking #map{cursor:crosshair}
 .adv-edit[hidden]{display:none}
 .adv-edit-h{font-size:.66rem;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px}
 .adv-edit-list{display:flex;flex-wrap:wrap;gap:.3rem}
-.adv-edit-list label{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .55rem;border:1px solid var(--border-light);border-radius:16px;background:#fff;font-size:.75rem;font-weight:700;color:var(--text-primary);cursor:pointer}
+.adv-edit-list label{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .55rem;border:1px solid var(--border-light);border-radius:16px;background:var(--surface);font-size:.75rem;font-weight:700;color:var(--text-primary);cursor:pointer}
 .adv-edit-list label.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .adv-edit-list input{display:none}
 .adv-edit-list .del{border:0;background:none;color:inherit;padding:0 0 0 .15rem;font-size:.8rem;cursor:pointer}
@@ -170,7 +226,7 @@ body.standalone .install-ui,body.standalone #iosBanner{display:none!important}
 /* Filtre çipleri */
 .fchips{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .2rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fchips::-webkit-scrollbar{display:none}
-.fchip{--c:#64748b;flex:0 0 auto;display:flex;align-items:center;gap:.4rem;padding:.4rem .7rem;border:1px solid var(--border);background:#fff;border-radius:20px;font-size:.77rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.fchip{--c:#64748b;flex:0 0 auto;display:flex;align-items:center;gap:.4rem;padding:.4rem .7rem;border:1px solid var(--border);background:var(--surface);border-radius:20px;font-size:.77rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:var(--transition);white-space:nowrap}
 .fchip .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .fchip b{font-weight:700;font-size:.7rem;background:var(--bg-tertiary);color:var(--text-secondary);padding:.05rem .4rem;border-radius:10px;min-width:20px;text-align:center}
 .fchip:hover{border-color:var(--border-light);background:var(--bg-secondary)}
@@ -206,7 +262,7 @@ body.standalone .install-ui,body.standalone #iosBanner{display:none!important}
 .touch-chip{font-weight:700;color:var(--text-tertiary);background:var(--bg-tertiary);padding:.1rem .45rem;border-radius:6px}
 .touch-chip.old{color:#b45309;background:#fffbeb}
 .goal-bar{display:none;gap:.45rem}
-.goal-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.35rem .5rem;min-width:0}
+.goal-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.35rem .5rem;min-width:0}
 .goal-top{display:flex;justify-content:space-between;gap:.3rem;font-size:.66rem;font-weight:700;color:var(--text-secondary);white-space:nowrap}
 .goal-top b{color:var(--text-primary);overflow:hidden;text-overflow:ellipsis}
 .goal-track{height:5px;background:var(--bg-tertiary);border-radius:3px;margin-top:.25rem;overflow:hidden}
@@ -214,7 +270,7 @@ body.standalone .install-ui,body.standalone #iosBanner{display:none!important}
 .goal-item.done{border-color:#bbf7d0;background:#f0fdf4}
 .goal-item.done .goal-track i{background:var(--success)}
 .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
-.cs-grid button{display:flex;align-items:center;gap:.45rem;padding:.65rem .6rem;border:1.5px solid var(--border-light);background:#fff;border-radius:12px;font-weight:700;font-size:.8rem;color:var(--text-primary);cursor:pointer;text-align:left;font-family:inherit}
+.cs-grid button{display:flex;align-items:center;gap:.45rem;padding:.65rem .6rem;border:1.5px solid var(--border-light);background:var(--surface);border-radius:12px;font-weight:700;font-size:.8rem;color:var(--text-primary);cursor:pointer;text-align:left;font-family:inherit}
 .cs-grid button i{font-size:1.05rem;color:var(--primary)}
 .cs-grid button:active{transform:scale(.97)}
 .cs-grid button.ok{border-color:#bbf7d0;background:#f0fdf4}
@@ -224,7 +280,7 @@ body.standalone .install-ui,body.standalone #iosBanner{display:none!important}
 
 /* Listeden hızlı işlem */
 .rq{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:.4rem;margin-top:.5rem}
-.rq-btn{height:32px;border-radius:10px;border:1.5px solid var(--border-light);background:#fff;font-weight:700;font-size:.76rem;display:flex;align-items:center;justify-content:center;gap:.35rem;cursor:pointer;transition:var(--transition);color:var(--text-secondary)}
+.rq-btn{height:32px;border-radius:10px;border:1.5px solid var(--border-light);background:var(--surface);font-weight:700;font-size:.76rem;display:flex;align-items:center;justify-content:center;gap:.35rem;cursor:pointer;transition:var(--transition);color:var(--text-secondary)}
 .rq-btn i{font-size:.95rem}
 .rq-btn:active{transform:scale(.95)}
 .rq-btn.call{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
@@ -239,7 +295,7 @@ body.compact .rq-btn{height:30px;font-size:.72rem}
 body.compact .record-title{margin-bottom:.15rem}
 
 .stats-bar{padding:.7rem .75rem;background:var(--bg-secondary);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
-.stat-box{background:#fff;padding:.5rem .3rem;border-radius:10px;border:1px solid var(--border);text-align:center}
+.stat-box{background:var(--surface);padding:.5rem .3rem;border-radius:10px;border:1px solid var(--border);text-align:center}
 .stat-label{font-size:.6rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;margin-bottom:.1rem;letter-spacing:.3px}
 .stat-value{font-size:.95rem;font-weight:800;color:var(--text-primary);letter-spacing:-.3px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-secondary);text-align:center;padding:2rem;gap:.35rem}
@@ -254,11 +310,11 @@ body.compact .record-title{margin-bottom:.15rem}
 .map-section{flex:1;position:relative;background:#e8eefc;overflow:hidden}
 #map{width:100%;height:100%;touch-action:none}
 .map-controls-top-left{position:absolute;top:1rem;left:1rem;z-index:500;display:flex;gap:.6rem}
-.map-btn-label{background:#fff;padding:.65rem 1rem;border-radius:var(--radius-md);box-shadow:var(--shadow-md);font-weight:700;font-size:.82rem;color:var(--text-primary);border:none;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.map-btn-label{background:var(--surface);padding:.65rem 1rem;border-radius:var(--radius-md);box-shadow:var(--shadow-md);font-weight:700;font-size:.82rem;color:var(--text-primary);border:none;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:.5rem;white-space:nowrap}
 .map-btn-label i{color:var(--primary)}
 .map-btn-label:hover{box-shadow:var(--shadow-lg)}
-.map-controls-right{position:absolute;top:1rem;right:1rem;z-index:500;display:flex;flex-direction:column;background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-md);overflow:hidden}
-.map-btn{width:46px;height:46px;background:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:var(--text-primary);transition:var(--transition)}
+.map-controls-right{position:absolute;top:1rem;right:1rem;z-index:500;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-md);overflow:hidden}
+.map-btn{width:46px;height:46px;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:var(--text-primary);transition:var(--transition)}
 .map-btn+.map-btn{border-top:1px solid var(--border)}
 .map-btn:hover{background:var(--primary-50);color:var(--primary-dark)}
 .map-btn:active{transform:scale(.94)}
@@ -270,7 +326,7 @@ body.compact .record-title{margin-bottom:.15rem}
 .legend-body{padding:.1rem .8rem .7rem}
 .map-legend.collapsed .legend-body{display:none}
 .pop-opts{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .6rem}
-.pop-opts label{display:flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--text-primary);padding:.45rem .55rem;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer}
+.pop-opts label{display:flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--text-primary);padding:.45rem .55rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer}
 .pop-opts input{width:18px;height:18px;accent-color:var(--primary);flex-shrink:0}
 .legend-sep{font-size:.66rem;font-weight:800;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.4px;margin:.55rem 0 .35rem;border-top:1px solid var(--border);padding-top:.5rem}
 .legend-shape{width:14px;height:14px;flex-shrink:0}
@@ -312,21 +368,21 @@ body.dragging .drop-hint{display:flex}
 .modal-close:hover{background:rgba(255,255,255,.26)}
 .modal-close:active{transform:scale(.92)}
 .modal-content{padding:.9rem}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;background:#e4e9f2;padding:.25rem;border-radius:13px;margin-bottom:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;background:var(--bg-tertiary);padding:.25rem;border-radius:13px;margin-bottom:.9rem}
 .tab-btn{position:relative;padding:.5rem .2rem;border:none;background:none;cursor:pointer;font-weight:700;font-size:.72rem;color:var(--text-secondary);border-radius:10px;transition:var(--transition);display:flex;flex-direction:column;align-items:center;gap:.1rem}
 .tab-btn i{font-size:1.05rem}
-.tab-btn.active{background:#fff;color:var(--primary-dark);box-shadow:var(--shadow-sm)}
+.tab-btn.active{background:var(--surface);color:var(--primary-dark);box-shadow:var(--shadow-sm)}
 .tab-badge{position:absolute;top:2px;right:14%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--primary);color:#fff;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 .tab-pane{display:none;animation:fadeIn .2s ease}
 .tab-pane.active{display:block}
 
-.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:.95rem;margin-bottom:.75rem;box-shadow:var(--shadow-xs)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.95rem;margin-bottom:.75rem;box-shadow:var(--shadow-xs)}
 .card-title{font-weight:800;font-size:.74rem;color:var(--text-secondary);text-transform:uppercase;margin-bottom:.7rem;letter-spacing:.6px;display:flex;align-items:center;gap:.45rem}
 .card-title i{color:var(--primary);font-size:.95rem}
 .form-field{margin-bottom:.8rem}
 .form-field:last-child{margin-bottom:0}
 .form-label{display:block;font-weight:700;font-size:.72rem;color:var(--text-secondary);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.3px}
-.form-input,.form-select,.form-textarea{width:100%;padding:.75rem .85rem;border:1px solid var(--border-light);border-radius:var(--radius-md);font-size:.93rem;font-family:inherit;transition:var(--transition);background:#fff;color:var(--text-primary)}
+.form-input,.form-select,.form-textarea{width:100%;padding:.75rem .85rem;border:1px solid var(--border-light);border-radius:var(--radius-md);font-size:.93rem;font-family:inherit;transition:var(--transition);background:var(--surface);color:var(--text-primary)}
 .form-input::placeholder,.form-textarea::placeholder{color:var(--text-tertiary)}
 .form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,84,232,.12)}
 .form-input[readonly]{background:var(--bg-tertiary);color:var(--text-secondary)}
@@ -335,7 +391,7 @@ body.dragging .drop-hint{display:flex}
 input[type=date],input[type=time]{min-height:46px}
 
 .quick-actions{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:.4rem;margin-bottom:.65rem}
-.qa{height:36px;border:1.5px solid var(--border-light);border-radius:10px;padding:0 .4rem;font-weight:700;font-size:.76rem;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.35rem;background:#fff;color:var(--text-secondary);transition:var(--transition);white-space:nowrap}
+.qa{height:36px;border:1.5px solid var(--border-light);border-radius:10px;padding:0 .4rem;font-weight:700;font-size:.76rem;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.35rem;background:var(--surface);color:var(--text-secondary);transition:var(--transition);white-space:nowrap}
 .qa i{font-size:.95rem}
 .qa:active{transform:scale(.96)}
 .qa.call{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
@@ -343,10 +399,10 @@ input[type=date],input[type=time]{min-height:46px}
 .qa.nav{color:var(--primary-dark);border-color:var(--primary-100);background:var(--primary-50)}
 
 .status-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}
-.chip-s{--c:#64748b;display:flex;align-items:center;gap:.5rem;padding:.65rem .75rem;border:1.5px solid var(--border);background:#fff;border-radius:var(--radius-md);font-weight:600;font-size:.82rem;color:var(--text-secondary);cursor:pointer;transition:var(--transition);text-align:left}
+.chip-s{--c:#64748b;display:flex;align-items:center;gap:.5rem;padding:.65rem .75rem;border:1.5px solid var(--border);background:var(--surface);border-radius:var(--radius-md);font-weight:600;font-size:.82rem;color:var(--text-secondary);cursor:pointer;transition:var(--transition);text-align:left}
 .chip-s .dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex-shrink:0}
 .chip-s.s-alindi{--c:#16a34a}.chip-s.s-ziyaret{--c:#7c3aed}.chip-s.s-bekliyor{--c:#d97706}.chip-s.s-istemiyor{--c:#dc2626}.chip-s.s-default{--c:#64748b}
-.chip-s.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--text-primary);font-weight:800;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.chip-s.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--text-primary);font-weight:800;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
 .chip-s:last-child:nth-child(odd){grid-column:span 2}
 
 .sub-label{font-weight:700;font-size:.72rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;margin:1rem 0 .4rem}
@@ -359,7 +415,7 @@ input[type=date],input[type=time]{min-height:46px}
 .fu-row{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.5rem 0}
 .fu-row .form-input{min-width:0}
 .quick-row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
-.quick-row button{padding:.4rem .8rem;border:1.5px solid var(--border-light);background:#fff;color:var(--primary-dark);border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer}
+.quick-row button{padding:.4rem .8rem;border:1.5px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer}
 .quick-row button.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
 .note-add{display:flex;flex-direction:column;gap:.55rem}
@@ -381,7 +437,7 @@ input[type=date],input[type=time]{min-height:46px}
 .btn-primary:hover{filter:brightness(1.06)}
 .btn-primary:active{transform:scale(.97)}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.btn-success{background:#fff;color:var(--success);border:1.5px solid var(--success)}
+.btn-success{background:var(--surface);color:var(--success);border:1.5px solid var(--success)}
 .btn-success:active{transform:scale(.97);background:#f0fdf4}
 .btn-ghost{background:var(--bg-tertiary);color:var(--text-secondary)}
 .btn-ghost:hover{background:var(--border)}
@@ -399,8 +455,8 @@ input[type=date],input[type=time]{min-height:46px}
 .photo-bulk .btn{font-size:.82rem;padding:.7rem .5rem}
 .photo-chk{position:absolute;top:.4rem;left:.4rem;width:28px;height:28px;border-radius:8px;border:2px solid #fff;background:rgba(15,23,42,.4);color:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;box-shadow:var(--shadow-sm);padding:0}
 .photo-chk.on{background:var(--primary);color:#fff}
-.photo-edit{position:absolute;bottom:.4rem;left:.4rem;background:#fff;border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-md);font-size:.95rem;color:var(--primary-dark);padding:0}
-.crop-sheet{background:#fff;border-radius:20px;width:100%;max-width:560px;padding:1rem;box-shadow:var(--shadow-xl);animation:popIn .2s cubic-bezier(.4,0,.2,1)}
+.photo-edit{position:absolute;bottom:.4rem;left:.4rem;background:var(--surface);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-md);font-size:.95rem;color:var(--primary-dark);padding:0}
+.crop-sheet{background:var(--surface);border-radius:20px;width:100%;max-width:560px;padding:1rem;box-shadow:var(--shadow-xl);animation:popIn .2s cubic-bezier(.4,0,.2,1)}
 .crop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
 .crop-head b{font-size:1rem}
 .crop-hint{font-size:.76rem;color:var(--text-secondary);margin-bottom:.7rem}
@@ -416,7 +472,7 @@ input[type=date],input[type=time]{min-height:46px}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.85rem}
 .photo-item{aspect-ratio:1;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-secondary);position:relative;overflow:hidden}
 .photo-item img{width:100%;height:100%;object-fit:cover}
-.photo-share-btn,.photo-del{position:absolute;background:#fff;border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-md);font-size:.9rem}
+.photo-share-btn,.photo-del{position:absolute;background:var(--surface);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-md);font-size:.9rem}
 .photo-share-btn{bottom:.4rem;right:.4rem;color:var(--primary-dark)}
 .photo-del{top:.4rem;right:.4rem;color:var(--danger)}
 .photo-empty{text-align:center;color:var(--text-tertiary);font-size:.83rem;margin-top:.85rem}
@@ -432,7 +488,7 @@ input[type=date],input[type=time]{min-height:46px}
 
 /* ===== ROTA ===== */
 .route-list{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
-.route-item{display:flex;align-items:center;gap:.7rem;padding:.65rem .75rem;background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer}
+.route-item{display:flex;align-items:center;gap:.7rem;padding:.65rem .75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer}
 .route-item.dim{opacity:.45}
 .route-num{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .route-info{flex:1;min-width:0}
@@ -443,7 +499,7 @@ input[type=date],input[type=time]{min-height:46px}
 /* ===== RAPOR ===== */
 .rep-date{font-size:.76rem;color:var(--text-tertiary);margin:.1rem 0 .7rem;font-weight:600}
 .rep-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin-bottom:.75rem}
-.rep-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:.75rem .85rem;min-width:0;overflow-wrap:anywhere}
+.rep-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:.75rem .85rem;min-width:0;overflow-wrap:anywhere}
 .rep-card .k{font-size:.68rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.4px}
 .rep-card .v{font-size:1.6rem;font-weight:800;letter-spacing:-.6px;line-height:1.2}
 .rep-card .s{font-size:.72rem;color:var(--text-secondary);font-weight:600}
@@ -456,7 +512,7 @@ input[type=date],input[type=time]{min-height:46px}
 .rep-list li{font-size:.83rem;padding:.5rem .65rem;background:var(--bg-secondary);border-radius:9px;border:1px solid var(--border)}
 .rep-list .t{font-weight:800;color:var(--primary-dark);margin-right:.35rem}
 .rep-empty{font-size:.83rem;color:var(--text-tertiary)}
-.rep-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:.35rem;margin-bottom:.8rem}
+.rep-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:.35rem;margin-bottom:.8rem}
 .rep-nav button{width:38px;height:34px;border:none;border-radius:9px;background:var(--bg-tertiary);color:var(--text-primary);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
 .rep-nav button:disabled{opacity:.35;cursor:not-allowed}
 .rep-nav b{font-size:.9rem;font-weight:800;text-align:center;flex:1}
@@ -474,12 +530,12 @@ input[type=date],input[type=time]{min-height:46px}
 .set-label{flex:1;min-width:0}
 .set-label b{display:block;font-size:.87rem;font-weight:700}
 .set-label small{display:block;color:var(--text-tertiary);font-size:.74rem;line-height:1.35;margin-top:.1rem}
-.set-row select,.set-row input[type=number]{width:auto;min-width:104px;padding:.5rem .6rem;font-size:.85rem;border:1px solid var(--border-light);border-radius:10px;background:#fff;font-family:inherit;color:var(--text-primary)}
+.set-row select,.set-row input[type=number]{width:auto;min-width:104px;padding:.5rem .6rem;font-size:.85rem;border:1px solid var(--border-light);border-radius:10px;background:var(--surface);font-family:inherit;color:var(--text-primary)}
 .set-row input[type=number]{width:84px;text-align:right}
 .switch{position:relative;width:46px;height:28px;flex-shrink:0;display:inline-block}
 .switch input{opacity:0;width:0;height:0;position:absolute}
 .switch span{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:var(--transition);cursor:pointer}
-.switch span::before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:var(--transition)}
+.switch span::before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:var(--surface);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:var(--transition)}
 .switch input:checked+span{background:var(--primary)}
 .switch input:checked+span::before{transform:translateX(18px)}
 .switch input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
@@ -495,7 +551,7 @@ input[type=date],input[type=time]{min-height:46px}
 /* ===== ONAY / GİRİŞ PENCERESİ ===== */
 .dialog-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:3000;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px);animation:fadeIn .15s ease}
 .dialog-backdrop.active{display:flex}
-.dialog{background:#fff;border-radius:20px;width:100%;max-width:360px;padding:1.4rem 1.3rem 1.2rem;box-shadow:var(--shadow-xl);animation:popIn .2s cubic-bezier(.4,0,.2,1);text-align:center}
+.dialog{background:var(--surface);border-radius:20px;width:100%;max-width:360px;padding:1.4rem 1.3rem 1.2rem;box-shadow:var(--shadow-xl);animation:popIn .2s cubic-bezier(.4,0,.2,1);text-align:center}
 .dialog-icon{width:50px;height:50px;border-radius:16px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:var(--primary-50);color:var(--primary)}
 .dialog-icon.danger{background:#fef2f2;color:var(--danger)}
 .dialog h4{font-size:1.05rem;font-weight:800;margin-bottom:.35rem}
@@ -550,7 +606,7 @@ input[type=date],input[type=time]{min-height:46px}
   
   .help-btn{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--primary);background:var(--primary-50);color:var(--primary-dark);font-weight:800;font-size:.72rem;line-height:1;cursor:pointer;margin-left:.35rem;vertical-align:middle;padding:0}
 .help-btn:active{transform:scale(.9)}
-.set-row input[type=tel]{width:140px;padding:.5rem .6rem;font-size:.85rem;border:1px solid var(--border-light);border-radius:10px;background:#fff;font-family:inherit}
+.set-row input[type=tel]{width:140px;padding:.5rem .6rem;font-size:.85rem;border:1px solid var(--border-light);border-radius:10px;background:var(--surface);font-family:inherit}
 
 /* ===== Blogger / tema içinde çalışma: tam ekran ve tema stillerinden yalıtım ===== */
 #gdRoot{position:fixed;inset:0;z-index:2147483000;background:var(--bg-primary);color:var(--text-primary);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;text-align:left;letter-spacing:normal;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -573,7 +629,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 .load-more:hover{border-color:var(--primary);color:var(--primary-dark)}
 .list-head{display:flex;justify-content:space-between;align-items:center;padding:.45rem .95rem;font-size:.72rem;font-weight:700;color:var(--text-tertiary);background:var(--bg-secondary);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;text-transform:uppercase;letter-spacing:.3px}
 .pop-acts{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.55rem}
-.pop-acts button{height:34px;border-radius:9px;border:1.5px solid var(--border-light);background:#fff;font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;font-family:inherit}
+.pop-acts button{height:34px;border-radius:9px;border:1.5px solid var(--border-light);background:var(--surface);font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;font-family:inherit}
 .pop-acts .call{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
 .pop-acts .nav{color:var(--primary-dark);border-color:var(--primary-100);background:var(--primary-50)}
 .pop-acts button:disabled{opacity:.4;cursor:not-allowed}
@@ -609,7 +665,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="sidebar-header-sub">Saha Ekibi Yönetim Platformu</div>
             </div>
             <div class="hdr-actions">
-                <button class="hdr-btn" id="btnSideReport" title="Günlük rapor" aria-label="Günlük rapor"><i class="bi bi-bar-chart"></i></button>
+                <button class="hdr-btn" data-ft="report" id="btnSideReport" title="Günlük rapor" aria-label="Günlük rapor"><i class="bi bi-bar-chart"></i></button>
                 <button class="hdr-btn" id="btnSideBackup" title="Yedek al" aria-label="Yedek al"><i class="bi bi-shield-check"></i></button>
                 <button class="hdr-btn" id="btnSideSettings" title="Ayarlar" aria-label="Ayarlar"><i class="bi bi-gear"></i></button>
             </div>
@@ -660,11 +716,11 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <button type="button" data-q="y0">Bu yıl</button>
                     <button type="button" data-q="y1">Geçen yıl</button>
                 </div>
-                <div class="adv-row" id="advRowDist"><label for="advDist">Mesafe</label>
+                <div class="adv-row" data-ft="distance" id="advRowDist"><label for="advDist">Mesafe</label>
                     <select id="advDist" aria-label="Mesafe filtresi"><option value="">Tümü</option><option value="0.5">500 m içinde</option><option value="1">1 km içinde</option><option value="2">2 km içinde</option><option value="5">5 km içinde</option><option value="10">10 km içinde</option></select></div>
-                <div class="adv-row" id="advRowTouch"><label for="advTouch">Son temas</label>
+                <div class="adv-row" data-ft="touch" id="advRowTouch"><label for="advTouch">Son temas</label>
                     <select id="advTouch" aria-label="Son temas filtresi"><option value="">Tümü</option><option value="7">7 günden eski</option><option value="14">14 günden eski</option><option value="30">30 günden eski</option><option value="none">Hiç temas yok</option></select></div>
-                <div class="adv-row" id="advRowTuketim"><label>Tüketim</label>
+                <div class="adv-row" data-ft="kwh" id="advRowTuketim"><label>Tüketim</label>
                     <input type="number" id="advTMin" inputmode="decimal" placeholder="En az" aria-label="Tüketim en az" />
                     <input type="number" id="advTMax" inputmode="decimal" placeholder="En çok" aria-label="Tüketim en çok" /></div>
                 <div id="advExtra" style="display:contents"></div>
@@ -679,17 +735,17 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <input type="hidden" id="filterStatus" value="all" />
             <div class="fchips" id="filterChips" role="tablist" aria-label="Durum filtresi">
                 <button class="fchip active" data-f="all">Tümü <b id="cnt-all">0</b></button>
-                <button class="fchip" data-f="today"><span class="dot"></span>Takip <b id="cnt-today">0</b></button>
+                <button class="fchip" data-ft="followup" data-f="today"><span class="dot"></span>Takip <b id="cnt-today">0</b></button>
                 <button class="fchip" data-f="alindi"><span class="dot"></span>Alındı <b id="cnt-alindi">0</b></button>
                 <button class="fchip" data-f="ziyaret"><span class="dot"></span>Ziyaret <b id="cnt-ziyaret">0</b></button>
                 <button class="fchip" data-f="bekliyor"><span class="dot"></span>Bekliyor <b id="cnt-bekliyor">0</b></button>
                 <button class="fchip" data-f="istemiyor"><span class="dot"></span>Ret <b id="cnt-istemiyor">0</b></button>
                 <button class="fchip" data-f="default"><span class="dot"></span>Belirsiz <b id="cnt-default">0</b></button>
             </div>
-            <div class="goal-bar" id="goalBar"></div>
-            <div class="today-bar" id="todayBar">
+            <div class="goal-bar" data-ft="goals" id="goalBar"></div>
+            <div class="today-bar" data-ft="followup" id="todayBar">
                 <button type="button" class="today-btn" id="btnTodayList"><i class="bi bi-calendar-check"></i> <span id="todayText">Bugün: 0 ziyaret, 0 arama</span></button>
-                <button type="button" class="today-btn route" id="btnTodayRoute" disabled="disabled" title="Bugünün ziyaretleri için en kısa rota"><i class="bi bi-signpost-split"></i> Rota</button>
+                <button type="button" class="today-btn route" data-ft="route" id="btnTodayRoute" disabled="disabled" title="Bugünün ziyaretleri için en kısa rota"><i class="bi bi-signpost-split"></i> Rota</button>
             </div>
         </div>
 
@@ -731,7 +787,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 <nav class="bottom-nav" id="bottomNav" aria-label="Ana gezinme">
     <button class="bn-btn active" data-nav="map"><i class="bi bi-map"></i><span>Harita</span></button>
     <button class="bn-btn" data-nav="list"><i class="bi bi-list-ul"></i><span>Liste</span></button>
-    <button class="bn-btn" data-nav="report"><i class="bi bi-bar-chart"></i><span>Rapor</span></button>
+    <button class="bn-btn" data-ft="report" data-nav="report"><i class="bi bi-bar-chart"></i><span>Rapor</span></button>
     <button class="bn-btn" data-nav="settings"><i class="bi bi-gear"></i><span>Ayarlar</span></button>
 </nav>
 
@@ -752,14 +808,14 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <div class="tabs">
                 <button class="tab-btn active" data-tab="info"><i class="bi bi-card-checklist"></i> Bilgiler</button>
                 <button class="tab-btn" data-tab="location"><i class="bi bi-geo-alt"></i> Konum</button>
-                <button class="tab-btn" data-tab="photos"><i class="bi bi-file-earmark-image"></i> Evrak<span class="tab-badge" id="badgePhotos" style="display:none;">0</span></button>
+                <button class="tab-btn" data-ft="photos" data-tab="photos"><i class="bi bi-file-earmark-image"></i> Evrak<span class="tab-badge" id="badgePhotos" style="display:none;">0</span></button>
                 <button class="tab-btn" data-tab="activity"><i class="bi bi-clock-history"></i> Geçmiş</button>
             </div>
 
             <div class="tab-pane active" data-pane="info">
                 <div class="quick-actions">
                     <button type="button" class="qa call" id="btnTelCall"><i class="bi bi-telephone-fill"></i><span>Ara</span></button>
-                    <button type="button" class="qa wa" id="btnTelWa"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></button>
+                    <button type="button" class="qa wa" data-ft="wa" id="btnTelWa"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></button>
                     <button type="button" class="qa nav" id="btnQuickNav"><i class="bi bi-geo-alt-fill"></i><span>Yol tarifi</span></button>
                 </div>
 
@@ -785,7 +841,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <div class="card-title"><i class="bi bi-person-lines-fill"></i> İletişim bilgileri</div>
                     <div class="form-field">
                         <label class="form-label">Mobil telefon
-    <button type="button" class="help-btn" id="btnWrongNum" title="Hatalı numarayı ekibe bildir" aria-label="Hatalı numarayı ekibe bildir">?</button>
+    <button type="button" class="help-btn" data-ft="numfix" id="btnWrongNum" title="Hatalı numarayı ekibe bildir" aria-label="Hatalı numarayı ekibe bildir">?</button>
 </label>
                         <input type="tel" id="fieldTel" class="form-input" placeholder="05XX XXX XX XX" />
                     </div>
@@ -797,7 +853,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <label class="form-label">Adres</label>
                         <textarea id="fieldAdres" class="form-textarea" style="min-height:64px;" placeholder="Adres"></textarea>
                     </div>
-                    <div class="form-field">
+                    <div class="form-field" data-ft="kwh">
                         <label class="form-label">Toplam tüketim (kWh)</label>
                         <input type="text" id="fieldTuketim" class="form-input" inputmode="decimal" placeholder="Örn. 1250" />
                     </div>
@@ -815,15 +871,15 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <button type="button" class="chip-s s-default" data-s="default"><span class="dot"></span>Belirsiz</button>
                     </div>
 
-                    <div class="sub-label">Sonraki adım</div>
+                    <div class="sub-label" data-ft="followup">Sonraki adım</div>
                     <input type="hidden" id="fieldFuType" value="" />
-                    <div class="seg" id="fuSeg">
+                    <div class="seg" data-ft="followup" id="fuSeg">
                         <button type="button" data-fu="" class="active"><i class="bi bi-x-circle"></i> Yok</button>
                         <button type="button" data-fu="ara"><i class="bi bi-telephone"></i> Arama</button>
                         <button type="button" data-fu="ziyaret"><i class="bi bi-geo-alt"></i> Ziyaret</button>
                     </div>
 
-                    <div class="fu-panel" id="fuPanel">
+                    <div class="fu-panel" data-ft="followup" id="fuPanel">
                         <div class="fu-summary" id="fuSummary"></div>
                         <div class="quick-row" id="fuQuickDate">
                             <button type="button" data-d="0">Bugün</button>
@@ -998,21 +1054,68 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <button class="modal-close" data-close="settingsModal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
         </div>
         <div class="modal-content">
+            <div class="set-top">
+                <div class="set-search"><i class="bi bi-search"></i><input type="search" id="setSearch" placeholder="Ayarlarda ara (yedek, tema, hedef...)" aria-label="Ayarlarda ara" autocomplete="off" /></div>
+                <div class="set-mode" id="setMode" role="tablist" aria-label="Ayar seviyesi"><button type="button" data-m="basic">Basit</button><button type="button" data-m="expert">Uzman</button></div>
+            </div>
+            <div class="set-nav" id="setNav">
+                <button type="button" data-go="sg-ft">Özellikler</button><button type="button" data-go="sg-data">Veri</button><button type="button" data-go="sg-view">Görünüm</button><button type="button" data-go="sg-rec">Kayıt ve takip</button><button type="button" data-go="sg-sec">Güvenlik</button><button type="button" data-go="sg-adv">Gelişmiş</button>
+            </div>
+            <div class="set-empty" id="setEmpty">Sonuç bulunamadı</div>
 
-            <div class="card">
+            <div class="set-group" id="sg-ft"><i class="bi bi-toggles"></i> Özellikler</div>
+            <div class="card" id="featCard">
+                <small class="set-note">Kullanmadığınız bölümleri kapatın; ekrandan tamamen kalkar. Verileriniz silinmez, tekrar açınca geri gelir.</small>
+                <div class="set-row" data-ft-row="report"><div class="set-label"><b>Rapor</b><small>Rapor ekranı ve alt menüdeki Rapor düğmesi</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_report" /><span></span></label></div>
+                <div class="set-row" data-ft-row="charts"><div class="set-label"><b>Rapor grafikleri</b><small>Raporda günlük alınan ve kWh grafikleri, ilçe dağılımı</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_charts" /><span></span></label></div>
+                <div class="set-row" data-ft-row="goals"><div class="set-label"><b>Hedefler</b><small>Listenin üstündeki günlük/aylık hedef çubuğu</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_goals" /><span></span></label></div>
+                <div class="set-row" data-ft-row="followup"><div class="set-label"><b>Takip ve hatırlatma</b><small>Sonraki adım (arama/ziyaret), Takip sekmesi, bugün çubuğu</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_followup" /><span></span></label></div>
+                <div class="set-row" data-ft-row="route"><div class="set-label"><b>Rota planlama</b><small>En kısa sırayla Google Haritalar rotası</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_route" /><span></span></label></div>
+                <div class="set-row" data-ft-row="bulk"><div class="set-label"><b>Toplu işlem</b><small>Listede birden çok kayıt seçip tek seferde işlem</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_bulk" /><span></span></label></div>
+                <div class="set-row" data-ft-row="templates"><div class="set-label"><b>Mesaj şablonları</b><small>WhatsApp/SMS hazır metinler</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_templates" /><span></span></label></div>
+                <div class="set-row" data-ft-row="wa"><div class="set-label"><b>WhatsApp düğmeleri</b><small>Detaydaki WhatsApp kısayolu</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_wa" /><span></span></label></div>
+                <div class="set-row" data-ft-row="quick"><div class="set-label"><b>Listede hızlı düğmeler</b><small>Kayıt kartında Ara / Yol tarifi / Alındı</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_quick" /><span></span></label></div>
+                <div class="set-row" data-ft-row="touch"><div class="set-label"><b>Son temas etiketi</b><small>Kayda en son ne zaman dokunulduğu</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_touch" /><span></span></label></div>
+                <div class="set-row" data-ft-row="distance"><div class="set-label"><b>Mesafe</b><small>Listede ve filtrede uzaklık</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_distance" /><span></span></label></div>
+                <div class="set-row" data-ft-row="kwh"><div class="set-label"><b>Tüketim (kWh)</b><small>Tüketim alanı, toplamlar, kWh hedefi ve filtresi</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_kwh" /><span></span></label></div>
+                <div class="set-row" data-ft-row="photos"><div class="set-label"><b>Evrak tarama</b><small>Kayıtlara evrak fotoğrafı ekleme</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_photos" /><span></span></label></div>
+                <div class="set-row" data-ft-row="numfix"><div class="set-label"><b>Hatalı numara bildirimi</b><small>Yanlış numarayı ekibe bildirme ve sayacı</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_numfix" /><span></span></label></div>
+                <div class="set-row" data-ft-row="sync"><div class="set-label"><b>Telefonlar arası eşitleme</b><small>Yan yana iki telefonu birleştirme</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_sync" /><span></span></label></div>
+                <div class="set-row" data-ft-row="callerid"><div class="set-label"><b>Arayanı tanı</b><small>Listedeki numara arayınca müşteri kartı</small></div>
+                    <label class="switch"><input type="checkbox" data-set="ft_callerid" /><span></span></label></div>
+            </div>
+
+            <div class="set-group" id="sg-data"><i class="bi bi-database"></i> Veri ve yedek</div>
+
+                        <div class="card">
                 <div class="card-title"><i class="bi bi-shield-check"></i> Veri ve yedek</div>
                 <div class="kv"><span>Kayıt sayısı</span><b id="infoCount">0</b></div>
-                <div class="kv"><span>Evrak sayısı</span><b id="infoPhotos">0</b></div>
-                <div class="kv"><span>Numara bildirimi (toplam)</span><b id="infoNumFix">0</b></div>
-                <div class="kv"><span>Rapor arşivi (eski listelerden)</span><b id="infoArchive">0</b></div>
+                <div class="kv" data-ft="photos"><span>Evrak sayısı</span><b id="infoPhotos">0</b></div>
+                <div class="kv" data-ft="numfix"><span>Numara bildirimi (toplam)</span><b id="infoNumFix">0</b></div>
+                <div class="kv" data-lv="x"><span>Rapor arşivi (eski listelerden)</span><b id="infoArchive">0</b></div>
                 <div class="kv"><span>Son yedek</span><b id="infoBackup">-</b></div>
-                <div class="kv"><span>Kalıcı depolama</span><b id="infoPersist">-</b></div>
-                <div class="kv"><span>Tarayıcı hafızası</span><b id="infoStorage">-</b></div>
+                <div class="kv" data-lv="x"><span>Kalıcı depolama</span><b id="infoPersist">-</b></div>
+                <div class="kv" data-lv="x"><span>Tarayıcı hafızası</span><b id="infoStorage">-</b></div>
                 <div class="meter" id="infoMeter"><i style="width:0%"></i></div>
                 <div class="set-btns three">
                     <button type="button" class="btn btn-primary" id="btnLoadFile" title="Excel dosyası yükle (Ctrl+L)"><i class="bi bi-cloud-arrow-up"></i> Yükle</button>
                     <button type="button" class="btn btn-ghost" id="btnExport" disabled="disabled" title="Excel olarak indir (Ctrl+E)"><i class="bi bi-cloud-arrow-down"></i> İndir</button>
-                    <button type="button" class="btn btn-ghost" id="btnReport" title="Günlük rapor"><i class="bi bi-bar-chart"></i> Rapor</button>
+                    <button type="button" class="btn btn-ghost" id="btnReport" data-ft="report" title="Günlük rapor"><i class="bi bi-bar-chart"></i> Rapor</button>
                 </div>
                 <div class="set-btns">
                     <button type="button" class="btn btn-primary btn-sm" id="btnSetBackup"><i class="bi bi-download"></i> Yedek al</button>
@@ -1022,7 +1125,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="ios-note" id="iosNote"><b>iPhone / iPad:</b> Safari, bir süre kullanılmayan sitelerin verisini silebilir. Verinizi korumak için (1) Paylaş simgesi → <b>Ana Ekrana Ekle</b> ile uygulamayı ana ekrana ekleyin, (2) haftada bir <b>Yedek al</b> ile dosyayı Dosyalar'a veya iCloud'a kaydedin.</div>
             </div>
 
-            <div class="card" id="syncCard" style="display:none">
+                        <div class="card" data-ft="sync" id="syncCard" style="display:none">
                 <div class="card-title"><i class="bi bi-arrow-left-right"></i> Telefonlar arası eşitleme</div>
                 <div class="set-row"><div class="set-label"><b>Yan yana eşitle</b><small>İki telefonu yan yana getirip ikisinde de Eşitle'ye dokunun. Durumlar, notlar ve takipler karşılıklı birleşir. Veri internete çıkmaz; telefonlar Bluetooth / Wi-Fi ile doğrudan bağlanır.</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnSync"><i class="bi bi-arrow-left-right"></i> Eşitle</button></div>
@@ -1031,23 +1134,23 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="kv"><span>Son eşitleme</span><b id="syncLast">Henüz yok</b></div>
             </div>
 
-            <div class="card">
+                        <div class="card" data-lv="x">
                 <div class="card-title"><i class="bi bi-folder2-open"></i> Telefona otomatik yedek</div>
                 <div class="set-row"><div class="set-label"><b>Yedek klasörü</b><small id="fsDirName">Seçilmedi</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnFsPick"><i class="bi bi-folder-plus"></i> <span id="fsPickLbl">Klasör seç</span></button></div>
                 <div class="set-row"><div class="set-label"><b>Otomatik yedek</b><small id="fsAutoHint">Değişiklik olunca en geç 10 dakikada bir klasöre yazar. Her güne ayrı kopya (son 14 gün) tutulur.</small></div>
                     <label class="switch"><input type="checkbox" data-set="autoBackup" /><span></span></label></div>
-                <div class="set-row"><div class="set-label"><b>Evrakları telefona kaydet</b><small id="fsPhotoHint">Çekilen her evrak Evraklar / ID_Ünvan klasörüne JPG olarak kaydedilir</small></div>
+                <div class="set-row" data-ft="photos"><div class="set-label"><b>Evrakları telefona kaydet</b><small id="fsPhotoHint">Çekilen her evrak Evraklar / ID_Ünvan klasörüne JPG olarak kaydedilir</small></div>
                     <label class="switch"><input type="checkbox" data-set="savePhotos" /><span></span></label></div>
                 <div class="kv"><span>Son otomatik yedek</span><b id="fsLast">-</b></div>
                 <div class="set-btns">
                     <button type="button" class="btn btn-ghost btn-sm" id="btnFsNow"><i class="bi bi-arrow-repeat"></i> Şimdi yedekle</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="btnFsPhotos"><i class="bi bi-images"></i> Tüm evrakları aktar</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnFsPhotos" data-ft="photos"><i class="bi bi-images"></i> Tüm evrakları aktar</button>
                 </div>
                 <div class="ios-note" id="fsNote" style="display:block"></div>
             </div>
 
-            <div class="card">
+                        <div class="card" data-lv="x">
                 <div class="card-title"><i class="bi bi-phone"></i> Uygulama</div>
                 <div class="set-row"><div class="set-label"><b>Ana ekrana yükle</b><small id="installState">Uygulama gibi tam ekran açılır, simgesi ana ekranda durur</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnSetInstall"><i class="bi bi-download"></i> Yükle</button></div>
@@ -1055,21 +1158,27 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <button type="button" class="btn btn-ghost btn-sm" id="btnShareApp"><i class="bi bi-share-fill"></i> Paylaş</button></div>
             </div>
 
-            <div class="card">
+            <div class="set-group" id="sg-view"><i class="bi bi-palette"></i> Görünüm</div>
+
+                        <div class="card">
                 <div class="card-title"><i class="bi bi-layout-text-window"></i> Görünüm</div>
+                <div class="set-row"><div class="set-label"><b>Tema</b><small>Koyu tema gece ve güneşte göz yormaz, pil tasarrufu sağlar</small></div>
+                    <select data-set="theme"><option value="light">Açık</option><option value="dark">Koyu</option><option value="auto">Telefona göre</option></select></div>
+                <div class="set-row"><div class="set-label"><b>Yazı boyutu</b></div>
+                    <select data-set="fontScale" data-num="data-num"><option value="90">Küçük</option><option value="100">Normal</option><option value="112">Büyük</option><option value="125">Çok büyük</option></select></div>
                 <div class="set-row"><div class="set-label"><b>Açılış ekranı</b><small>Telefonda uygulama açılınca</small></div>
                     <select data-set="startView"><option value="map">Harita</option><option value="list">Liste</option></select></div>
-                <div class="set-row"><div class="set-label"><b>Liste yoğunluğu</b><small>Kompakt: ekrana daha çok kayıt sığar</small></div>
+                <div class="set-row" data-lv="x"><div class="set-label"><b>Liste yoğunluğu</b><small>Kompakt: ekrana daha çok kayıt sığar</small></div>
                     <select data-set="density"><option value="comfy">Rahat</option><option value="compact">Kompakt</option></select></div>
                 <div class="set-row"><div class="set-label"><b>Varsayılan sıralama</b></div>
                     <select data-set="sort"><option value="distance">Mesafe</option><option value="name">Ünvan</option><option value="follow">Takip tarihi</option></select></div>
-                <div class="set-row"><div class="set-label"><b>Harita kümeleme</b><small>Yakın işaretleri tek balonda toplar</small></div>
+                <div class="set-row" data-lv="x"><div class="set-label"><b>Harita kümeleme</b><small>Yakın işaretleri tek balonda toplar</small></div>
                     <label class="switch"><input type="checkbox" data-set="cluster" /><span></span></label></div>
                 <div class="set-row"><div class="set-label"><b>Haritada statü</b><small>İşaretin ortasındaki şekil statüyü gösterir (renk ziyaret durumudur). Açıklaması haritanın sol altında.</small></div>
                     <select data-set="statuShape"><option value="off">Gösterme</option><option value="shape">Şekille göster</option></select></div>
             </div>
 
-            <div class="card">
+                        <div class="card" data-lv="x">
                 <div class="card-title"><i class="bi bi-chat-square-text"></i> Haritada konuma dokununca</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .6rem">Açılan balonda hangi bilgiler görünsün?</small>
                 <div class="pop-opts">
@@ -1079,55 +1188,64 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <label><input type="checkbox" data-set="popPhone" /> Telefon</label>
                     <label><input type="checkbox" data-set="popAddr" /> İlçe / adres</label>
                     <label><input type="checkbox" data-set="popGecis" /> Geçiş tarihi</label>
-                    <label><input type="checkbox" data-set="popTuketim" /> Tüketim</label>
-                    <label><input type="checkbox" data-set="popFollow" /> Takip</label>
+                    <label data-ft="kwh"><input type="checkbox" data-set="popTuketim" /> Tüketim</label>
+                    <label data-ft="followup"><input type="checkbox" data-set="popFollow" /> Takip</label>
                     <label><input type="checkbox" data-set="popNote" /> Son not</label>
-                    <label><input type="checkbox" data-set="popDist" /> Mesafe</label>
+                    <label data-ft="distance"><input type="checkbox" data-set="popDist" /> Mesafe</label>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-title"><i class="bi bi-pencil-square"></i> Kayıt düzenleme</div>
-                <div class="set-row"><div class="set-label"><b>Detayda tüm bilgileri düzenle</b><small>Açıkken ünvan, ID, telefon, e-posta, ilçe, statü, geçiş tarihi ve <b>konum</b> düzeltilebilir. Kapalıyken bunlar kilitli kalır (yanlışlıkla değişmesin).</small></div>
-                    <label class="switch"><input type="checkbox" data-set="editAll" /><span></span></label></div>
-            </div>
-
-            <div class="card" id="colsCard">
+                        <div class="card" data-lv="x" id="colsCard">
                 <div class="card-title"><i class="bi bi-layout-three-columns"></i> Sütunlar (Excel başlıkları)</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem">Excel'deki ek başlıklar (Abone Grubu vb.) burada listelenir. Her biri için nerede görüneceğine dokunarak seçin. Kayıt detayında hepsi görünür ve düzenlenebilir.</small>
                 <div id="colsList"></div>
                 <div class="adv-edit-add" style="margin-top:.6rem"><input type="text" id="colNew" placeholder="Excel'de olmayan yeni sütun adı" aria-label="Yeni sütun adı" /><button type="button" id="btnColAdd"><i class="bi bi-plus-lg"></i> Ekle</button></div>
             </div>
 
+            <div class="set-group" id="sg-rec"><i class="bi bi-journal-check"></i> Kayıt ve takip</div>
 
-            <div class="card">
-                <div class="card-title"><i class="bi bi-bell"></i> Takip</div>
-                <div class="set-row"><div class="set-label"><b>Hatırlatıcılar</b><small>Planlanan saatte telefona bildirim gelir (uygulama kapalıyken de). Ayrıca o gün takip varsa sabah 08:30'da özet bildirimi.</small></div>
+                        <div class="card">
+                <div class="card-title"><i class="bi bi-pencil-square"></i> Kayıt düzenleme</div>
+                <div class="set-row"><div class="set-label"><b>Detayda tüm bilgileri düzenle</b><small>Açıkken ünvan, ID, telefon, e-posta, ilçe, statü, geçiş tarihi ve <b>konum</b> düzeltilebilir. Kapalıyken bunlar kilitli kalır (yanlışlıkla değişmesin).</small></div>
+                    <label class="switch"><input type="checkbox" data-set="editAll" /><span></span></label></div>
+            </div>
+
+                        <div class="card">
+                <div class="card-title"><i class="bi bi-bell"></i> Takip ve arama</div>
+                <div class="set-row" data-ft="followup"><div class="set-label"><b>Hatırlatıcılar</b><small>Planlanan saatte telefona bildirim gelir (uygulama kapalıyken de). Ayrıca o gün takip varsa sabah 08:30'da özet bildirimi.</small></div>
                     <label class="switch"><input type="checkbox" data-set="reminders" /><span></span></label></div>
                 <div class="set-row"><div class="set-label"><b>Görüşme sonrası hızlı kayıt</b><small>Uygulamadan arayıp geri dönünce sonucu (Ulaşılamadı, Tekrar ara, Randevu, Alındı...) tek dokunuşla kaydeder</small></div>
                     <label class="switch"><input type="checkbox" data-set="callSheet" /><span></span></label></div>
-                <div class="set-row" id="callerIdRow" style="display:none"><div class="set-label"><b>Arayanı tanı</b><small id="callerIdState">Listedeki bir numara aradığında müşteri bilgileri gösterilir</small></div>
+                <div class="set-row" data-ft="callerid" id="callerIdRow" style="display:none"><div class="set-label"><b>Arayanı tanı</b><small id="callerIdState">Listedeki bir numara aradığında müşteri bilgileri gösterilir</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnCallerId"><i class="bi bi-telephone-inbound"></i> Aç</button></div>
-                <div class="set-row" id="overlayRow" style="display:none"><div class="set-label"><b>Ekranın üstünde göster</b><small id="overlayState">Arama gelince müşteri kartı arama ekranının üstünde açılır</small></div>
+                <div class="set-row" data-ft="callerid" id="overlayRow" style="display:none"><div class="set-label"><b>Ekranın üstünde göster</b><small id="overlayState">Arama gelince müşteri kartı arama ekranının üstünde açılır</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnOverlay"><i class="bi bi-window-stack"></i> <span id="overlayLbl">Aç</span></button></div>
-                <div class="set-row"><div class="set-label"><b>Yeni takip için varsayılan tarih</b></div>
+                <div class="set-row" data-ft="followup" data-lv="x"><div class="set-label"><b>Yeni takip için varsayılan tarih</b></div>
                     <select data-set="fuDefaultDays" data-num="data-num"><option value="0">Bugün</option><option value="1">Yarın</option><option value="2">2 gün sonra</option><option value="7">1 hafta sonra</option></select></div>
-               <div class="set-row"><div class="set-label"><b>Ekip WhatsApp numarası</b><small>Hatalı numara bildirimleri bu numaraya gider. Boş bırakırsanız göndereceğiniz kişiyi/grubu WhatsApp'ta siz seçersiniz.</small></div>
+               <div class="set-row" data-ft="numfix" data-lv="x"><div class="set-label"><b>Ekip WhatsApp numarası</b><small>Hatalı numara bildirimleri bu numaraya gider. Boş bırakırsanız göndereceğiniz kişiyi/grubu WhatsApp'ta siz seçersiniz.</small></div>
     <input type="tel" data-set="teamWa" placeholder="05XX XXX XX XX" inputmode="tel" /></div>
             </div>
          
 
-            <div class="card">
+            <!--TEMPLATES_CARD-->
+
+                        <div class="card" data-ft="goals">
                 <div class="card-title"><i class="bi bi-trophy"></i> Hedefler</div>
                 <div class="set-row"><div class="set-label"><b>Günlük alındı hedefi</b><small>Listenin üstünde ilerleme çubuğu gösterilir. 0 = kapalı</small></div>
                     <input type="number" data-set="goalDay" data-num="data-num" min="0" max="999" step="1" inputmode="numeric" /></div>
                 <div class="set-row"><div class="set-label"><b>Aylık alındı hedefi</b></div>
                     <input type="number" data-set="goalMonth" data-num="data-num" min="0" max="99999" step="1" inputmode="numeric" /></div>
-                <div class="set-row"><div class="set-label"><b>Aylık tüketim hedefi (kWh)</b><small>Bu ay alınan kayıtların toplam tüketimi</small></div>
+                <div class="set-row" data-ft="kwh"><div class="set-label"><b>Aylık tüketim hedefi (kWh)</b><small>Bu ay alınan kayıtların toplam tüketimi</small></div>
                     <input type="number" data-set="goalKwh" data-num="data-num" min="0" max="999999999" step="100" inputmode="numeric" /></div>
             </div>
 
-            <div class="card">
+            <div class="set-group" id="sg-sec"><i class="bi bi-shield-lock"></i> Güvenlik</div>
+
+            <!--LOCK_CARD-->
+
+            <div class="set-group" id="sg-adv"><i class="bi bi-sliders"></i> Gelişmiş</div>
+
+                        <div class="card" data-lv="x">
                 <div class="card-title"><i class="bi bi-calculator"></i> Hesaplamalar</div>
                 <div class="set-row"><div class="set-label"><b>Ortalama hız (km/s)</b><small>Tahmini süre hesabı için</small></div>
                     <input type="number" data-set="speed" data-num="data-num" min="10" max="120" step="5" inputmode="numeric" /></div>
@@ -1135,7 +1253,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <input type="number" data-set="roadFactor" data-num="data-num" min="1" max="3" step="0.05" inputmode="decimal" /></div>
             </div>
 
-            <div class="card">
+                        <div class="card" data-lv="x" data-ft="photos">
                 <div class="card-title"><i class="bi bi-file-earmark-image"></i> Evrak</div>
                 <div class="set-row"><div class="set-label"><b>Otomatik köşe bulma</b><small>Fotoğraftaki evrakı bulup düzeltir</small></div>
                     <label class="switch"><input type="checkbox" data-set="autoCrop" /><span></span></label></div>
@@ -1143,7 +1261,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <select data-set="photoFilter"><option value="gray">Belge (gri)</option><option value="color">Renkli</option><option value="bw">Siyah-beyaz</option><option value="orig">Orijinal</option></select></div>
             </div>
 
-            <div class="card">
+                        <div class="card">
                 <div class="card-title"><i class="bi bi-tools"></i> Diğer</div>
                 <div class="set-btns" style="margin-top:0">
                     <button type="button" class="btn btn-ghost btn-sm" id="btnSetReset"><i class="bi bi-arrow-counterclockwise"></i> Ayarları sıfırla</button>
@@ -1256,6 +1374,8 @@ const DEFAULT_SETTINGS = {
     teamWa: '',
     goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
     statuShape: 'off', editAll: false,
+    uiMode: 'basic', theme: 'light', fontScale: 100,
+    ft_report: true, ft_charts: true, ft_goals: true, ft_followup: true, ft_route: true, ft_bulk: true, ft_templates: true, ft_wa: true, ft_quick: true, ft_touch: true, ft_distance: true, ft_kwh: true, ft_photos: true, ft_numfix: true, ft_sync: true, ft_callerid: true,
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
     autoBackup: true, savePhotos: true
@@ -1422,6 +1542,67 @@ const DEFAULT_SETTINGS = {
     function loadSettings() {
         app.settings = Object.assign({}, DEFAULT_SETTINGS, storage.load('settings') || {});
     }
+    /* ===== ÖZELLİKLER / TEMA / AYAR DÜZENİ ===== */
+    const FEATURES = ["report", "charts", "goals", "followup", "route", "bulk", "templates", "wa", "quick", "touch", "distance", "kwh", "photos", "numfix", "sync", "callerid"];
+    function ftOn(k) { return app.settings['ft_' + k] !== false; }
+    function applyFeatures() {
+        FEATURES.forEach(k => document.body.classList.toggle('ftoff-' + k, !ftOn(k)));
+        // Kapalı özelliğin ekranı açıksa kapat
+        if (!ftOn('photos') && document.querySelector('.tab-btn.active[data-tab="photos"]')) switchTab('info');
+    }
+    let darkMq = null;
+    function applyTheme() {
+        const th = app.settings.theme || 'light';
+        if (!darkMq && window.matchMedia) { darkMq = window.matchMedia('(prefers-color-scheme: dark)'); try { darkMq.addEventListener('change', () => (app.settings.theme === 'auto') && applyTheme()); } catch (e) {} }
+        const dark = th === 'dark' || (th === 'auto' && darkMq && darkMq.matches);
+        document.body.classList.toggle('dark', !!dark);
+        const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#0b111e' : '#0f1f4d';
+        document.documentElement.style.fontSize = (Number(app.settings.fontScale) || 100) + '%';
+        if (window.Android && Android.setDarkBars) try { Android.setDarkBars(!!dark); } catch (e) {}
+    }
+    function applyUiMode() {
+        const m = app.settings.uiMode === 'expert' ? 'expert' : 'basic';
+        document.body.classList.toggle('ui-basic', m === 'basic');
+        document.querySelectorAll('#setMode button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+    }
+    function settingsSearch(q) {
+        const root = document.getElementById('settingsModal');
+        q = fold(String(q || '').trim());
+        root.classList.toggle('searching', !!q);
+        document.body.classList.toggle('ui-basic', !q && app.settings.uiMode !== 'expert');
+        const cards = root.querySelectorAll('.modal-content > .card');
+        let any = false;
+        cards.forEach(card => {
+            const rows = card.querySelectorAll('.set-row, .kv, .pop-opts label, .col-row');
+            if (!q) { card.classList.remove('set-hide'); rows.forEach(r => r.classList.remove('set-hide', 'set-hit')); return; }
+            const titleHit = fold(card.querySelector('.card-title') ? card.querySelector('.card-title').textContent : '').includes(q);
+            let hit = titleHit;
+            rows.forEach(r => { const h = fold(r.textContent).includes(q); r.classList.toggle('set-hide', !titleHit && !h); r.classList.toggle('set-hit', h && !titleHit); if (h) hit = true; });
+            card.classList.toggle('set-hide', !hit);
+            if (hit) any = true;
+        });
+        root.querySelectorAll('.set-group').forEach(g => {
+            let n = g.nextElementSibling, vis = false;
+            while (n && !n.classList.contains('set-group') && !n.classList.contains('credit')) { if (n.classList.contains('card') && !n.classList.contains('set-hide') && getComputedStyle(n).display !== 'none') vis = true; n = n.nextElementSibling; }
+            g.classList.toggle('set-hide', !!q && !vis);
+        });
+        document.getElementById('setEmpty').style.display = q && !any ? 'block' : 'none';
+        root.querySelector('.set-nav').style.display = q ? 'none' : '';
+    }
+    function setupSettingsLayout() {
+        document.getElementById('setMode').addEventListener('click', e => {
+            const b = e.target.closest('[data-m]'); if (!b) return;
+            setSetting('uiMode', b.dataset.m);
+            if (b.dataset.m === 'basic') notify('Basit mod: yalnızca sık kullanılan ayarlar görünür', 'info');
+        });
+        document.getElementById('setNav').addEventListener('click', e => {
+            const b = e.target.closest('[data-go]'); if (!b) return;
+            const g = document.getElementById(b.dataset.go); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        const inp = document.getElementById('setSearch');
+        inp.addEventListener('input', () => settingsSearch(inp.value));
+        inp.addEventListener('search', () => settingsSearch(inp.value));
+    }
     function setSetting(k, v) {
         app.settings[k] = v;
         storage.save('settings', app.settings);
@@ -1434,6 +1615,9 @@ const DEFAULT_SETTINGS = {
         else if (k === 'density') document.body.classList.toggle('compact', v === 'compact');
         else if (k === 'cluster') { rebuildMarkerLayer(); renderMarkers(); }
         else if (k === 'goalDay' || k === 'goalMonth' || k === 'goalKwh') updateGoalBar();
+        else if (k.startsWith('ft_')) { applyFeatures(); filter(true); if (k === 'ft_report' && isActive('reportModal')) closeSheet('reportModal'); }
+        else if (k === 'theme' || k === 'fontScale') { applyTheme(); setTimeout(() => app.map && app.map.invalidateSize(), 200); }
+        else if (k === 'uiMode') applyUiMode();
         else if (k === 'editAll') { document.body.classList.toggle('edit-all-on', !!v); setLocEditable(); }
         else if (k === 'statuShape') { markerSig = ''; renderMarkers(); updateLegendStatu(); }
         else if (k === 'autoCrop') document.getElementById('optCrop').checked = !!v;
@@ -1451,6 +1635,7 @@ const DEFAULT_SETTINGS = {
         document.body.classList.toggle('compact', app.settings.density === 'compact');
         document.body.classList.toggle('edit-all-on', !!app.settings.editAll);
         setLocEditable();
+        applyFeatures(); applyTheme(); applyUiMode();
         document.getElementById('sortSel').value = app.settings.sort;
         document.getElementById('optCrop').checked = !!app.settings.autoCrop;
         document.getElementById('optFilter').value = app.settings.photoFilter;
@@ -1475,6 +1660,7 @@ const DEFAULT_SETTINGS = {
                 setSetting(k, v);
             });
         });
+        setupSettingsLayout();
         document.getElementById('btnSetBackup').onclick = backupData;
         document.getElementById('btnSetRestore').onclick = () => document.getElementById('restoreInput').click();
         document.getElementById('btnSetPersist').onclick = requestPersist;
@@ -2146,7 +2332,7 @@ const DEFAULT_SETTINGS = {
             document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeSheet(id); });
         });
     }
-    function openSettings() { renderColsCard(); syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
+    function openSettings() { const ss = document.getElementById('setSearch'); if (ss && ss.value) { ss.value = ''; settingsSearch(''); } renderColsCard(); syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
 
     // Blogger temaları telefonda bile "width=1100" gibi masaüstü genişliği verir; mobil görünümü zorla.
     function fixViewport() {
@@ -3731,16 +3917,16 @@ const DEFAULT_SETTINGS = {
                         <div class="record-meta">
                             <span class="id-chip">#${esc(r.id)}</span>
                             <span class="st-label">${STATUS[r.status].label}</span>
-                            ${r.followUp && r.followUp.date ? `<span class="fu-chip ${r.followUp.date < t ? 'late' : ''}"><i class="bi ${r.followUp.type === 'ara' ? 'bi-telephone-fill' : 'bi-geo-alt-fill'}"></i> ${fmtDate(r.followUp.date)} ${esc(r.followUp.time || '')}</span>` : ''}
+                            ${r.followUp && r.followUp.date ? `<span data-ft="followup" class="fu-chip ${r.followUp.date < t ? 'late' : ''}"><i class="bi ${r.followUp.type === 'ara' ? 'bi-telephone-fill' : 'bi-geo-alt-fill'}"></i> ${fmtDate(r.followUp.date)} ${esc(r.followUp.time || '')}</span>` : ''}
                             ${calls ? `<span class="contact-chip"><i class="bi bi-telephone-outbound"></i> ${calls}</span>` : ''}
-                            ${(() => { const d = touchDays(r); return d === null ? '' : `<span class="touch-chip ${d >= 30 ? 'old' : ''}" title="Son temas"><i class="bi bi-clock-history"></i> ${d === 0 ? 'bugün' : d + ' gün'}</span>`; })()}
+                            ${(() => { const d = touchDays(r); return d === null ? '' : `<span data-ft="touch" class="touch-chip ${d >= 30 ? 'old' : ''}" title="Son temas"><i class="bi bi-clock-history"></i> ${d === 0 ? 'bugün' : d + ' gün'}</span>`; })()}
                             ${phone ? '<span><i class="bi bi-telephone"></i> ' + esc(phone) + '</span>' : ''}
                             ${placeCols('l').map(c => (r.extra || {})[c] ? `<span class="x-chip">${esc(c)}: ${esc(r.extra[c])}</span>` : '').join('')}
                         </div>
                     </div>
-                    <div class="record-distance">${fmtDist(r.distanceKm)}</div>
+                    <div class="record-distance" data-ft="distance">${fmtDist(r.distanceKm)}</div>
                 </div>
-                <div class="rq">
+                <div class="rq" data-ft="quick">
                     <button type="button" class="rq-btn call" data-act="call" ${phone ? '' : 'disabled'} aria-label="Ara"><i class="bi bi-telephone-fill"></i> Ara</button>
                     <button type="button" class="rq-btn nav" data-act="nav" aria-label="Yol tarifi"><i class="bi bi-signpost-2-fill"></i> Yol tarifi</button>
                     <button type="button" class="rq-btn done ${done ? 'is-done' : ''}" data-act="done" aria-label="Alındı olarak işaretle"><i class="bi ${done ? 'bi-check-circle-fill' : 'bi-check2-circle'}"></i> Alındı</button>
@@ -3759,7 +3945,7 @@ const DEFAULT_SETTINGS = {
         const st = document.getElementById('filterStatus').value;
         const fc = advActiveCount();
         const tk = sumTuketim(app.filteredRecords);
-        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}${tk.count ? ' · <span style="text-transform:none">Σ ' + fmtKwh(tk.sum) + '</span>' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
+        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}${tk.count ? ' · <span data-ft="kwh" style="text-transform:none">Σ ' + fmtKwh(tk.sum) + '</span>' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
     }
 
     function renderRecords(keep) {
@@ -5358,8 +5544,8 @@ const DEFAULT_SETTINGS = {
                 <div class="rep-card"><div class="k">Toplam kayıt</div><div class="v">${rep.total}</div><div class="s">${rep.fu.length} güncel takip</div></div>
                 <div class="rep-card ok"><div class="k">Genel alındı</div><div class="v">${rep.completed}</div><div class="s">%${rep.rate} tamamlandı</div></div>
                 ${rep.hasTuketim ? `
-                <div class="rep-card ok"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${goalTxt(rep.tukIn.sum, repState.period === 'month' ? app.settings.goalKwh : 0) || rep.tukIn.count + ' kayıt'}</div></div>
-                <div class="rep-card ok"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
+                <div class="rep-card ok" data-ft="kwh"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${goalTxt(rep.tukIn.sum, repState.period === 'month' ? app.settings.goalKwh : 0) || rep.tukIn.count + ' kayıt'}</div></div>
+                <div class="rep-card ok" data-ft="kwh"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
             ${rep.badTuk.length ? `<div class="card"><div class="card-title" style="color:var(--danger)"><i class="bi bi-exclamation-triangle"></i> Tüketimi okunamayan kayıtlar (${rep.badTuk.length})</div>
                 <div class="rep-empty" style="text-align:left;margin-bottom:.4rem">Bu değerler toplama katılmadı. Kayda dokunup tüketimi düzeltin.</div>
