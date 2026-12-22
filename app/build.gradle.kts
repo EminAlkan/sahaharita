@@ -59,4 +59,5 @@ dependencies {
     implementation("androidx.webkit:webkit:1.13.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("com.google.android.gms:play-services-nearby:19.3.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

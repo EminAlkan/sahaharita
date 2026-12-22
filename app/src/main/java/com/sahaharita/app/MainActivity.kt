@@ -249,6 +249,39 @@ class MainActivity : ComponentActivity() {
     private var bottomBarView: View? = null
 
     private var printWeb: WebView? = null
+    private var pendingDaySum = false
+
+    private val speechLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            val txt = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            if (txt.isNotEmpty()) web.evaluateJavascript("window.__speechResult && window.__speechResult(" + JSONObject.quote(txt) + ")", null)
+        }
+
+    /** Sesli not: telefonun konuşma tanıma ekranı (Türkçe). */
+    fun startSpeech() {
+        runOnUiThread {
+            try {
+                speechLauncher.launch(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Notunuzu söyleyin"))
+            } catch (_: Exception) { toast("Bu telefonda sesle yazma bulunamadı (Google uygulaması gerekli)") }
+        }
+    }
+
+    /** Barkod / QR: Google Play hizmetlerinin tarayıcısı (kamera izni gerekmez). */
+    fun scanBarcode() {
+        runOnUiThread {
+            try {
+                com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(this).startScan()
+                    .addOnSuccessListener { b ->
+                        val v = b.rawValue.orEmpty()
+                        web.evaluateJavascript("window.__scanResult && window.__scanResult(" + JSONObject.quote(v) + ")", null)
+                    }
+                    .addOnFailureListener { e -> toast("Barkod okunamadı: ${e.message ?: ""}") }
+            } catch (e: Exception) { toast("Barkod okuyucu açılamadı") }
+        }
+    }
 
     /** Raporu PDF olarak kaydetmek için Android yazdırma penceresini açar ("PDF olarak kaydet"). */
     fun printHtml(html: String, title: String) {
@@ -331,6 +364,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Reminders.createChannel(this)
         pendingOpenUid = intent?.getStringExtra(Reminders.EXTRA_UID)?.takeIf { it.isNotBlank() }
+        pendingDaySum = intent?.getBooleanExtra(DaySummary.EXTRA, false) == true
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -469,6 +503,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.getBooleanExtra(DaySummary.EXTRA, false)) { pendingDaySum = true; openPendingRecord() }
         intent.getStringExtra(Reminders.EXTRA_UID)?.takeIf { it.isNotBlank() }?.let {
             pendingOpenUid = it
             openPendingRecord()
@@ -477,6 +512,10 @@ class MainActivity : ComponentActivity() {
 
     /** Bildirime dokunulduysa ilgili kaydın detay penceresini açar. */
     private fun openPendingRecord() {
+        if (pendingDaySum && pageLoaded) {
+            pendingDaySum = false
+            web.postDelayed({ web.evaluateJavascript("window.GeoDashPro && GeoDashPro.openDaySummary && GeoDashPro.openDaySummary();", null) }, 900)
+        }
         val uid = pendingOpenUid ?: return
         if (!pageLoaded) return
         pendingOpenUid = null

@@ -95,6 +95,8 @@ button{font-family:inherit}
 .search-row .search-clear{right:2.55rem}
 .kb-toggle{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);height:28px;min-width:38px;padding:0 .35rem;border:1px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:8px;font-size:.68rem;font-weight:800;letter-spacing:.3px;cursor:pointer;font-family:inherit}
 .kb-toggle:active{background:var(--primary-50)}
+.kb-btn{position:absolute;right:2.85rem;top:50%;transform:translateY(-50%);height:28px;width:32px;border:1px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:8px;font-size:.9rem;display:flex;align-items:center;justify-content:center;padding:0}
+body:not(.ftoff-barcode) .search-row .search-box input.has-scan{padding-right:6.6rem}
 .search-box input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .set-btns.three{grid-template-columns:repeat(3,1fr)}
 .set-btns.three .btn{padding:.65rem .3rem;font-size:.78rem;gap:.35rem}
@@ -121,25 +123,9 @@ body.edit-all-on .loc-locked{display:none}
 .loc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .loc-btns .btn{padding:.55rem .4rem;font-size:.8rem}
 .loc-hint{color:var(--text-tertiary);font-size:.72rem}
-.pick-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:1200;background:#1e2a78;color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1rem;display:flex;gap:.7rem;align-items:center;font-weight:700;font-size:.85rem;box-shadow:var(--shadow-xl);max-width:92vw}
+.pick-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:5000;background:#1e2a78;color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1rem;display:flex;gap:.7rem;align-items:center;font-weight:700;font-size:.85rem;box-shadow:var(--shadow-xl);max-width:92vw}
 .pick-banner button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:.35rem .7rem;font-weight:700}
 body.picking #map{cursor:crosshair}
-body.ftoff-report [data-ft~="report"]{display:none!important}
-body.ftoff-charts [data-ft~="charts"]{display:none!important}
-body.ftoff-goals [data-ft~="goals"]{display:none!important}
-body.ftoff-followup [data-ft~="followup"]{display:none!important}
-body.ftoff-route [data-ft~="route"]{display:none!important}
-body.ftoff-bulk [data-ft~="bulk"]{display:none!important}
-body.ftoff-templates [data-ft~="templates"]{display:none!important}
-body.ftoff-wa [data-ft~="wa"]{display:none!important}
-body.ftoff-quick [data-ft~="quick"]{display:none!important}
-body.ftoff-touch [data-ft~="touch"]{display:none!important}
-body.ftoff-distance [data-ft~="distance"]{display:none!important}
-body.ftoff-kwh [data-ft~="kwh"]{display:none!important}
-body.ftoff-photos [data-ft~="photos"]{display:none!important}
-body.ftoff-numfix [data-ft~="numfix"]{display:none!important}
-body.ftoff-sync [data-ft~="sync"]{display:none!important}
-body.ftoff-callerid [data-ft~="callerid"]{display:none!important}
 body.ftoff-report .bottom-nav{grid-template-columns:repeat(3,1fr)}
 body.ftoff-wa .quick-actions{grid-template-columns:1fr 1fr}
 body.ui-basic [data-lv="x"]{display:none!important}
@@ -250,6 +236,104 @@ svg.chart{width:100%;height:auto;display:block;margin-top:.2rem}
 .ilce-bar .h b{color:var(--text-secondary);font-weight:700;white-space:nowrap}
 .ilce-bar .track{height:8px;border-radius:5px;background:var(--bg-tertiary);overflow:hidden}
 .ilce-bar .fill{height:100%;background:var(--success);border-radius:5px}
+
+.ft-cat{font-size:.68rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.4px;margin:.8rem 0 .1rem;display:flex;gap:.35rem;align-items:center}
+.ft-cat:first-child{margin-top:.2rem}
+.set-home{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
+.set-cat{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;color:var(--text-primary)}
+.set-cat .ic{width:38px;height:38px;border-radius:11px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.set-cat .tx{flex:1;min-width:0}
+.set-cat b{display:block;font-size:.9rem}
+.set-cat small{display:block;color:var(--text-tertiary);font-size:.74rem;font-weight:600;margin-top:1px}
+.set-cat>.bi-chevron-right{color:var(--text-tertiary)}
+.set-page{display:none}
+#settingsModal.in-page .set-home{display:none}
+.set-page.open{display:block}
+.set-page-h{display:flex;align-items:center;gap:.5rem;margin:.1rem 0 .6rem;font-size:1rem}
+.set-page-h>i{color:var(--primary)}
+.set-back{width:36px;height:36px;border-radius:11px;border:1px solid var(--border-light);background:var(--surface);color:var(--text-primary);display:flex;align-items:center;justify-content:center}
+#settingsModal.searching .set-home{display:none}
+#settingsModal.searching .set-page{display:block}
+#settingsModal.searching .set-back{display:none}
+#settingsModal.searching .ft-cat{display:none}
+#settingsModal.searching .set-page-h{font-size:.75rem;text-transform:uppercase;letter-spacing:.4px;color:var(--primary);margin:1rem 0 .4rem}
+#settingsModal.in-page .set-mode{display:none}
+.cm-list{display:flex;flex-direction:column;gap:.35rem;margin-top:.4rem}
+.cm-row{display:grid;grid-template-columns:1fr 1.25fr;gap:.5rem;align-items:center;padding:.35rem .5rem;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.cm-row span{font-size:.8rem;font-weight:700}
+.cm-row em{color:var(--danger);font-style:normal}
+.cm-row.miss{border-color:var(--warning)}
+.cm-row select{min-width:0;width:100%;padding:.4rem;border-radius:8px;border:1px solid var(--border-light);font:inherit;font-size:.8rem;background:var(--surface);color:var(--text-primary)}
+.cm-remember{display:flex;gap:.45rem;align-items:center;font-size:.78rem;font-weight:600;margin-top:.7rem;color:var(--text-secondary)}
+
+.pf{font-size:.7rem;font-weight:700;color:var(--success);white-space:nowrap}
+.pf.far{color:var(--danger)}
+.qn-row{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0 .2rem}
+.qn-row button{border:1px solid var(--border-light);background:var(--surface);color:var(--text-secondary);border-radius:16px;padding:.35rem .7rem;font-weight:700;font-size:.76rem}
+.qn-row button:active,.qn-row button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+#reasonRow{margin-top:.5rem}
+.star-btn{position:absolute;right:3.6rem;top:.9rem;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.star-btn.on{color:#fbbf24}
+.star-btn.on i::before{content:"\f586"}
+.rec-star{color:#f59e0b;margin-right:.2rem}
+.tm-row{display:grid;grid-template-columns:1.6fr .7fr .7fr .7fr;gap:.3rem;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.82rem;align-items:center}
+.tm-row:last-of-type{border-bottom:0}
+.tm-row.h{font-size:.66rem;font-weight:800;color:var(--text-tertiary);text-transform:uppercase}
+.tm-row b{text-align:center}
+.tm-row.h span:not(:first-child){text-align:center}
+.tm-row small{display:block;font-size:.7rem;color:var(--text-tertiary);font-weight:600}
+.tm-row small.far{color:var(--danger)}
+.prim-v{font-size:1.6rem;font-weight:800;color:var(--success);margin:.1rem 0 .3rem}
+.up{color:var(--success)}.down{color:var(--danger)}
+.brand-row{display:flex;align-items:center;gap:.6rem;margin-top:.4rem}
+.brand-prev{width:56px;height:56px;border-radius:12px;border:1px dashed var(--border-light);display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);overflow:hidden;background:var(--surface)}
+.brand-prev img{max-width:100%;max-height:100%}
+.activity-item .by{font-size:.68rem;font-weight:800;color:var(--primary);margin-left:.35rem}
+.activity-item.k-notelog{border-left-color:var(--warning)}
+
+body.dark.map-sat .leaflet-tile-pane{filter:none}
+.reg-tip{background:rgba(15,31,77,.82);color:#fff;border:0;border-radius:8px;font-weight:800;font-size:.72rem;box-shadow:none;padding:2px 7px}
+.reg-tip::before{display:none}
+.reg-pop{display:flex;gap:.35rem;margin-top:.45rem}
+.reg-pop button{flex:1;border:1px solid var(--border-light);background:var(--surface);border-radius:8px;padding:.3rem .5rem;font-weight:700;font-size:.75rem;color:var(--text-primary)}
+#drawBanner{flex-wrap:wrap;justify-content:center}
+
+.dup-g{border:1px solid var(--border);border-radius:12px;padding:.6rem .7rem;margin-top:.5rem;background:var(--surface)}
+.dup-h{font-size:.72rem;font-weight:800;color:var(--warning);text-transform:uppercase;margin-bottom:.3rem}
+.dup-r{padding:.25rem 0;border-bottom:1px dashed var(--border)}
+.dup-r b{display:block;font-size:.84rem}.dup-r small{color:var(--text-tertiary);font-size:.72rem}
+.dup-g .set-btns{margin-top:.5rem}
+.set-cat:disabled{opacity:.55}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.cal-nav button{width:38px;height:38px;border-radius:11px;border:1px solid var(--border-light);background:var(--surface);color:var(--text-primary)}
+.cal-d{border:1px solid var(--border);border-radius:12px;padding:.45rem .6rem;margin-bottom:.45rem;background:var(--surface)}
+.cal-d.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.cal-d.late{border-color:var(--danger)}
+.cal-h{display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;color:var(--text-secondary);text-transform:capitalize;margin-bottom:.2rem}
+.cal-d.late .cal-h{color:var(--danger)}
+.cal-i{display:flex;align-items:center;gap:.4rem;padding:.3rem 0;border-top:1px dashed var(--border);font-size:.82rem}
+.cal-i .tm{color:var(--text-tertiary);font-size:.72rem;min-width:34px}
+.cal-i b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cal-i button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border-light);background:var(--surface);color:var(--text-secondary)}
+.cal-e{color:var(--text-tertiary);font-size:.75rem}
+.today-btn.icon{flex:0 0 auto;padding:.6rem .7rem}
+.sig-wrap{position:relative;border:1.5px dashed var(--border-light);border-radius:12px;background:#fff;touch-action:none}
+.sig-wrap canvas{display:block;width:100%;touch-action:none}
+.sig-line{position:absolute;left:12px;right:12px;bottom:34px;border-top:1px solid #cbd5e1;font-size:.65rem;color:#94a3b8;padding-top:2px;pointer-events:none}
+.note-tools{display:flex;justify-content:flex-end;margin-top:-.2rem}
+.voice-btn{border:1px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:10px;padding:.35rem .7rem;font-weight:700;font-size:.76rem;display:inline-flex;gap:.35rem;align-items:center}
+.voice-btn.rec{background:var(--danger);color:#fff;border-color:var(--danger)}
+.ob-screen{position:fixed;inset:0;z-index:8500;background:linear-gradient(160deg,#0b1430,#1a3278);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center}
+.ob-screen.active{display:flex}
+.ob-ic{width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin-bottom:1.2rem}
+.ob-t{font-size:1.35rem;font-weight:800;margin-bottom:.6rem}
+.ob-d{font-size:.95rem;opacity:.85;line-height:1.5;max-width:340px;min-height:6em}
+.ob-dots{display:flex;gap:.45rem;margin:1.4rem 0}
+.ob-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+.ob-dots i.on{background:#fff;width:22px;border-radius:5px}
+.ob-btns{display:flex;gap:.8rem;width:100%;max-width:340px}
+.ob-btns button{flex:1;border:0;border-radius:14px;padding:.85rem;font-weight:800;font-size:.95rem}
+#obNext{background:#fff;color:#1a3278}#obSkip{background:rgba(255,255,255,.14);color:#fff}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
@@ -763,6 +847,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <i class="bi bi-search"></i>
                     <input type="search" id="searchInput" placeholder="Ara..." aria-label="Kayıt ara" autocomplete="off" inputmode="numeric" />
                     <button type="button" class="kb-toggle" id="btnKbMode" aria-label="Klavye türünü değiştir">ABC</button>
+                    <button type="button" class="kb-btn" data-ft="barcode" id="btnScan" title="Barkod / QR okut" aria-label="Barkod okut"><i class="bi bi-upc-scan"></i></button>
                     <button type="button" class="search-clear" id="btnSearchClear" aria-label="Aramayı temizle"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <select id="sortSel" class="form-select" aria-label="Sıralama">
@@ -773,6 +858,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <button type="button" class="adv-btn" id="btnAdv" style="display:none" title="Filtrele" aria-label="Filtrele" aria-expanded="false"><i class="bi bi-funnel"></i><b id="advCount">0</b></button>
             </div>
             <div class="adv-panel" id="advPanel">
+                <div class="adv-row" data-ft="missing" id="advRowMiss"><label for="advMiss">Eksik bilgi</label><select id="advMiss"><option value="">Tümü</option><option value="tel">Telefonu yok</option><option value="adres">Adresi yok</option><option value="ilce">İlçesi yok</option><option value="tuketim">Tüketimi yok</option></select></div>
+                <div class="adv-row" data-ft="regions" id="advRowBolge" style="display:none"><label for="advBolge">Bölge</label><select id="advBolge"></select></div>
                 <div class="adv-row" id="advRowIlce"><label for="filterIlce">İlçe</label>
                     <select id="filterIlce" class="form-select" aria-label="İlçe filtresi"><option value="">Tümü</option></select></div>
                 <div class="adv-row" id="advRowStatu"><label for="advStatu">Statü</label>
@@ -815,6 +902,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <div class="goal-bar" data-ft="goals" id="goalBar"></div>
             <div class="today-bar" data-ft="followup" id="todayBar">
                 <button type="button" class="today-btn" id="btnTodayList"><i class="bi bi-calendar-check"></i> <span id="todayText">Bugün: 0 ziyaret, 0 arama</span></button>
+                <button type="button" class="today-btn icon" data-ft="calendar" id="btnCal" title="Haftalık takvim" aria-label="Takvim"><i class="bi bi-calendar-week"></i></button>
+                <button type="button" class="today-btn icon" data-ft="dayplan" id="btnPlan" title="Akıllı gün planı" aria-label="Gün planı"><i class="bi bi-magic"></i></button>
                 <button type="button" class="today-btn route" data-ft="route" id="btnTodayRoute" disabled="disabled" title="Bugünün ziyaretleri için en kısa rota"><i class="bi bi-signpost-split"></i> Rota</button>
             </div>
         </div>
@@ -837,6 +926,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
         </div>
         <div class="map-controls-right">
             <button class="map-btn" id="btnNorth" title="Haritayı düzelt (kuzey yukarı)" aria-label="Haritayı düzelt"><i class="bi bi-compass"></i></button>
+            <button class="map-btn" id="btnLayers" title="Katmanlar" aria-label="Harita katmanları"><i class="bi bi-layers"></i></button>
             <button class="map-btn" id="btnLocation" title="Konumumu göster" aria-label="Şu anki konumu göster"><i class="bi bi-crosshair"></i></button>
         </div>
         <div class="map-legend" id="mapLegend">
@@ -871,6 +961,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="modal-meta" id="modalMeta"></div>
                 <span class="status-badge default" id="modalStatus">Belirsiz</span>
             </div>
+            <button type="button" class="star-btn" data-ft="star" id="btnStar" aria-label="Öncelikli"><i class="bi bi-star"></i></button>
             <button class="modal-close" id="btnCloseModal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
         </div>
 
@@ -933,6 +1024,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="card">
                     <div class="card-title"><i class="bi bi-flag"></i> Ziyaret durumu</div>
                     <input type="hidden" id="fieldStatus" value="default" />
+                    <div id="reasonRow" data-ft="reason" style="display:none"></div>
                     <div class="status-chips" id="statusChips">
                         <button type="button" class="chip-s s-alindi" data-s="alindi"><span class="dot"></span>Alındı</button>
                         <button type="button" class="chip-s s-ziyaret" data-s="ziyaret"><span class="dot"></span>Ziyaret edildi</button>
@@ -976,6 +1068,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <input type="date" id="fieldNoteDate" class="form-input" aria-label="Not tarihi" />
                         <textarea id="fieldNotes" class="form-textarea" placeholder="Not yazın... (geçmiş notlardan öneri çıkar)"></textarea>
                         <div class="note-suggest" id="noteSuggest"></div>
+                        <div class="note-tools" data-ft="voice"><button type="button" class="voice-btn" id="btnVoice"><i class="bi bi-mic-fill"></i> Sesle yaz</button></div>
+                        <div class="qn-row" id="qnRow" data-ft="quicknotes"></div>
                     </div>
                     <div class="note-list" id="noteList"></div>
                 </div>
@@ -998,6 +1092,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                             <button type="button" class="btn btn-secondary" id="btnLocHere"><i class="bi bi-crosshair"></i> Bulunduğum yer</button>
                             <button type="button" class="btn btn-secondary" id="btnLocPick"><i class="bi bi-hand-index"></i> Haritada seç</button>
                         </div>
+                        <button type="button" class="btn btn-secondary" data-ft="geocode" id="btnGeo"><i class="bi bi-search"></i> Adresten bul</button>
                         <input type="text" id="fieldLocPaste" class="form-input" placeholder="Google Haritalar linki ya da 37.071, 41.213 yapıştırın" aria-label="Konum yapıştır" />
                         <small class="loc-hint">Değiştirdikten sonra <b>Kaydet</b>'e basın. Eski konum Geçmiş'e yazılır.</small>
                     </div>
@@ -1025,6 +1120,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <label class="btn btn-primary" for="photoCamera"><i class="bi bi-camera-fill"></i> Fotoğraf çek</label>
                         <label class="btn btn-success" for="photoInput"><i class="bi bi-images"></i> Galeriden seç</label>
                     </div>
+                    <button type="button" class="btn btn-ghost" data-ft="signature" id="btnSign" style="width:100%;margin-top:.5rem"><i class="bi bi-pen"></i> Müşteri imzası al</button>
                     <input type="file" id="photoCamera" class="file-hidden" accept="image/*" capture="environment" />
                     <input type="file" id="photoInput" class="file-hidden" accept="image/*" multiple="multiple" />
                     <label class="photo-opt"><input type="checkbox" id="optCrop" checked="checked" /> Evrakı otomatik bul ve düzelt (yamukluğu gider)</label>
@@ -1135,40 +1231,59 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <div class="set-empty" id="setEmpty">Sonuç bulunamadı</div>
 
             <div class="set-group" id="sg-ft"><i class="bi bi-toggles"></i> Özellikler</div>
+<div class="card" id="userCard">
+                <div class="card-title"><i class="bi bi-person-badge"></i> Kullanıcı</div>
+                <div class="set-row"><div class="set-label"><b>Adınız</b><small>Ekip modunda alındı, ziyaret, not ve aramalar bu adla kaydedilir</small></div>
+                    <input type="text" data-set="userName" placeholder="Ör. Ahmet" style="max-width:140px" /></div>
+                <small class="set-note">Ekip modu Ayarlar › Özellikler'den açılır. Telefonlar <b>Eşitle</b> ile birleşince raporda kişi kişi görünür. 3-5 kişilik ekipte telefonları sırayla eşitleyin (A↔B, sonra A↔C); en son eşitlenen telefonda herkesin işi olur.</small>
+            </div>
+
+            <div class="card" id="fieldCard">
+                <div class="card-title"><i class="bi bi-lightning"></i> Hızlı not, tekrar deneme, ret</div>
+                <div class="set-row" data-ft="quicknotes"><div class="set-label"><b>Hızlı not düğmeleri</b><small>Her satır bir düğme. Dokununca not eklenir ve kaydedilir.</small></div></div>
+                <textarea class="form-textarea" data-set="quickNotes" data-ft="quicknotes" rows="4"></textarea>
+                <div class="set-row" data-ft="retry"><div class="set-label"><b>"Evde yok" → ziyaret</b><small>Bu kadar gün sonra yeniden ziyaret takibi kurulur</small></div><input type="number" min="1" max="60" data-set="retryVisitDays" data-num="data-num" /></div>
+                <div class="set-row" data-ft="retry"><div class="set-label"><b>"Açmadı" → arama</b><small>Bu kadar gün sonra yeniden arama takibi</small></div><input type="number" min="1" max="60" data-set="retryCallDays" data-num="data-num" /></div>
+                <div class="set-row" data-ft="reason"><div class="set-label"><b>Ret sebepleri</b><small>"İstemiyor" seçilince sorulur. Her satır bir sebep.</small></div></div>
+                <textarea class="form-textarea" data-set="retReasons" data-ft="reason" rows="4"></textarea>
+                <div class="set-row" data-ft="proof"><div class="set-label"><b>Yerinde sayılma mesafesi</b><small>İşaretlendiği yer kayda bundan uzaksa raporda ⚠ çıkar (metre)</small></div><input type="number" min="50" max="5000" data-set="proofMeters" data-num="data-num" /></div>
+            </div>
+
+            <div class="card" data-ft="prim" id="primCard">
+                <div class="card-title"><i class="bi bi-cash-coin"></i> Prim hesabı</div>
+                <div class="set-row"><div class="set-label"><b>Alındı başına</b><small>₺ / kayıt</small></div><input type="number" min="0" data-set="primPerItem" data-num="data-num" /></div>
+                <div class="set-row" data-ft="kwh"><div class="set-label"><b>1000 kWh başına</b><small>₺ / 1000 kWh</small></div><input type="number" min="0" data-set="primPerKwh" data-num="data-num" /></div>
+            </div>
+
+            <div class="card" id="brandCard">
+                <div class="card-title"><i class="bi bi-building"></i> Firma bilgisi (PDF rapor)</div>
+                <div class="set-row"><div class="set-label"><b>Firma adı</b><small>PDF raporun başlığında görünür</small></div><input type="text" data-set="brandName" placeholder="Firma adı" style="max-width:150px" /></div>
+                <div class="brand-row"><div class="brand-prev" id="brandLogoPrev"></div><button type="button" class="btn btn-ghost btn-sm" id="btnBrandLogo"><i class="bi bi-upload"></i> Logo seç</button><button type="button" class="btn btn-ghost btn-sm" id="btnBrandLogoDel">Kaldır</button><input type="file" id="brandLogoInput" accept="image/*" hidden /></div>
+            </div>
+
+<div class="card" id="toolsCard">
+                <div class="card-title"><i class="bi bi-tools"></i> Araçlar</div>
+                <div class="set-btns"><button type="button" class="btn btn-ghost btn-sm" id="btnDup" data-ft="dups"><i class="bi bi-files"></i> Çift kayıtları bul</button><button type="button" class="btn btn-ghost btn-sm" id="btnMiss" data-ft="missing"><i class="bi bi-ui-checks-grid"></i> Eksik bilgiler</button></div>
+                <div class="set-btns" style="margin-top:.45rem"><button type="button" class="btn btn-ghost btn-sm" id="btnUndo" data-ft="undo"><i class="bi bi-arrow-counterclockwise"></i> Son işlemler / geri al</button><button type="button" class="btn btn-ghost btn-sm" id="btnObAgain"><i class="bi bi-info-circle"></i> Tanıtımı yeniden göster</button><button type="button" class="btn btn-ghost btn-sm" id="btnTools" style="display:none"></button></div>
+            </div>
+
+            <div class="card" data-ft="daysum" id="daySumCard">
+                <div class="card-title"><i class="bi bi-clipboard-data"></i> Gün sonu özeti</div>
+                <div class="set-row"><div class="set-label"><b>Bildirim saati</b><small>Her gün bu saatte günün özeti gelir; dokununca paylaşırsınız</small></div><input type="time" data-set="daySumTime" /></div>
+                <div class="set-row"><div class="set-label"><b>Gönderilecek WhatsApp numarası</b><small>Boşsa paylaşım menüsü açılır</small></div><input type="tel" data-set="daySumWa" placeholder="05xx..." style="max-width:140px" /></div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnDaySumNow" style="width:100%"><i class="bi bi-eye"></i> Şimdi göster</button>
+            </div>
+
+            <div class="card" id="planCard" data-ft="dayplan">
+                <div class="card-title"><i class="bi bi-magic"></i> Gün planı ve yakındasın</div>
+                <div class="set-row"><div class="set-label"><b>Ziyaret başı süre</b><small>dakika</small></div><input type="number" min="3" max="180" data-set="visitMin" data-num="data-num" /></div>
+                <div class="set-row"><div class="set-label"><b>Ortalama yol hızı</b><small>km/sa</small></div><input type="number" min="3" max="120" data-set="planSpeed" data-num="data-num" /></div>
+                <div class="set-row" data-ft="nearby"><div class="set-label"><b>Yakındasın mesafesi</b><small>metre</small></div><input type="number" min="50" max="2000" data-set="nearbyMeters" data-num="data-num" /></div>
+            </div>
+
             <div class="card" id="featCard">
                 <small class="set-note">Kullanmadığınız bölümleri kapatın; ekrandan tamamen kalkar. Verileriniz silinmez, tekrar açınca geri gelir.</small>
-                <div class="set-row" data-ft-row="report"><div class="set-label"><b>Rapor</b><small>Rapor ekranı ve alt menüdeki Rapor düğmesi</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_report" /><span></span></label></div>
-                <div class="set-row" data-ft-row="charts"><div class="set-label"><b>Rapor grafikleri</b><small>Raporda günlük alınan ve kWh grafikleri, ilçe dağılımı</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_charts" /><span></span></label></div>
-                <div class="set-row" data-ft-row="goals"><div class="set-label"><b>Hedefler</b><small>Listenin üstündeki günlük/aylık hedef çubuğu</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_goals" /><span></span></label></div>
-                <div class="set-row" data-ft-row="followup"><div class="set-label"><b>Takip ve hatırlatma</b><small>Sonraki adım (arama/ziyaret), Takip sekmesi, bugün çubuğu</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_followup" /><span></span></label></div>
-                <div class="set-row" data-ft-row="route"><div class="set-label"><b>Rota planlama</b><small>En kısa sırayla Google Haritalar rotası</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_route" /><span></span></label></div>
-                <div class="set-row" data-ft-row="bulk"><div class="set-label"><b>Toplu işlem</b><small>Listede birden çok kayıt seçip tek seferde işlem</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_bulk" /><span></span></label></div>
-                <div class="set-row" data-ft-row="templates"><div class="set-label"><b>Mesaj şablonları</b><small>WhatsApp/SMS hazır metinler</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_templates" /><span></span></label></div>
-                <div class="set-row" data-ft-row="wa"><div class="set-label"><b>WhatsApp düğmeleri</b><small>Detaydaki WhatsApp kısayolu</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_wa" /><span></span></label></div>
-                <div class="set-row" data-ft-row="quick"><div class="set-label"><b>Listede hızlı düğmeler</b><small>Kayıt kartında Ara / Yol tarifi / Alındı</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_quick" /><span></span></label></div>
-                <div class="set-row" data-ft-row="touch"><div class="set-label"><b>Son temas etiketi</b><small>Kayda en son ne zaman dokunulduğu</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_touch" /><span></span></label></div>
-                <div class="set-row" data-ft-row="distance"><div class="set-label"><b>Mesafe</b><small>Listede ve filtrede uzaklık</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_distance" /><span></span></label></div>
-                <div class="set-row" data-ft-row="kwh"><div class="set-label"><b>Tüketim (kWh)</b><small>Tüketim alanı, toplamlar, kWh hedefi ve filtresi</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_kwh" /><span></span></label></div>
-                <div class="set-row" data-ft-row="photos"><div class="set-label"><b>Evrak tarama</b><small>Kayıtlara evrak fotoğrafı ekleme</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_photos" /><span></span></label></div>
-                <div class="set-row" data-ft-row="numfix"><div class="set-label"><b>Hatalı numara bildirimi</b><small>Yanlış numarayı ekibe bildirme ve sayacı</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_numfix" /><span></span></label></div>
-                <div class="set-row" data-ft-row="sync"><div class="set-label"><b>Telefonlar arası eşitleme</b><small>Yan yana iki telefonu birleştirme</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_sync" /><span></span></label></div>
-                <div class="set-row" data-ft-row="callerid"><div class="set-label"><b>Arayanı tanı</b><small>Listedeki numara arayınca müşteri kartı</small></div>
-                    <label class="switch"><input type="checkbox" data-set="ft_callerid" /><span></span></label></div>
+                <div id="featList"></div>
             </div>
 
             <div class="set-group" id="sg-data"><i class="bi bi-database"></i> Veri ve yedek</div>
@@ -1266,7 +1381,16 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 </div>
             </div>
 
-                        <div class="card" id="colsCard">
+            <div class="card" id="mapCard">
+                <div class="card-title"><i class="bi bi-arrow-left-right"></i> Excel başlık eşleştirme</div>
+                <small class="set-note">Farklı dosyalarda aynı bilgi farklı adla yazılabilir (ID / Kimlik No gibi). Bir kez eşleştirdiğiniz başlık sonraki dosyalarda kendiliğinden bağlanır.</small>
+                <div class="set-row"><div class="set-label"><b>Eşleştirme penceresi</b><small>Excel yüklerken başlık listesini göster</small></div>
+                    <select data-set="colAsk"><option value="new">Yeni düzende sor</option><option value="always">Her seferinde sor</option></select></div>
+                <div id="colMapList"></div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnColMapReset" style="width:100%;margin-top:.5rem"><i class="bi bi-arrow-counterclockwise"></i> Öğrenilenleri sıfırla</button>
+            </div>
+
+            <div class="card" id="colsCard">
                 <div class="card-title"><i class="bi bi-layout-three-columns"></i> Sütunlar (Excel başlıkları)</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem">Excel'deki ek başlıklar (Abone Grubu vb.) burada listelenir. Her biri için nerede görüneceğine dokunarak seçin. Kayıt detayında hepsi görünür ve düzenlenebilir.</small>
                 <div id="colsList"></div>
@@ -1388,6 +1512,8 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
     <button type="button" class="bulk-x" data-b="close" aria-label="Seçimi bitir"><i class="bi bi-x-lg"></i></button>
 </div>
 
+<input type="file" id="scanInput" accept="image/*" capture="environment" hidden />
+<div class="ob-screen" id="obScreen" role="dialog" aria-modal="true"><div class="ob-ic"></div><div class="ob-t"></div><div class="ob-d"></div><div class="ob-dots"></div><div class="ob-btns"><button type="button" id="obSkip">Atla</button><button type="button" id="obNext">İleri</button></div></div>
 <!-- UYGULAMA KİLİDİ -->
 <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="Uygulama kilidi">
     <div class="lock-box">
@@ -1503,7 +1629,7 @@ const DEFAULT_SETTINGS = {
     teamWa: '',
     goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
     statuShape: 'off', editAll: false,
-    uiMode: 'basic', theme: 'light', fontScale: 100, secureScreen: false,
+    colAsk: 'new', userName: '', quickNotes: 'Evde yok\nAçmadı\nTekrar gel\nNumara yanlış\nRandevu verildi\nDüşünecek', retReasons: 'Fiyat\nBaşka firma ile çalışıyor\nİhtiyacı yok\nYetkili değil\nTaşınmış\nGüvenmiyor', retryVisitDays: 3, retryCallDays: 1, proofMeters: 300, primPerItem: 0, primPerKwh: 0, brandName: '', brandLogo: '', visitMin: 15, planSpeed: 25, planHours: 4, daySumTime: '18:00', daySumWa: '', onboarded: false, mapType: 'normal', heatOn: true, regionsOn: true, trackOn: true, nearbyMeters: 200, uiMode: 'basic', theme: 'light', fontScale: 100, secureScreen: false,
     ft_report: true, ft_charts: true, ft_goals: true, ft_followup: true, ft_route: true, ft_bulk: true, ft_templates: true, ft_wa: true, ft_quick: true, ft_touch: true, ft_distance: true, ft_kwh: true, ft_photos: true, ft_numfix: true, ft_sync: true, ft_callerid: true,
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
@@ -1636,6 +1762,7 @@ const DEFAULT_SETTINGS = {
         }
         const id = layers.pop();
         if (!id) return;
+        if (id === 'setPage') { setHomeView(); return; }
         if (id === 'detailModal') closeModal(true);
         else if (id === 'sidebar') closeSidebarMobile(true);
         else closeSheet(id, true);
@@ -1672,10 +1799,8 @@ const DEFAULT_SETTINGS = {
         app.settings = Object.assign({}, DEFAULT_SETTINGS, storage.load('settings') || {});
     }
     /* ===== ÖZELLİKLER / TEMA / AYAR DÜZENİ ===== */
-    const FEATURES = ["report", "charts", "goals", "followup", "route", "bulk", "templates", "wa", "quick", "touch", "distance", "kwh", "photos", "numfix", "sync", "callerid"];
-    function ftOn(k) { return app.settings['ft_' + k] !== false; }
     function applyFeatures() {
-        FEATURES.forEach(k => document.body.classList.toggle('ftoff-' + k, !ftOn(k)));
+        Object.keys(FEATDEF).forEach(k => document.body.classList.toggle('ftoff-' + k, !ftOn(k)));
         // Kapalı özelliğin ekranı açıksa kapat
         if (!ftOn('photos') && document.querySelector('.tab-btn.active[data-tab="photos"]')) switchTab('info');
     }
@@ -1693,13 +1818,14 @@ const DEFAULT_SETTINGS = {
         const m = app.settings.uiMode === 'expert' ? 'expert' : 'basic';
         document.body.classList.toggle('ui-basic', m === 'basic');
         document.querySelectorAll('#setMode button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+        if (document.getElementById('setHome')) refreshSetHome();
     }
     function settingsSearch(q) {
         const root = document.getElementById('settingsModal');
         q = fold(String(q || '').trim());
         root.classList.toggle('searching', !!q);
         document.body.classList.toggle('ui-basic', !q && app.settings.uiMode !== 'expert');
-        const cards = root.querySelectorAll('.modal-content > .card');
+        const cards = root.querySelectorAll('.set-page > .card');
         let any = false;
         cards.forEach(card => {
             const rows = card.querySelectorAll('.set-row, .kv, .pop-opts label, .col-row');
@@ -1710,13 +1836,12 @@ const DEFAULT_SETTINGS = {
             card.classList.toggle('set-hide', !hit);
             if (hit) any = true;
         });
-        root.querySelectorAll('.set-group').forEach(g => {
-            let n = g.nextElementSibling, vis = false;
-            while (n && !n.classList.contains('set-group') && !n.classList.contains('credit')) { if (n.classList.contains('card') && !n.classList.contains('set-hide') && getComputedStyle(n).display !== 'none') vis = true; n = n.nextElementSibling; }
-            g.classList.toggle('set-hide', !!q && !vis);
+        root.querySelectorAll('.set-page').forEach(pg => {
+            const vis = [...pg.querySelectorAll(':scope > .card')].some(n => !n.classList.contains('set-hide') && getComputedStyle(n).display !== 'none');
+            pg.classList.toggle('set-hide', !!q && !vis);
         });
         document.getElementById('setEmpty').style.display = q && !any ? 'block' : 'none';
-        root.querySelector('.set-nav').style.display = q ? 'none' : '';
+        if (!q) refreshSetHome();
     }
 
     /* ===== TOPLU İŞLEM ===== */
@@ -1743,19 +1868,22 @@ const DEFAULT_SETTINGS = {
     }
     function bulkApplyStatus(s) {
         const list = selRecords(), now = new Date().toISOString();
+        pushUndo('Toplu durum: ' + STATUS[s].label, list);
         let n = 0;
         list.forEach(r => {
             if (r.status === s) return;
             r.status = s; n++;
+            stampStatus(r, s);
             if (s === 'alindi') { if (!r.alindiAt) r.alindiAt = now; r.followUp = null; addAlindiNote(r); }
             logActivity(r._uid, 'Toplu işlem: durum "' + STATUS[s].label + '" yapıldı', 'status');
         });
         saveData(); filter(true);
         closeSheet('bulkModal');
-        notify(n + ' kaydın durumu "' + STATUS[s].label + '" yapıldı', 'success');
+        notify(n + ' kaydın durumu "' + STATUS[s].label + '" yapıldı', 'success', ftOn('undo') ? undoToast() : undefined);
     }
     function bulkApplyFu(type, date, time) {
         const list = selRecords();
+        pushUndo('Toplu takip', list);
         list.forEach(r => {
             if (!type) r.followUp = null;
             else {
@@ -2163,12 +2291,15 @@ const DEFAULT_SETTINGS = {
             .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
             footer{margin-top:18px;color:#94a3b8;font-size:8.5pt;text-align:center}
         </style></head><body>
-            <header><div><h1>${esc(title)}</h1><div class="sub">${esc(pi.label)} · Oluşturuldu: ${esc(new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</div></div><div class="brand">GeoDash Pro</div></header>
+            <header><div><h1>${esc(title)}</h1><div class="sub">${esc(pi.label)} · Oluşturuldu: ${esc(new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</div></div><div class="brand">${app.settings.brandLogo ? `<img src="${app.settings.brandLogo}" alt="" style="max-height:46px;max-width:140px;display:block;margin-left:auto"/>` : ''}${esc(app.settings.brandName || 'GeoDash Pro')}</div></header>
             <div class="kpis">${kpi.map(k => `<div class="kpi"><div class="k">${esc(k[0])}</div><div class="v">${esc(String(k[1]))}</div></div>`).join('')}</div>
             ${charts}
+            ${ftOn('team') ? `<h2>Kişilere göre</h2>${tbl(['Kişi', 'Alındı'].concat(ftOn('kwh') ? ['Tüketim'] : []).concat(['Ziyaret', 'Arama/WA'].concat(ftOn('proof') ? ['Uzaktan'] : [])), teamReport(pi.key).map(e => [esc(e.n), e.al].concat(ftOn('kwh') ? [fmtKwh(e.kwh)] : []).concat([e.vis, e.calls].concat(ftOn('proof') ? [e.far] : []))))}` : ''}
+            ${ftOn('prim') && (Number(app.settings.primPerItem) || Number(app.settings.primPerKwh)) ? (() => { const pc = primCalc(rep.alindiIn.map(x => x.r)); return `<h2>Tahmini prim</h2><p style="font-size:14pt;font-weight:800;margin:4px 0">${fmtTL(pc.tl)}</p><p class="empty">${pc.n} alındı × ${fmtTL(pc.per)}${pc.pk ? ' + ' + fmtKwh(pc.kwh) + ' × ' + fmtTL(pc.pk) + '/1000 kWh' : ''}</p>`; })() : ''}
+            ${ftOn('reason') && reasonReport().length ? `<h2>Ret sebepleri</h2>${tbl(['Sebep', 'Kayıt'], reasonReport())}` : ''}
             <div class="two"><div><h2>Durum dağılımı</h2>${tbl(['Durum', 'Kayıt', 'Oran'], st)}</div><div><h2>İlçelere göre</h2>${tbl(['İlçe', 'Kayıt', 'Alındı', 'Oran'], il)}</div></div>
             ${rep.multiDay ? `<h2>Günlere göre</h2>${tbl(['Tarih', 'Alındı', 'Arama', 'Not'], rep.byDay.map(x => [fmtDate(x.d), x.alindi, x.calls, x.notes]))}` : ''}
-            <h2>Alınanlar (${rep.alindiIn.length})</h2>${tbl(['Saat', 'ID', 'Ünvan', 'İlçe'].concat(rep.hasTuketim && ftOn('kwh') ? ['Tüketim'] : []), rep.alindiIn.map(x => [x.time, esc(x.r.id), esc(x.r.unvan), esc(x.r.ilce || '')].concat(rep.hasTuketim && ftOn('kwh') ? [isNaN(trNum(x.r.tuketim)) ? '' : fmtKwh(trNum(x.r.tuketim))] : [])))}
+            <h2>Alınanlar (${rep.alindiIn.length})</h2>${tbl(['Saat', 'ID', 'Ünvan', 'İlçe'].concat(rep.hasTuketim && ftOn('kwh') ? ['Tüketim'] : []), rep.alindiIn.map(x => [x.time, esc(x.r.id), esc(x.r.unvan) + (ftOn('team') && x.r.alindiBy ? ' <small>(' + esc(x.r.alindiBy) + ')</small>' : '') + (x.r.proof && x.r.proof.alindi && ftOn('proof') ? ' <small>' + (x.r.proof.alindi.m > (Number(app.settings.proofMeters) || 300) ? '⚠ ' : '') + fmtMeters(x.r.proof.alindi.m) + '</small>' : ''), esc(x.r.ilce || '')].concat(rep.hasTuketim && ftOn('kwh') ? [isNaN(trNum(x.r.tuketim)) ? '' : fmtKwh(trNum(x.r.tuketim))] : [])))}
             <h2>Notlar (${rep.notes.length})</h2>${tbl(['Tarih', 'ID', 'Ünvan', 'Not'], rep.notes.map(x => [esc(fmtDate(x.date)), esc(x.r.id), esc(x.r.unvan), esc(x.text)]))}
             ${ftOn('followup') ? `<h2>Bugünün takipleri (${rep.fu.length})</h2>${tbl(['Saat', 'Tür', 'ID', 'Ünvan'], rep.fu.map(r => [esc(r.followUp.time || ''), r.followUp.type === 'ara' ? 'Arama' : 'Ziyaret', esc(r.id), esc(r.unvan)]))}` : ''}
             ${ftOn('numfix') ? `<h2>Numara bildirimleri (${rep.numFix.length})</h2>${tbl(['Zaman', 'ID', 'Ünvan', 'Eski', 'Yeni'], rep.numFix.map(x => [esc(new Date(x.time).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })), esc(x.r.id), esc(x.r.unvan), esc(x.oldNum), esc(x.newNum)]))}` : ''}
@@ -2213,15 +2344,969 @@ const DEFAULT_SETTINGS = {
         }, 1500);
     }
 
+
+    /* ===== ÖZELLİK KAYDI (kategorili aç/kapa) ===== */
+    const FEAT = [
+        ['Saha', 'geo-alt', [
+            ['followup', 'Takip ve hatırlatma', 'Sonraki adım (arama/ziyaret), bugün çubuğu'],
+            ['route', 'Rota planlama', 'En kısa sırayla Google Haritalar rotası'],
+            ['bulk', 'Toplu işlem', 'Listede birden çok kayıt seçme'],
+            ['quick', 'Listede hızlı düğmeler', 'Kayıt kartında Ara / Yol tarifi / Alındı'],
+            ['touch', 'Son temas etiketi', 'Kayda en son ne zaman dokunulduğu'],
+            ['distance', 'Mesafe', 'Listede ve filtrede uzaklık'],
+            ['kwh', 'Tüketim (kWh)', 'Tüketim alanı, toplamlar, kWh hedefi'],
+            ['photos', 'Evrak tarama', 'Kayıtlara evrak fotoğrafı ekleme'],
+            ['star', 'Öncelik yıldızı', 'Önemli kayıtlar işaretlenir, listede üstte'],
+            ['quicknotes', 'Hızlı not düğmeleri', '"Evde yok", "Açmadı" gibi tek dokunuş notlar'],
+            ['retry', 'Tekrar deneme', 'Evde yok / açmadı denenler birkaç gün sonra yeniden takibe düşer'],
+            ['reason', 'Ret sebebi', '"İstemiyor" seçilince sebebi sorulur, raporda dağılım'],
+            ['proof', 'Yerinde işlem kanıtı', 'Alındı / Ziyaret anında GPS konumu ve kayda uzaklık kaydedilir'],
+            ['calendar', 'Haftalık takvim', 'Takipler gün gün, bir dokunuşla başka güne taşıma'],
+            ['dayplan', 'Akıllı gün planı', '"4 saatim var" deyin, uygun rota önerilsin'],
+            ['signature', 'Müşteri imzası', 'Ekranda imza alıp evraklara ekleme'],
+            ['voice', 'Sesli not', 'Konuşarak not yazma'],
+            ['barcode', 'Barkod / QR okutma', 'Abone ya da sayaç numarasını kamerayla okutup kaydı bulma']]],
+        ['İletişim', 'chat-dots', [
+            ['templates', 'Mesaj şablonları', 'WhatsApp/SMS hazır metinler'],
+            ['wa', 'WhatsApp düğmeleri', 'Detaydaki WhatsApp kısayolu'],
+            ['numfix', 'Hatalı numara bildirimi', 'Yanlış numarayı ekibe bildirme'],
+            ['callerid', 'Arayanı tanı', 'Listedeki numara arayınca müşteri kartı']]],
+        ['Rapor', 'bar-chart', [
+            ['report', 'Rapor', 'Rapor ekranı ve alt menüdeki Rapor'],
+            ['charts', 'Rapor grafikleri', 'Günlük alınan, kWh ve ilçe grafikleri'],
+            ['goals', 'Hedefler', 'Listenin üstündeki hedef çubuğu'],
+            ['stats', 'İstatistikler', 'En iyi gün, ortalama, geçen aya göre değişim'],
+            ['prim', 'Prim hesabı', 'Alındı ve kWh başına tahmini prim', 'off'],
+            ['daysum', 'Gün sonu özeti', 'Her akşam günün özeti bildirimi, tek dokunuşla paylaşma', 'off']]],
+        ['Harita', 'map', [
+            ['heat', 'Isı haritası', 'Alınanların yoğun olduğu yerler'],
+            ['regions', 'Bölgeler', 'Haritada alan çizip kişiye atama, bölgeye göre filtre'],
+            ['offline', 'Çevrimdışı harita', 'Gezdiğiniz harita parçaları telefonda saklanır, internetsiz açılır'],
+            ['track', 'Gittiğim yol kaydı', 'Uygulama açıkken güzergah ve km kaydı (pil harcar)', 'off'],
+            ['nearby', 'Yakındasın uyarısı', 'Bekleyen müşteriye yaklaşınca uyarı (uygulama açıkken)', 'off']]],
+        ['Ekip ve veri', 'people', [
+            ['team', 'Ekip modu', 'Kim aldı / ziyaret etti kaydedilir, raporda kişilere göre', 'off'],
+            ['sync', 'Telefonlar arası eşitleme', 'Yan yana telefonları birleştirme'],
+            ['dups', 'Çift kayıt bulucu', 'Aynı telefon / adresteki kayıtları birleştirme'],
+            ['missing', 'Eksik bilgi listesi', 'Telefonu, adresi, tüketimi olmayanlar'],
+            ['undo', 'Geri al', 'Son işlemleri tek dokunuşla geri alma'],
+            ['geocode', 'Adresten konum bulma', 'Adres OpenStreetMap\'te aranır (internet, adres oraya gönderilir)', 'off']]]
+    ];
+    const FEATDEF = {};
+    function featIndex() { FEAT.forEach(g => g[2].forEach(f => { FEATDEF[f[0]] = f; })); }
+    featIndex();
+    function ftOn(k) { const v = app.settings['ft_' + k]; return v === undefined ? !(FEATDEF[k] && FEATDEF[k][3] === 'off') : v !== false; }
+    function renderFeatList() {
+        const box = document.getElementById('featList'); if (!box) return;
+        box.innerHTML = FEAT.map(g => `<div class="ft-cat"><i class="bi bi-${g[1]}"></i> ${g[0]}</div>` + g[2].map(f =>
+            `<div class="set-row"><div class="set-label"><b>${f[1]}</b><small>${f[2]}</small></div><label class="switch"><input type="checkbox" data-ftk="${f[0]}" ${ftOn(f[0]) ? 'checked' : ''} /><span></span></label></div>`).join('')).join('');
+    }
+    function ftStyle() {
+        let st = document.getElementById('ftStyle');
+        if (!st) { st = document.createElement('style'); st.id = 'ftStyle'; document.head.appendChild(st); }
+        st.textContent = Object.keys(FEATDEF).map(k => `body.ftoff-${k} [data-ft~="${k}"]{display:none!important}`).join('\n');
+    }
+
+    /* ===== AYARLAR: KATEGORİ SAYFALARI ===== */
+    const SET_PAGES = [
+        ['ft', 'toggles', 'Özellikler', 'Bölümleri aç / kapat', ['featCard']],
+        ['team', 'people', 'Ekip ve eşitleme', 'Kullanıcı adı, telefonlar arası eşitleme', ['userCard', 'syncCard']],
+        ['field', 'geo-alt', 'Saha ve takip', 'Takip, hızlı notlar, gün planı, ret sebepleri', ['fieldCard', 'planCard', 'Takip ve arama', 'Kayıt düzenleme']],
+        ['msg', 'chat-dots', 'Mesajlar', 'WhatsApp / SMS şablonları', ['tplCard']],
+        ['map', 'map', 'Harita', 'Konuma dokununca görünenler, harita katmanları', ['Haritada konuma dokununca']],
+        ['view', 'palette', 'Görünüm', 'Tema, yazı boyutu, sütunlar', ['Görünüm', 'colsCard']],
+        ['rep', 'bar-chart', 'Rapor ve hedefler', 'Hedefler, prim, gün sonu özeti, firma logosu', ['Hedefler', 'daySumCard', 'primCard', 'brandCard']],
+        ['data', 'database', 'Veri ve yedek', 'Yedek, Excel başlıkları, çift kayıt, geri al', ['Veri ve yedek', 'toolsCard', 'Telefona otomatik yedek', 'mapCard']],
+        ['sec', 'shield-lock', 'Güvenlik', 'PIN ve parmak izi kilidi', ['lockCard']],
+        ['adv', 'sliders', 'Gelişmiş', 'Hesaplamalar, evrak, uygulama', ['Hesaplamalar', 'Evrak', 'Uygulama', 'Diğer']]
+    ];
+    let setPageOpen = null;
+    function buildSettingsPages() {
+        const mc = document.querySelector('#settingsModal .modal-content');
+        if (!mc || document.getElementById('setHome')) return;
+        const cards = [...mc.querySelectorAll(':scope > .card')];
+        const find = key => cards.find(c => c.id === key) || cards.find(c => { const tt = c.querySelector('.card-title'); return tt && tt.textContent.trim() === key; });
+        const credit = mc.querySelector('.credit');
+        mc.querySelectorAll(':scope > .set-group, :scope > .set-nav').forEach(x => x.remove());
+        const home = document.createElement('div'); home.id = 'setHome'; home.className = 'set-home';
+        mc.insertBefore(home, credit);
+        const used = new Set();
+        SET_PAGES.forEach(([id, icon, title, desc, keys]) => {
+            const pg = document.createElement('div'); pg.className = 'set-page'; pg.id = 'sp-' + id; pg.dataset.title = title;
+            pg.innerHTML = `<div class="set-page-h"><button type="button" class="set-back" aria-label="Geri"><i class="bi bi-chevron-left"></i></button><i class="bi bi-${icon}"></i><b>${title}</b></div>`;
+            keys.forEach(k => { const c = find(k); if (c) { pg.appendChild(c); used.add(c); } });
+            mc.insertBefore(pg, credit);
+            const row = document.createElement('button'); row.type = 'button'; row.className = 'set-cat'; row.dataset.page = id;
+            row.innerHTML = `<span class="ic"><i class="bi bi-${icon}"></i></span><span class="tx"><b>${title}</b><small>${desc}</small></span><i class="bi bi-chevron-right"></i>`;
+            home.appendChild(row);
+        });
+        // Bir sayfaya konmamış kart kalırsa Gelişmiş'e
+        cards.filter(c => !used.has(c)).forEach(c => document.getElementById('sp-adv').appendChild(c));
+        home.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) openSetPage(b.dataset.page); });
+        mc.addEventListener('click', e => { if (e.target.closest('.set-back')) closeSetPage(); });
+    }
+    function setHomeView() {
+        setPageOpen = null;
+        document.getElementById('settingsModal').classList.remove('in-page');
+        document.querySelectorAll('#settingsModal .set-page').forEach(p => p.classList.remove('open'));
+        refreshSetHome();
+    }
+    function openSetPage(id) {
+        setPageOpen = id;
+        document.querySelectorAll('#settingsModal .set-page').forEach(p => p.classList.toggle('open', p.id === 'sp-' + id));
+        document.getElementById('settingsModal').classList.add('in-page');
+        const sh = document.querySelector('#settingsModal .modal-sheet'); if (sh) sh.scrollTop = 0;
+        if (id === 'ft') renderFeatList();
+        if (id === 'data') renderColMaps();
+        layerOpened('setPage');
+    }
+    function closeSetPage() { if (!setPageOpen) return; layerClosed('setPage'); setHomeView(); }
+    function refreshSetHome() {
+        document.querySelectorAll('#setHome .set-cat').forEach(b => {
+            const pg = document.getElementById('sp-' + b.dataset.page);
+            const vis = pg && [...pg.querySelectorAll(':scope > .card')].some(c => getComputedStyle(c).display !== 'none');
+            b.style.display = vis ? '' : 'none';
+        });
+    }
+
+    /* ===== EXCEL BAŞLIK EŞLEŞTİRME ===== */
+    const COL_FIELDS = [
+        ['id', 'ID / Kimlik no', ['ID', 'NO', 'KIMLIK NO', 'KIMLIK', 'TC', 'TC NO', 'TCKN', 'TC KIMLIK NO', 'ABONE NO', 'TESISAT NO', 'TESISAT', 'MUSTERI NO', 'SOZLESME NO', 'SICIL NO', 'KOD', 'SIRA NO'], true],
+        ['unvan', 'Ünvan / İsim', ['UNVAN', 'ISIM', 'AD SOYAD', 'ADI SOYADI', 'AD', 'MUSTERI', 'MUSTERI ADI', 'FIRMA', 'FIRMA ADI', 'ABONE ADI', 'ABONE', 'KISI'], true],
+        ['lat', 'Enlem (X)', ['X', 'LAT', 'ENLEM', 'LATITUDE', 'KOORDINAT X', 'X KOORDINAT'], true],
+        ['lng', 'Boylam (Y)', ['Y', 'LNG', 'LON', 'BOYLAM', 'LONGITUDE', 'KOORDINAT Y', 'Y KOORDINAT'], true],
+        ['tel', 'Telefon', ['TEL', 'TELEFON', 'TELEFON NO', 'IRTIBAT', 'IRTIBAT NO', 'SABIT TEL']],
+        ['mobil', 'Cep telefonu', ['MOBIL', 'CEP', 'CEP TEL', 'CEP TELEFONU', 'GSM', 'GSM NO', 'CEP NO']],
+        ['email', 'E-posta', ['EMAIL', 'E-MAIL', 'E-POSTA', 'EPOSTA', 'MAIL']],
+        ['adres', 'Adres', ['ADRES', 'ACIK ADRES', 'ADRES BILGISI', 'TESISAT ADRESI']],
+        ['ilce', 'İlçe', ['ILCE', 'ILCESI']],
+        ['statu', 'Statü', ['STATU', 'STATUSU']],
+        ['gecis', 'Geçiş tarihi', ['GECIS TARIHI', 'GECIS']],
+        ['tuketim', 'Tüketim (kWh)', ['TOPLAM TUKETIM', 'TUKETIM', 'KWH', 'YILLIK TUKETIM', 'TUKETIM KWH']],
+        ['durum', 'Durum', ['DURUM', 'STATUS']],
+        ['not', 'Not / Açıklama', ['NOT', 'NOTLAR', 'ACIKLAMA']],
+        ['alindiAt', 'Alınma tarihi', ['ALINDI_TARIHI', 'ALINDI TARIHI', 'ALINMA TARIHI']],
+        ['takip', 'Takip', ['TAKIP']],
+        ['alindiBy', 'Alan kişi', ['ALAN KISI', 'ALAN', 'PERSONEL', 'SATIS TEMSILCISI']],
+        ['visitBy', 'Ziyaret eden', ['ZIYARET EDEN']],
+        ['retReason', 'Ret sebebi', ['RET SEBEBI', 'RED SEBEBI', 'SEBEP']],
+        ['star', 'Öncelik', ['ONCELIK', 'ONCELIKLI']]
+    ];
+    function colNorm(x) { return String(x == null ? '' : x).trim().toLocaleUpperCase('tr').replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G').replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C').replace(/[_.\-:]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+    // Başlıklara göre alan tahmini: öğrenilen eşleşmeler > tam eşleşme > içinde geçen
+    function guessColumns(raw) {
+        const H = raw.map(colNorm), alias = app.settings.colAlias || {}, C = {}, taken = new Set();
+        const cand = [];
+        COL_FIELDS.forEach(([f, , syn], fi) => H.forEach((h, i) => {
+            if (!h) return;
+            let s = 0;
+            if (alias[h] === f) s = 100;
+            else if (syn.map(colNorm).includes(h)) s = 50 - syn.map(colNorm).indexOf(h) * 0.1;
+            else if (syn.some(k => k.length >= 3 && (h.split(' ').includes(colNorm(k)) || h.startsWith(colNorm(k) + ' ')))) s = 20;
+            if (s) cand.push({ f, i, s: s - fi * 0.001 });
+        }));
+        cand.sort((a, b) => b.s - a.s).forEach(c => { if (C[c.f] === undefined && !taken.has(c.i)) { C[c.f] = c.i; taken.add(c.i); } });
+        COL_FIELDS.forEach(([f]) => { if (C[f] === undefined) C[f] = -1; });
+        return C;
+    }
+    function colSig(raw) { return raw.map(colNorm).filter(Boolean).join('|'); }
+    // Yeni başlıklı dosyada eşleştirme penceresi; hatırlanan dosyada doğrudan geçer
+    function mapColumnsUI(raw, auto) {
+        return new Promise(resolve => {
+            const sig = colSig(raw), saved = (app.settings.colMaps || {})[sig];
+            if (saved && app.settings.colAsk !== 'always') {
+                const C = {}; COL_FIELDS.forEach(([f]) => { const i = saved[f] ? raw.map(colNorm).indexOf(saved[f]) : -1; C[f] = i; });
+                resolve(C); return;
+            }
+            const H = raw.map((h, i) => ({ i, name: String(h == null ? '' : h).trim() })).filter(h => h.name);
+            const body = document.getElementById('bulkBody');
+            document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-arrow-left-right"></i> Başlıkları eşleştir';
+            document.getElementById('bulkSub').textContent = 'Excel başlıklarını uygulamadaki alanlara bağlayın';
+            body.innerHTML = `<small class="set-note">Otomatik tahmin edildi; yanlış olanı değiştirin. Örneğin "KİMLİK NO" → ID. Eşleşmeyen başlıklar ek sütun olarak alınır.</small>
+                <div class="cm-list">${COL_FIELDS.map(([f, lbl, , req]) => `<div class="cm-row ${auto[f] < 0 && req ? 'miss' : ''}"><span>${lbl}${req ? ' <em>*</em>' : ''}</span><select data-f="${f}"><option value="-1">— Yok —</option>${H.map(h => `<option value="${h.i}" ${auto[f] === h.i ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select></div>`).join('')}</div>
+                <label class="cm-remember"><input type="checkbox" id="cmRemember" checked /> Bu başlıkları hatırla (aynı düzendeki dosyada tekrar sorma)</label>
+                <div class="set-btns" style="margin-top:.6rem"><button type="button" class="btn btn-primary" id="cmGo"><i class="bi bi-check2"></i> Devam et ve yükle</button><button type="button" class="btn btn-ghost" id="cmCancel">Vazgeç</button></div>`;
+            let done = false;
+            const finish = v => { if (done) return; done = true; closeSheet('bulkModal'); resolve(v); };
+            body.querySelector('#cmCancel').onclick = () => finish(null);
+            body.querySelector('#cmGo').onclick = () => {
+                const C = {}; body.querySelectorAll('select[data-f]').forEach(s => { C[s.dataset.f] = Number(s.value); });
+                const used = Object.values(C).filter(i => i >= 0);
+                if (new Set(used).size !== used.length) { notify('Bir başlık iki alana bağlanamaz', 'warning'); return; }
+                if (C.lat < 0 || C.lng < 0) { notify('Enlem ve boylam başlığını seçin (konum olmadan haritaya konamaz)', 'warning'); return; }
+                if (C.id < 0 && C.unvan < 0) { notify('En az ID ya da Ünvan seçin', 'warning'); return; }
+                if (body.querySelector('#cmRemember').checked) {
+                    const maps = Object.assign({}, app.settings.colMaps || {}), alias = Object.assign({}, app.settings.colAlias || {}), m = {};
+                    COL_FIELDS.forEach(([f]) => { if (C[f] >= 0) { const hn = colNorm(raw[C[f]]); m[f] = hn; alias[hn] = f; } });
+                    maps[sig] = m; app.settings.colMaps = maps; app.settings.colAlias = alias; storage.save('settings', app.settings);
+                }
+                finish(C);
+            };
+            const obs = setInterval(() => { if (!isActive('bulkModal')) { clearInterval(obs); finish(null); } }, 400);
+            openSheet('bulkModal');
+        });
+    }
+    function renderColMaps() {
+        const box = document.getElementById('colMapList'); if (!box) return;
+        const maps = app.settings.colMaps || {}, alias = app.settings.colAlias || {};
+        const lbl = f => (COL_FIELDS.find(x => x[0] === f) || [, f])[1];
+        const own = Object.keys(alias);
+        box.innerHTML = (own.length ? own.map(h => `<div class="kv"><span>${esc(h)}</span><b>${esc(lbl(alias[h]))} <button type="button" class="col-chip del" data-alias="${esc(h)}" aria-label="Sil"><i class="bi bi-x-lg"></i></button></b></div>`).join('') : '<div class="col-empty">Henüz öğrenilmiş eşleştirme yok. Excel yüklerken başlıkları eşleştirdiğinizde burada görünür.</div>')
+            + `<div class="kv"><span>Hatırlanan dosya düzeni</span><b>${Object.keys(maps).length}</b></div>`;
+    }
+
+
+    /* ===== EKİP / KANIT / HIZLI NOT / RET / YILDIZ ===== */
+    function meName() { return ftOn('team') ? String(app.settings.userName || '').trim() : ''; }
+    let askedName = false;
+    async function ensureName() {
+        if (!ftOn('team') || meName() || askedName) return;
+        askedName = true;
+        const v = await dialog({ title: 'Adınız', message: 'Ekip modu açık. Yaptığınız işler raporda bu adla görünür.', input: true, placeholder: 'Ör. Ahmet', confirmText: 'Kaydet' });
+        if (typeof v === 'string' && v.trim()) setSetting('userName', v.trim());
+    }
+    function getPos(maxAgeMs) {
+        return new Promise(res => {
+            if (app.userLocation && app.userLocationAt && Date.now() - app.userLocationAt < (maxAgeMs || 120000)) { res({ lat: app.userLocation.lat, lng: app.userLocation.lng, acc: app.userLocationAcc || null }); return; }
+            if (!navigator.geolocation) { res(null); return; }
+            navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+        });
+    }
+    // Alındı / Ziyaret anında kim yaptı ve nerede yapıldı kaydı
+    function stampStatus(r, s) {
+        if (s !== 'alindi' && s !== 'ziyaret') return;
+        const me = meName(), now = new Date().toISOString();
+        if (s === 'alindi') r.alindiBy = me || r.alindiBy || '';
+        r.visitBy = me || r.visitBy || ''; r.visitAt = now;
+        if (!ftOn('proof') || !isFinite(r.lat) || !isFinite(r.lng)) return;
+        const uid = r._uid;
+        getPos().then(p => {
+            if (!p) return;
+            const rec = app.allRecords.find(x => x._uid === uid); if (!rec) return;
+            const d = Math.round(hav(p, rec) * 1000);
+            rec.proof = Object.assign({}, rec.proof, { [s]: { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), acc: p.acc, m: d, at: now, by: me } });
+            saveData();
+            if (d > (Number(app.settings.proofMeters) || 300)) notify('Dikkat: kayda ' + fmtMeters(d) + ' uzaktan işaretlendi', 'warning');
+        });
+    }
+    function fmtMeters(m) { return m >= 1000 ? (m / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' km' : m + ' m'; }
+    function proofBadge(r, s) {
+        const p = r.proof && r.proof[s || 'alindi'];
+        if (!p || !ftOn('proof')) return '';
+        const far = p.m > (Number(app.settings.proofMeters) || 300);
+        return ` <span class="pf ${far ? 'far' : ''}" title="İşaretlendiği yerin kayda uzaklığı">${far ? '⚠' : '📍'} ${fmtMeters(p.m)}</span>`;
+    }
+    function quickNoteList() { return String(app.settings.quickNotes || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12); }
+    function reasonList() { return String(app.settings.retReasons || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12); }
+    // "Evde yok" → N gün sonra ziyaret; "Açmadı" → N gün sonra arama
+    function retryFor(text) {
+        if (!ftOn('retry')) return null;
+        const f = fold(text);
+        if (/(evde yok|kapali|kimse yok|bulunamadi|tekrar gel)/.test(f)) return { type: 'ziyaret', days: Number(app.settings.retryVisitDays) || 3 };
+        if (/(acmadi|ulasilamadi|mesgul|cevap yok|kapali tel|tekrar ara)/.test(f)) return { type: 'ara', days: Number(app.settings.retryCallDays) || 1 };
+        return null;
+    }
+    function applyRetryToForm(text) {
+        const rt = retryFor(text);
+        if (!rt) return false;
+        const cur = document.getElementById('fieldStatus').value;
+        if (cur === 'alindi' || cur === 'istemiyor') return false;
+        if (document.getElementById('fieldFuType').value && document.getElementById('fieldFuDate').value >= todayStr()) return false;
+        setFuType(rt.type);
+        document.getElementById('fieldFuDate').value = dateOffset(rt.days);
+        return rt;
+    }
+    function renderQuickNotes() {
+        const box = document.getElementById('qnRow'); if (!box) return;
+        box.innerHTML = quickNoteList().map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+    }
+    function renderReasons(sel) {
+        const box = document.getElementById('reasonRow'); if (!box) return;
+        const r = app.selectedRecord, cur = sel !== undefined ? sel : (r && r.retReason) || '';
+        box.dataset.v = cur;
+        box.innerHTML = '<div class="sub-label">Ret sebebi</div><div class="qn-row">' + reasonList().map(x => `<button type="button" data-rs="${esc(x)}" class="${x === cur ? 'on' : ''}">${esc(x)}</button>`).join('') + '</div>';
+        box.style.display = document.getElementById('fieldStatus').value === 'istemiyor' && ftOn('reason') ? '' : 'none';
+    }
+    function setupFieldExtras() {
+        document.getElementById('qnRow').addEventListener('click', e => {
+            const b = e.target.closest('[data-q]'); if (!b || !app.selectedRecord) return;
+            const q = b.dataset.q, ta = document.getElementById('fieldNotes');
+            ta.value = ta.value.trim() ? ta.value.trim() + ' · ' + q : q;
+            const rt = applyRetryToForm(q);
+            { const r = app.selectedRecord; r.visitBy = meName() || r.visitBy || ''; r.visitAt = new Date().toISOString(); }
+            if (document.getElementById('fieldStatus').value === 'default') setStatus('ziyaret');
+            if (saveRecord() && rt) notify((rt.type === 'ara' ? 'Arama' : 'Ziyaret') + ' takibi ' + rt.days + ' gün sonraya kuruldu', 'info');
+        });
+        document.getElementById('reasonRow').addEventListener('click', e => {
+            const b = e.target.closest('[data-rs]'); if (!b) return;
+            const box = document.getElementById('reasonRow');
+            renderReasons(box.dataset.v === b.dataset.rs ? '' : b.dataset.rs);
+            updateDirtyUI();
+        });
+        document.getElementById('statusChips').addEventListener('click', () => setTimeout(() => renderReasons(document.getElementById('reasonRow').dataset.v), 0));
+        document.getElementById('btnStar').onclick = () => {
+            const r = app.selectedRecord; if (!r) return;
+            r.star = !r.star;
+            logActivity(r._uid, r.star ? 'Öncelikli olarak işaretlendi' : 'Öncelik kaldırıldı', 'edit');
+            document.getElementById('btnStar').classList.toggle('on', !!r.star);
+            saveData(); filter(true);
+        };
+        renderQuickNotes();
+        { const rr = document.getElementById('reasonRow'), sc = document.getElementById('statusChips'); if (rr && sc) sc.after(rr); }
+        const lg = document.getElementById('btnBrandLogo');
+        if (lg) {
+            lg.onclick = () => document.getElementById('brandLogoInput').click();
+            document.getElementById('brandLogoInput').onchange = e => {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                const img = new Image(), rd = new FileReader();
+                rd.onload = () => { img.onload = () => { const s = Math.min(1, 240 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); setSetting('brandLogo', c.toDataURL('image/png')); renderBrand(); notify('Logo eklendi', 'success'); }; img.src = rd.result; };
+                rd.readAsDataURL(f); e.target.value = '';
+            };
+            document.getElementById('btnBrandLogoDel').onclick = () => { setSetting('brandLogo', ''); renderBrand(); };
+            renderBrand();
+        }
+    }
+    function renderBrand() {
+        const p = document.getElementById('brandLogoPrev'); if (!p) return;
+        p.innerHTML = app.settings.brandLogo ? `<img src="${app.settings.brandLogo}" alt="Logo" />` : '<i class="bi bi-image"></i>';
+        document.getElementById('btnBrandLogoDel').style.display = app.settings.brandLogo ? '' : 'none';
+    }
+    // Rapor: kişilere göre, ret sebepleri, prim, kişisel istatistik
+    function teamReport(key) {
+        const hist = app.allRecords.concat(app.archive || []), m = new Map();
+        const P = n => { const k = n || 'Belirtilmemiş'; if (!m.has(k)) m.set(k, { n: k, al: 0, kwh: 0, vis: 0, calls: 0, far: 0 }); return m.get(k); };
+        hist.forEach(r => {
+            if (r.alindiAt && inPeriod(dayOf(r.alindiAt), key)) { const e = P(r.alindiBy); e.al++; const v = trNum(r.tuketim); if (!isNaN(v)) e.kwh += v; const pf = r.proof && r.proof.alindi; if (pf && pf.m > (Number(app.settings.proofMeters) || 300)) e.far++; }
+            if (r.visitAt && inPeriod(dayOf(r.visitAt), key) && !(r.alindiAt && dayOf(r.alindiAt) === dayOf(r.visitAt))) P(r.visitBy).vis++;
+        });
+        Object.keys(app.activities).forEach(uid => (app.activities[uid] || []).forEach(a => { if ((a.kind === 'call' || a.kind === 'wa') && inPeriod(dayOf(a.time), key)) P(a.by).calls++; }));
+        return [...m.values()].sort((a, b) => b.al - a.al || b.kwh - a.kwh || b.calls - a.calls);
+    }
+    function reasonReport() {
+        const m = new Map();
+        app.allRecords.forEach(r => { if (r.status === 'istemiyor') { const k = r.retReason || 'Sebep girilmemiş'; m.set(k, (m.get(k) || 0) + 1); } });
+        return [...m.entries()].sort((a, b) => b[1] - a[1]);
+    }
+    function primCalc(list) {
+        const per = Number(app.settings.primPerItem) || 0, pk = Number(app.settings.primPerKwh) || 0;
+        const k = sumTuketim(list).sum;
+        return { n: list.length, kwh: k, tl: list.length * per + k / 1000 * pk, per, pk };
+    }
+    function fmtTL(v) { return v.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺'; }
+    function myStats() {
+        const hist = app.allRecords.concat(app.archive || []), byDay = new Map();
+        hist.forEach(r => { if (r.alindiAt) { const d = dayOf(r.alindiAt); byDay.set(d, (byDay.get(d) || 0) + 1); } });
+        if (!byDay.size) return null;
+        let best = null; byDay.forEach((n, d) => { if (!best || n > best.n) best = { d, n }; });
+        const now = new Date(), mk = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        const pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pk = pm.getFullYear() + '-' + String(pm.getMonth() + 1).padStart(2, '0');
+        let cur = 0, prev = 0, prevSame = 0; const dom = now.getDate();
+        byDay.forEach((n, d) => { if (d.startsWith(mk)) cur += n; if (d.startsWith(pk)) { prev += n; if (Number(d.slice(8)) <= dom) prevSame += n; } });
+        const last30 = [...byDay.entries()].filter(([d]) => (now - new Date(d + 'T12:00')) / 864e5 <= 30);
+        const avg = last30.length ? last30.reduce((s, x) => s + x[1], 0) / last30.length : 0;
+        const wd = [0, 0, 0, 0, 0, 0, 0]; byDay.forEach((n, d) => { wd[new Date(d + 'T12:00').getDay()] += n; });
+        const bestWd = wd.indexOf(Math.max(...wd));
+        return { best, cur, prev, prevSame, avg, bestWd: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][bestWd], days: byDay.size };
+    }
+    function extraReportHtml(rep) {
+        const key = rep.pi.key;
+        let h = '';
+        if (ftOn('team')) {
+            const tm = teamReport(key);
+            h += `<div class="card" data-ft="team"><div class="card-title"><i class="bi bi-people"></i> Kişilere göre</div>${tm.length ? `<div class="tm-row h"><span>Kişi</span><span>Alındı</span><span>Ziyaret</span><span>Arama</span></div>` + tm.map((e, i) => `<div class="tm-row"><span>${i === 0 && e.al ? '🏆 ' : ''}${esc(e.n)}${ftOn('kwh') && e.kwh ? `<small>${fmtKwh(e.kwh)}</small>` : ''}${e.far ? `<small class="far">⚠ ${e.far} uzaktan</small>` : ''}</span><b>${e.al}</b><b>${e.vis}</b><b>${e.calls}</b></div>`).join('') : '<div class="rep-empty">Bu dönemde kayıt yok.</div>'}
+                <small class="set-note" style="margin-top:.5rem">Diğer telefonların işleri <b>Eşitle</b> ya da onların Excel'i yüklenince eklenir.</small></div>`;
+        }
+        if (ftOn('proof') && rep.alindiIn.length) {
+            const lim = Number(app.settings.proofMeters) || 300, withP = rep.alindiIn.filter(x => x.r.proof && x.r.proof.alindi), ok = withP.filter(x => x.r.proof.alindi.m <= lim);
+            if (withP.length) h += `<div class="card" data-ft="proof"><div class="card-title"><i class="bi bi-patch-check"></i> Yerinde işlem</div><div class="kv"><span>Yerinde işaretlenen (≤ ${fmtMeters(lim)})</span><b>${ok.length} / ${withP.length}</b></div>${withP.length > ok.length ? `<ul class="rep-list">${withP.filter(x => x.r.proof.alindi.m > lim).slice(0, 20).map(x => `<li data-uid="${esc(x.r._uid)}" style="cursor:pointer"><span class="t">⚠ ${fmtMeters(x.r.proof.alindi.m)}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}${x.r.proof.alindi.by ? ' · ' + esc(x.r.proof.alindi.by) : ''}</li>`).join('')}</ul>` : ''}</div>`;
+        }
+        if (ftOn('prim') && (Number(app.settings.primPerItem) || Number(app.settings.primPerKwh))) {
+            const p = primCalc(rep.alindiIn.map(x => x.r));
+            h += `<div class="card" data-ft="prim"><div class="card-title"><i class="bi bi-cash-coin"></i> Tahmini prim</div><div class="prim-v">${fmtTL(p.tl)}</div><div class="kv"><span>${p.n} alındı × ${fmtTL(p.per)}</span><b>${fmtTL(p.n * p.per)}</b></div>${p.pk ? `<div class="kv"><span>${fmtKwh(p.kwh)} × ${fmtTL(p.pk)} / 1000 kWh</span><b>${fmtTL(p.kwh / 1000 * p.pk)}</b></div>` : ''}</div>`;
+        }
+        if (ftOn('reason')) {
+            const rr = reasonReport();
+            if (rr.length) { const tot = rr.reduce((s, x) => s + x[1], 0); h += `<div class="card" data-ft="reason"><div class="card-title"><i class="bi bi-x-octagon"></i> Ret sebepleri (${tot})</div>${rr.map(([k, n]) => `<div class="ilce-bar"><div class="h"><span>${esc(k)}</span><b>${n} · %${Math.round(n / tot * 100)}</b></div><div class="track"><div class="fill" style="width:${Math.round(n / tot * 100)}%;background:var(--danger)"></div></div></div>`).join('')}</div>`; }
+        }
+        if (ftOn('stats')) {
+            const s = myStats();
+            if (s) { const diff = s.prevSame ? Math.round((s.cur - s.prevSame) / s.prevSame * 100) : null; h += `<div class="card" data-ft="stats"><div class="card-title"><i class="bi bi-stars"></i> İstatistikler</div>
+                <div class="kv"><span>En iyi gün</span><b>${fmtDate(s.best.d)} · ${s.best.n} alındı</b></div>
+                <div class="kv"><span>Son 30 günde günlük ortalama</span><b>${s.avg.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}</b></div>
+                <div class="kv"><span>Bu ay / geçen ayın aynı dönemi</span><b>${s.cur} / ${s.prevSame}${diff !== null ? ` <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} %${Math.abs(diff)}</span>` : ''}</b></div>
+                <div class="kv"><span>En verimli gün</span><b>${s.bestWd}</b></div></div>`; }
+        }
+        return h;
+    }
+
+
+    /* ===== HARİTA KATMANLARI: uydu, ısı, bölgeler, yol kaydı, çevrimdışı, yakındasın ===== */
+    const SAT_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const SAT_LBL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+    const TILE_CACHE = 'gd-tiles-v1';
+    // Çevrimdışı: karolar önce telefondaki önbellekten, yoksa internetten (ve önbelleğe yazılır)
+    async function tileSrc(url) {
+        if (!ftOn('offline') || !('caches' in window)) return url;
+        try {
+            const c = await caches.open(TILE_CACHE);
+            const hit = await c.match(url);
+            if (hit) return URL.createObjectURL(await hit.blob());
+            const res = await fetch(url, { mode: 'cors' });
+            if (res.ok) { c.put(url, res.clone()).catch(() => {}); return URL.createObjectURL(await res.blob()); }
+        } catch (e) {}
+        return url;
+    }
+    function makeTileLayer(url, o) {
+        if (!ftOn('offline') || !('caches' in window)) return L.tileLayer(url, o);
+        const T = L.TileLayer.extend({
+            createTile(coords, done) {
+                const img = document.createElement('img'); img.alt = ''; img.setAttribute('role', 'presentation');
+                const u = this.getTileUrl(coords);
+                tileSrc(u).then(src => {
+                    img.onload = () => { if (src.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(src), 2000); done(null, img); };
+                    img.onerror = e => done(e, img);
+                    img.src = src;
+                });
+                return img;
+            }
+        });
+        return new T(url, o);
+    }
+    function applyMapType() {
+        if (!app.map) return;
+        const sat = app.settings.mapType === 'sat';
+        document.body.classList.toggle('map-sat', sat);
+        if (app.satLayer) { app.map.removeLayer(app.satLayer); app.satLayer = null; }
+        if (app.satLbl) { app.map.removeLayer(app.satLbl); app.satLbl = null; }
+        if (sat) {
+            if (app.tileLayer) { app.map.removeLayer(app.tileLayer); app.tileLayer = null; }
+            app.satLayer = makeTileLayer(SAT_URL, { attribution: '&copy; Esri', maxZoom: 19 }).addTo(app.map);
+            app.satLbl = makeTileLayer(SAT_LBL, { maxZoom: 19, pane: 'overlayPane', opacity: .9 }).addTo(app.map);
+            app.satLayer.bringToBack();
+        } else addBaseTiles();
+    }
+    // Isı haritası: alınanların yoğunluğu (üst üste binen yarı saydam daireler)
+    let heatSig = '';
+    function renderHeat() {
+        if (!app.map) return;
+        const on = ftOn('heat') && app.settings.heatOn;
+        const pts = on ? app.allRecords.filter(r => r.status === 'alindi' && isFinite(r.lat) && isFinite(r.lng)) : [];
+        const sig = on + ':' + pts.length + ':' + (pts[0] ? pts[0]._uid : '');
+        if (sig === heatSig && (app.heatLayer || !on)) return;
+        heatSig = sig;
+        if (app.heatLayer) { app.map.removeLayer(app.heatLayer); app.heatLayer = null; }
+        if (!on) return;
+        const rd = L.canvas({ padding: 0.3 });
+        app.heatLayer = L.layerGroup(pts.map(r => L.circle([r.lat, r.lng], { radius: 140, stroke: false, fillColor: '#ef4444', fillOpacity: 0.16, renderer: rd, interactive: false }))).addTo(app.map);
+    }
+    // Bölgeler
+    function regions() { return storage.load('regions') || []; }
+    function saveRegions(list) { storage.save('regions', list); renderRegions(); populateRegionFilter(); }
+    function inPoly(lat, lng, pts) {
+        let ins = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const yi = pts[i][0], xi = pts[i][1], yj = pts[j][0], xj = pts[j][1];
+            if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) ins = !ins;
+        }
+        return ins;
+    }
+    const REG_COLORS = ['#2554e8', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
+    function regionStats(g) { const inside = app.allRecords.filter(r => isFinite(r.lat) && inPoly(r.lat, r.lng, g.pts)); return { n: inside.length, a: inside.filter(r => r.status === 'alindi').length }; }
+    function renderRegions() {
+        if (!app.map) return;
+        if (app.regionLayer) { app.map.removeLayer(app.regionLayer); app.regionLayer = null; }
+        if (!ftOn('regions') || app.settings.regionsOn === false) return;
+        app.regionLayer = L.layerGroup(regions().map((g, i) => {
+            const pg = L.polygon(g.pts, { color: g.color || REG_COLORS[i % REG_COLORS.length], weight: 2, fillOpacity: 0.07, dashArray: '6 4' });
+            pg.bindTooltip(esc(g.name) + (g.owner ? ' · ' + esc(g.owner) : ''), { permanent: true, direction: 'center', className: 'reg-tip' });
+            pg.on('click', e => {
+                L.DomEvent.stopPropagation(e);
+                if (app.drawing || app.pick) return;
+                const s = regionStats(g);
+                L.popup().setLatLng(e.latlng).setContent(`<b>${esc(g.name)}</b>${g.owner ? '<br>Sorumlu: ' + esc(g.owner) : ''}<br>${s.n} kayıt · ${s.a} alındı<div class="reg-pop"><button type="button" onclick="GeoDashPro.regionFilter('${g.id}')">Filtrele</button><button type="button" onclick="GeoDashPro.regionDelete('${g.id}')">Sil</button></div>`).openOn(app.map);
+            });
+            return pg;
+        })).addTo(app.map);
+    }
+    function populateRegionFilter() {
+        const sel = document.getElementById('advBolge'); if (!sel) return;
+        const R = regions(), me = String(app.settings.userName || '').trim();
+        sel.innerHTML = '<option value="">Tümü</option>' + (me && R.some(g => g.owner === me) ? '<option value="__me">Benim bölgelerim</option>' : '') + R.map(g => `<option value="${esc(g.id)}">${esc(g.name)}${g.owner ? ' (' + esc(g.owner) + ')' : ''}</option>`).join('');
+        sel.value = adv.bolge || '';
+        if (sel.value !== (adv.bolge || '')) adv.bolge = '';
+        document.getElementById('advRowBolge').style.display = R.length && ftOn('regions') ? '' : 'none';
+    }
+    function regionMatch(r) {
+        if (!adv.bolge || !ftOn('regions')) return true;
+        const R = regions(), me = String(app.settings.userName || '').trim();
+        const gs = adv.bolge === '__me' ? R.filter(g => g.owner === me) : R.filter(g => g.id === adv.bolge);
+        if (!gs.length) return true;
+        return isFinite(r.lat) && gs.some(g => inPoly(r.lat, r.lng, g.pts));
+    }
+    function startDraw() {
+        if (!app.map) return;
+        closeSheet('bulkModal'); navTo('map');
+        app.drawing = { pts: [] };
+        document.body.classList.add('picking');
+        let bn = document.getElementById('drawBanner');
+        if (!bn) {
+            bn = document.createElement('div'); bn.id = 'drawBanner'; bn.className = 'pick-banner';
+            bn.innerHTML = '<span id="drawTxt">Bölgenin köşelerine sırayla dokunun</span><button type="button" id="drawUndo">Geri</button><button type="button" id="drawDone">Bitir</button><button type="button" id="drawCancel">İptal</button>';
+            (document.getElementById('gdRoot') || document.body).appendChild(bn);
+            bn.querySelector('#drawUndo').onclick = () => { if (app.drawing) { app.drawing.pts.pop(); drawPreview(); } };
+            bn.querySelector('#drawCancel').onclick = () => endDraw(false);
+            bn.querySelector('#drawDone').onclick = () => endDraw(true);
+        }
+        bn.style.display = '';
+        if (!app._drawBound) {
+            app._drawBound = true;
+            app.map.on('click', e => { if (!app.drawing) return; app.drawing.pts.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); drawPreview(); });
+        }
+        drawPreview();
+    }
+    function drawPreview() {
+        if (app.drawLayer) { app.map.removeLayer(app.drawLayer); app.drawLayer = null; }
+        const p = app.drawing ? app.drawing.pts : [];
+        document.getElementById('drawTxt').textContent = p.length < 3 ? `Köşelere dokunun (${p.length}/en az 3)` : `${p.length} köşe · Bitir'e basın`;
+        if (p.length) app.drawLayer = L.layerGroup([L.polygon(p, { color: '#f59e0b', weight: 2, fillOpacity: 0.12 })].concat(p.map(x => L.circleMarker(x, { radius: 5, color: '#f59e0b', fillOpacity: 1 })))).addTo(app.map);
+    }
+    async function endDraw(save) {
+        const d = app.drawing; app.drawing = null;
+        document.body.classList.remove('picking');
+        document.getElementById('drawBanner').style.display = 'none';
+        if (app.drawLayer) { app.map.removeLayer(app.drawLayer); app.drawLayer = null; }
+        if (!save || !d) return;
+        if (d.pts.length < 3) { notify('Bölge için en az 3 köşe gerekir', 'warning'); return; }
+        const name = await dialog({ title: 'Bölge adı', input: true, placeholder: 'Ör. Merkez Mah.', confirmText: 'Devam' });
+        if (typeof name !== 'string' || !name.trim()) return;
+        const owner = await dialog({ title: 'Sorumlu kişi', message: 'Bu bölge kime ait? (boş bırakabilirsiniz)', input: true, defaultValue: String(app.settings.userName || ''), placeholder: 'Ör. Mehmet', confirmText: 'Kaydet' });
+        const R = regions();
+        const g = { id: newId(), name: name.trim(), owner: typeof owner === 'string' ? owner.trim() : '', pts: d.pts, color: REG_COLORS[R.length % REG_COLORS.length], at: Date.now() };
+        R.push(g); saveRegions(R);
+        const s = regionStats(g);
+        notify(`"${esc(g.name)}" bölgesi kaydedildi · ${s.n} kayıt içinde`, 'success');
+    }
+    async function regionDelete(id) {
+        const g = regions().find(x => x.id === id); if (!g) return;
+        app.map.closePopup();
+        if (!(await dialog({ title: 'Bölge silinsin mi?', message: g.name + ' (kayıtlar silinmez)', confirmText: 'Sil', danger: true }))) return;
+        saveRegions(regions().filter(x => x.id !== id));
+        if (adv.bolge === id) { adv.bolge = ''; saveAdv(); }
+    }
+    function regionFilter(id) { app.map.closePopup(); adv.bolge = id; saveAdv(); populateRegionFilter(); notify('Bölge filtresi uygulandı', 'info'); }
+    // Gittiğim yol (uygulama açıkken)
+    function trackAdd(pos) {
+        if (!ftOn('track') || !pos || (app.userLocationAcc && app.userLocationAcc > 60)) return;
+        const day = todayStr(), T = storage.load('track') || {};
+        const arr = T[day] || (T[day] = []), last = arr[arr.length - 1];
+        if (last && hav({ lat: last[0], lng: last[1] }, pos) < 0.03) return;
+        arr.push([+pos.lat.toFixed(5), +pos.lng.toFixed(5), Date.now()]);
+        Object.keys(T).sort().slice(0, -14).forEach(k => delete T[k]);
+        storage.save('track', T);
+        if (app.trackLayer) renderTrack();
+    }
+    function trackKm(day) { const a = (storage.load('track') || {})[day || todayStr()] || []; let s = 0; for (let i = 1; i < a.length; i++) s += hav({ lat: a[i - 1][0], lng: a[i - 1][1] }, { lat: a[i][0], lng: a[i][1] }); return s; }
+    function renderTrack() {
+        if (!app.map) return;
+        if (app.trackLayer) { app.map.removeLayer(app.trackLayer); app.trackLayer = null; }
+        if (!ftOn('track') || !app.settings.trackOn) return;
+        const a = (storage.load('track') || {})[todayStr()] || [];
+        if (a.length > 1) app.trackLayer = L.polyline(a.map(p => [p[0], p[1]]), { color: '#0ea5e9', weight: 4, opacity: .85 }).addTo(app.map);
+    }
+    // Yakındasın uyarısı
+    const nearDone = {};
+    function nearbyCheck(pos) {
+        if (!ftOn('nearby') || !pos || document.hidden) return;
+        const lim = (Number(app.settings.nearbyMeters) || 200) / 1000, day = todayStr();
+        const c = app.allRecords.filter(r => r.status !== 'alindi' && r.status !== 'istemiyor' && (r.followUp || r.star || r.status === 'bekliyor') && isFinite(r.lat) && nearDone[r._uid] !== day && hav(pos, r) <= lim);
+        if (!c.length) return;
+        const r = c[0]; nearDone[r._uid] = day;
+        try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) {}
+        notify('📍 Yakındasınız: ' + esc(r.unvan) + ' (' + fmtMeters(Math.round(hav(pos, r) * 1000)) + ')', 'info', { action: { label: 'Aç', fn: () => selectRecord(r._uid) } });
+    }
+    // Çevrimdışı indir
+    function lng2t(lng, z) { return Math.floor((lng + 180) / 360 * Math.pow(2, z)); }
+    function lat2t(lat, z) { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); }
+    async function offlineDownload() {
+        if (!app.map || !('caches' in window)) { notify('Bu cihaz çevrimdışı haritayı desteklemiyor', 'warning'); return; }
+        const b = app.map.getBounds(), z0 = Math.max(10, Math.round(app.map.getZoom())), z1 = Math.min(16, z0 + 2);
+        const sat = app.settings.mapType === 'sat';
+        const tpl = sat ? SAT_URL : TILE_SOURCES[0].url;
+        const urls = [];
+        for (let z = z0; z <= z1; z++) {
+            const x0 = lng2t(b.getWest(), z), x1 = lng2t(b.getEast(), z), y0 = lat2t(b.getNorth(), z), y1 = lat2t(b.getSouth(), z);
+            for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) urls.push(tpl.replace('{s}', 'abc'[(x + y) % 3]).replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{r}', ''));
+        }
+        if (urls.length > 800) { notify(`Alan çok büyük (${urls.length} parça). Biraz yakınlaştırıp tekrar deneyin (en fazla 800).`, 'warning'); return; }
+        if (!(await dialog({ title: 'Bu alan telefona kaydedilsin mi?', message: `${urls.length} harita parçası (yaklaşık ${Math.max(1, Math.round(urls.length * 18 / 1024))} MB), yakınlık ${z0}-${z1}. İnternetsiz yerde bu alan görünür.`, confirmText: 'İndir' }))) return;
+        const c = await caches.open(TILE_CACHE);
+        let done = 0, fail = 0, i = 0;
+        notify('Harita indiriliyor...', 'info');
+        const worker = async () => { while (i < urls.length) { const u = urls[i++]; try { if (!(await c.match(u))) { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await c.put(u, r); else fail++; } done++; } catch (e) { fail++; } } };
+        await Promise.all([worker(), worker()]);
+        notify(`Çevrimdışı harita hazır: ${done - fail} parça kaydedildi${fail ? ' (' + fail + ' başarısız)' : ''}`, fail ? 'warning' : 'success');
+    }
+    async function offlineInfo() {
+        if (!('caches' in window)) return 'Desteklenmiyor';
+        try { const c = await caches.open(TILE_CACHE); const k = await c.keys(); return k.length + ' parça (~' + Math.max(0, Math.round(k.length * 18 / 1024)) + ' MB)'; } catch (e) { return '-'; }
+    }
+    async function openMapTools() {
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-layers"></i> Harita katmanları';
+        document.getElementById('bulkSub').textContent = 'Görünüm ve araçlar';
+        const sw = (k, lbl, desc, ft) => `<div class="set-row" ${ft ? `data-ft="${ft}"` : ''}><div class="set-label"><b>${lbl}</b><small>${desc}</small></div><label class="switch"><input type="checkbox" data-mt="${k}" ${app.settings[k] ? 'checked' : ''} /><span></span></label></div>`;
+        body.innerHTML = `<div class="seg" id="mtType"><button type="button" data-v="normal" class="${app.settings.mapType !== 'sat' ? 'active' : ''}"><i class="bi bi-map"></i> Harita</button><button type="button" data-v="sat" class="${app.settings.mapType === 'sat' ? 'active' : ''}"><i class="bi bi-globe-americas"></i> Uydu</button></div>
+            <div style="margin-top:.6rem">${sw('heatOn', 'Isı haritası', 'Alınanların yoğun olduğu yerler kırmızı', 'heat')}${sw('regionsOn', 'Bölgeler', 'Çizilen bölgeleri göster', 'regions')}${sw('trackOn', 'Bugün gittiğim yol', 'Uygulama açıkken kaydedilen güzergah · ' + trackKm().toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' km', 'track')}</div>
+            <div class="set-btns" style="margin-top:.5rem"><button type="button" class="btn btn-primary btn-sm" data-ft="regions" id="mtDraw"><i class="bi bi-bounding-box"></i> Bölge çiz</button><button type="button" class="btn btn-ghost btn-sm" data-ft="offline" id="mtOff"><i class="bi bi-cloud-download"></i> Bu alanı çevrimdışı kaydet</button></div>
+            <div class="kv" data-ft="offline" style="margin-top:.6rem"><span>Telefondaki harita</span><b id="mtOffInfo">...</b></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-ft="offline" id="mtOffClear" style="width:100%;margin-top:.3rem">Çevrimdışı haritayı temizle</button>
+            ${regions().length && ftOn('regions') ? `<div class="ft-cat" style="margin-top:1rem"><i class="bi bi-bounding-box"></i> Bölgeler</div>` + regions().map(g => { const s = regionStats(g); return `<div class="kv"><span><i class="bi bi-circle-fill" style="color:${g.color};font-size:.6rem"></i> ${esc(g.name)}${g.owner ? ' · ' + esc(g.owner) : ''}</span><b>${s.a}/${s.n} <button type="button" class="col-chip del" data-rdel="${g.id}" aria-label="Sil"><i class="bi bi-trash"></i></button></b></div>`; }).join('') : ''}
+            ${!ftOn('heat') && !ftOn('regions') && !ftOn('offline') && !ftOn('track') ? '<small class="set-note">Isı haritası, bölgeler, çevrimdışı harita ve yol kaydı Ayarlar › Özellikler › Harita bölümünden açılır.</small>' : ''}`;
+        offlineInfo().then(v => { const el = document.getElementById('mtOffInfo'); if (el) el.textContent = v; });
+        body.onclick = async e => {
+            const tb = e.target.closest('#mtType [data-v]');
+            if (tb) { setSetting('mapType', tb.dataset.v); applyMapType(); body.querySelectorAll('#mtType button').forEach(x => x.classList.toggle('active', x === tb)); return; }
+            if (e.target.closest('#mtDraw')) { startDraw(); return; }
+            if (e.target.closest('#mtOff')) { closeSheet('bulkModal'); offlineDownload(); return; }
+            if (e.target.closest('#mtOffClear')) { if ('caches' in window) await caches.delete(TILE_CACHE); notify('Çevrimdışı harita silindi', 'success'); offlineInfo().then(v => { const el = document.getElementById('mtOffInfo'); if (el) el.textContent = v; }); return; }
+            const rd = e.target.closest('[data-rdel]'); if (rd) { closeSheet('bulkModal'); regionDelete(rd.dataset.rdel); }
+        };
+        body.onchange = e => { const k = e.target.dataset && e.target.dataset.mt; if (!k) return; setSetting(k, e.target.checked); renderHeat(); renderRegions(); renderTrack(); };
+        openSheet('bulkModal');
+    }
+    function setupMapLayers() {
+        document.getElementById('btnLayers').onclick = openMapTools;
+        document.getElementById('advBolge').onchange = e => { adv.bolge = e.target.value; saveAdv(); };
+        { const am = document.getElementById('advMiss'); if (am) am.value = adv.miss || ''; }
+        if (app.settings.mapType === 'sat' || ftOn('offline')) applyMapType();
+        renderHeat(); renderRegions(); renderTrack(); populateRegionFilter();
+    }
+
+
+    /* ===== GERİ AL (son işlemler) ===== */
+    const undoLog = [];
+    function pushUndo(label, recs, whole) {
+        try {
+            undoLog.unshift({ label, at: Date.now(), whole: whole ? JSON.stringify(app.allRecords) : null, recs: whole ? null : JSON.parse(JSON.stringify(recs || [])) });
+            if (undoLog.length > 15) undoLog.pop();
+        } catch (e) {}
+    }
+    function doUndo(i) {
+        const u = undoLog[i]; if (!u) return;
+        if (u.whole) { app.allRecords = JSON.parse(u.whole).map(normalizeRecord); }
+        else u.recs.forEach(o => { const k = app.allRecords.findIndex(x => x._uid === o._uid); if (k >= 0) app.allRecords[k] = o; else app.allRecords.push(o); });
+        undoLog.splice(0, i + 1);
+        markerSig = ''; saveData(); filter(true);
+        if (window.AndroidApp && AndroidApp.syncReminders) AndroidApp.syncReminders(app.allRecords, app.settings);
+        notify('Geri alındı: ' + esc(u.label), 'success');
+    }
+    function undoToast(label) { return { action: { label: 'Geri al', fn: () => doUndo(0) } }; }
+
+    /* ===== ARAÇLAR: çift kayıt, eksik bilgi ===== */
+    function phoneKey(r) { const d = String(r.mobil || r.tel || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; }
+    function addrKey(r) { const a = fold(r.adres || '').replace(/[^a-z0-9]+/g, ' ').trim(); return a.length >= 12 ? a + '|' + fold(r.ilce || '') : ''; }
+    function findDuplicates() {
+        const ign = new Set(app.settings.dupIgnore || []), groups = [], seen = new Set();
+        [['tel', phoneKey], ['adres', addrKey]].forEach(([kind, fn]) => {
+            const m = new Map();
+            app.allRecords.forEach(r => { const k = fn(r); if (k) { if (!m.has(k)) m.set(k, []); m.get(k).push(r); } });
+            m.forEach((list, k) => {
+                if (list.length < 2) return;
+                const sig = list.map(r => r._uid).sort().join(',');
+                if (seen.has(sig) || ign.has(sig)) return;
+                seen.add(sig); groups.push({ kind, list, sig });
+            });
+        });
+        return groups;
+    }
+    const ST_RANK = { alindi: 5, istemiyor: 4, bekliyor: 3, ziyaret: 2, default: 1 };
+    function mergeGroup(list) {
+        const score = r => (ST_RANK[r.status] || 0) * 100 + (r.noteLog || []).length * 3 + Object.values(r).filter(v => v !== '' && v != null).length;
+        const sorted = list.slice().sort((a, b) => score(b) - score(a)), main = sorted[0], rest = sorted.slice(1);
+        pushUndo('Çift kayıt birleştirme', list);
+        rest.forEach(o => {
+            ['tel', 'mobil', 'email', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'alindiAt', 'alindiBy', 'visitBy', 'retReason'].forEach(f => { if ((main[f] === '' || main[f] == null) && o[f]) main[f] = o[f]; });
+            if (!main.followUp && o.followUp) main.followUp = o.followUp;
+            if (o.star) main.star = true;
+            main.extra = Object.assign({}, o.extra, main.extra);
+            const ids = new Set((main.noteLog || []).map(n => n.id));
+            (o.noteLog || []).forEach(n => { if (!ids.has(n.id)) main.noteLog.push(n); });
+            if (app.activities[o._uid]) { app.activities[main._uid] = (app.activities[main._uid] || []).concat(app.activities[o._uid]); delete app.activities[o._uid]; }
+            if (app.photos[o._uid]) { app.photos[main._uid] = (app.photos[main._uid] || []).concat(app.photos[o._uid]); delete app.photos[o._uid]; app.photosDirty = true; }
+        });
+        const del = new Set(rest.map(r => r._uid));
+        app.allRecords = app.allRecords.filter(r => !del.has(r._uid));
+        logActivity(main._uid, rest.length + ' çift kayıt bununla birleştirildi (' + rest.map(r => '#' + r.id).join(', ') + ')', 'edit');
+        markerSig = ''; saveData(); filter(true);
+        return main;
+    }
+    function openDupSheet() {
+        const body = document.getElementById('bulkBody'), G = findDuplicates();
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-files"></i> Çift kayıtlar';
+        document.getElementById('bulkSub').textContent = G.length ? G.length + ' grup bulundu' : 'Çift kayıt yok';
+        body.innerHTML = G.length ? `<small class="set-note">Aynı telefon ya da aynı adres. Birleştirince notlar, geçmiş ve evraklar tek kayıtta toplanır; en dolu kayıt ana kayıt olur. Geri alınabilir.</small>` + G.map((g, i) => `<div class="dup-g" data-i="${i}"><div class="dup-h"><i class="bi bi-${g.kind === 'tel' ? 'telephone' : 'house'}"></i> ${g.kind === 'tel' ? 'Aynı telefon' : 'Aynı adres'} · ${g.list.length} kayıt</div>${g.list.map(r => `<div class="dup-r"><b>${esc(r.unvan)}</b><small>#${esc(r.id)} · ${STATUS[r.status].label}${r.mobil || r.tel ? ' · ' + esc(r.mobil || r.tel) : ''}</small></div>`).join('')}<div class="set-btns"><button type="button" class="btn btn-primary btn-sm" data-dm="${i}"><i class="bi bi-intersect"></i> Birleştir</button><button type="button" class="btn btn-ghost btn-sm" data-di="${i}">Farklı kayıtlar</button></div></div>`).join('') : '<div class="col-empty">Aynı telefon ya da adrese sahip kayıt bulunamadı.</div>';
+        body.onclick = e => {
+            const m = e.target.closest('[data-dm]'), ig = e.target.closest('[data-di]');
+            if (m) { mergeGroup(G[+m.dataset.dm].list); notify('Kayıtlar birleştirildi', 'success', undoToast()); openDupSheet(); }
+            else if (ig) { app.settings.dupIgnore = (app.settings.dupIgnore || []).concat([G[+ig.dataset.di].sig]); storage.save('settings', app.settings); openDupSheet(); }
+        };
+        openSheet('bulkModal');
+    }
+    const MISS = { tel: ['Telefonu olmayan', r => !String(r.mobil || r.tel || '').replace(/\D/g, '')], adres: ['Adresi olmayan', r => !String(r.adres || '').trim()], tuketim: ['Tüketimi olmayan', r => isNaN(trNum(r.tuketim))], ilce: ['İlçesi olmayan', r => !String(r.ilce || '').trim()] };
+    function missMatch(r) { return !adv.miss || !MISS[adv.miss] || MISS[adv.miss][1](r); }
+    function openMissSheet() {
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-ui-checks-grid"></i> Eksik bilgiler';
+        document.getElementById('bulkSub').textContent = 'Dokunarak listede gösterin';
+        body.innerHTML = Object.keys(MISS).filter(k => k !== 'tuketim' || ftOn('kwh')).map(k => { const n = app.allRecords.filter(MISS[k][1]).length; return `<button type="button" class="set-cat" data-mk="${k}" ${n ? '' : 'disabled'}><span class="ic"><i class="bi bi-${n ? 'exclamation-circle' : 'check2-circle'}"></i></span><span class="tx"><b>${MISS[k][0]}</b><small>${n} kayıt</small></span><i class="bi bi-chevron-right"></i></button>`; }).join('');
+        body.onclick = e => { const b = e.target.closest('[data-mk]'); if (!b) return; adv.miss = b.dataset.mk; saveAdv(); closeSheet('bulkModal'); closeSheet('settingsModal'); navTo('list'); notify(MISS[b.dataset.mk][0] + ' kayıtlar listelendi. Filtre › Temizle ile kaldırın.', 'info'); };
+        openSheet('bulkModal');
+    }
+    function openUndoSheet() {
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> Son işlemler';
+        document.getElementById('bulkSub').textContent = 'Bu oturumda yapılanlar';
+        body.innerHTML = undoLog.length ? undoLog.map((u, i) => `<div class="bk-item"><div class="grow"><b>${esc(u.label)}</b><small>${new Date(u.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}${u.recs ? ' · ' + u.recs.length + ' kayıt' : ' · tüm liste'}</small></div><button type="button" class="bk-btn" data-u="${i}"><i class="bi bi-arrow-counterclockwise"></i> Geri al</button></div>`).join('') + '<small class="set-note" style="margin-top:.6rem">Bir işlemi geri almak, ondan sonra yapılanları da geri alır.</small>' : '<div class="col-empty">Bu oturumda geri alınacak işlem yok. (Uygulama kapanınca liste sıfırlanır.)</div>';
+        body.onclick = e => { const b = e.target.closest('[data-u]'); if (b) { doUndo(+b.dataset.u); openUndoSheet(); } };
+        openSheet('bulkModal');
+    }
+    // Adresten konum (OpenStreetMap)
+    async function geocodeAddr() {
+        const r = app.selectedRecord; if (!r) return;
+        const q = [r.adres, r.ilce, 'Türkiye'].filter(Boolean).join(', ');
+        if (!String(r.adres || '').trim()) { notify('Bu kaydın adresi yok', 'warning'); return; }
+        notify('Adres aranıyor...', 'info');
+        try {
+            const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=tr&countrycodes=tr&q=' + encodeURIComponent(q));
+            const j = await res.json();
+            if (!j.length) { notify('Adres haritada bulunamadı. Haritada seç ile işaretleyin.', 'warning'); return; }
+            setLocFields(+j[0].lat, +j[0].lon);
+            notify('Bulundu: ' + esc(String(j[0].display_name || '').slice(0, 70)) + '… Kontrol edip Kaydet\'e basın.', 'success');
+        } catch (e) { notify('Adres aranamadı (internet gerekli)', 'error'); }
+    }
+
+    /* ===== HAFTALIK TAKVİM ===== */
+    let calWeek = 0;
+    function weekDays(off) { const d = new Date(); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow + off * 7); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return dayOf(x); }); }
+    function openCalendar() {
+        const body = document.getElementById('bulkBody'), days = weekDays(calWeek), t = todayStr();
+        const fu = app.allRecords.filter(r => r.followUp && r.followUp.date);
+        const late = calWeek === 0 ? fu.filter(r => r.followUp.date < t && r.status !== 'alindi') : [];
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-calendar-week"></i> Takvim';
+        document.getElementById('bulkSub').textContent = fmtDate(days[0]) + ' – ' + fmtDate(days[6]);
+        const item = r => `<div class="cal-i" data-uid="${esc(r._uid)}"><i class="bi bi-${r.followUp.type === 'ara' ? 'telephone' : 'geo-alt'}"></i><span class="tm">${esc(r.followUp.time || '')}</span><b data-open="1">${esc(r.unvan)}</b><button type="button" data-mv="-1" aria-label="Bir gün öne"><i class="bi bi-chevron-left"></i></button><button type="button" data-mv="1" aria-label="Bir gün sonraya"><i class="bi bi-chevron-right"></i></button></div>`;
+        const byT = (a, b) => (a.followUp.time || '99').localeCompare(b.followUp.time || '99');
+        body.innerHTML = `<div class="cal-nav"><button type="button" data-w="-1"><i class="bi bi-chevron-left"></i></button><b>${calWeek === 0 ? 'Bu hafta' : calWeek === 1 ? 'Gelecek hafta' : calWeek === -1 ? 'Geçen hafta' : fmtDate(days[0])}</b><button type="button" data-w="1"><i class="bi bi-chevron-right"></i></button></div>
+            ${late.length ? `<div class="cal-d late"><div class="cal-h">Geciken (${late.length})</div>${late.sort(byT).map(item).join('')}</div>` : ''}
+            ${days.map(d => { const L = fu.filter(r => r.followUp.date === d).sort(byT); return `<div class="cal-d ${d === t ? 'today' : ''}"><div class="cal-h">${new Date(d + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'short' })}<span>${L.length || ''}</span></div>${L.map(item).join('') || '<div class="cal-e">—</div>'}</div>`; }).join('')}
+            <small class="set-note">◀ ▶ ile takibi bir gün kaydırın, isme dokunup kaydı açın.</small>`;
+        body.onclick = e => {
+            const w = e.target.closest('[data-w]'); if (w) { calWeek += +w.dataset.w; openCalendar(); return; }
+            const it = e.target.closest('.cal-i'); if (!it) return;
+            const r = app.allRecords.find(x => x._uid === it.dataset.uid); if (!r) return;
+            const mv = e.target.closest('[data-mv]');
+            if (mv) { pushUndo('Takip tarihi değişti', [r]); const d = new Date(r.followUp.date + 'T12:00'); d.setDate(d.getDate() + +mv.dataset.mv); r.followUp = Object.assign({}, r.followUp, { date: dayOf(d) }); logActivity(r._uid, 'Takip ' + fmtDate(r.followUp.date) + ' tarihine taşındı', 'followup'); saveData(); filter(true); if (window.AndroidApp && AndroidApp.syncReminders) AndroidApp.syncReminders(app.allRecords, app.settings); openCalendar(); return; }
+            if (e.target.closest('[data-open]')) { closeSheet('bulkModal'); setTimeout(() => selectRecord(r._uid), 200); }
+        };
+        openSheet('bulkModal');
+    }
+
+    /* ===== AKILLI GÜN PLANI ===== */
+    function planDay(hours) {
+        const start = app.userLocation, t = todayStr(), mins = hours * 60, vMin = Number(app.settings.visitMin) || 15, kmh = Number(app.settings.planSpeed) || 25;
+        const pr = r => (r.followUp && r.followUp.type === 'ziyaret' && r.followUp.date <= t ? 100 : 0) + (r.followUp && r.followUp.date < t ? 30 : 0) + (r.star ? 40 : 0) + (r.status === 'bekliyor' ? 20 : r.status === 'default' ? 10 : r.status === 'ziyaret' ? 5 : 0);
+        let pool = app.filteredRecords.filter(r => r.status !== 'alindi' && r.status !== 'istemiyor' && isFinite(r.lat) && isFinite(r.lng));
+        if (!pool.length) return [];
+        let cur = start || pool[0], used = 0; const out = [];
+        while (pool.length && out.length < 25) {
+            let best = null, bs = -1;
+            pool.forEach(r => { const km = hav(cur, r), tm = km / kmh * 60 + vMin; const s = (pr(r) + 5) / (tm + 5); if (s > bs) { bs = s; best = { r, tm, km }; } });
+            if (!best || used + best.tm > mins) break;
+            used += best.tm; out.push(Object.assign(best, { eta: used }));
+            cur = best.r; pool = pool.filter(x => x !== best.r);
+        }
+        return out;
+    }
+    function openDayPlan(h) {
+        h = h || Number(app.settings.planHours) || 4;
+        const body = document.getElementById('bulkBody'), plan = planDay(h);
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-magic"></i> Gün planı';
+        document.getElementById('bulkSub').textContent = app.userLocation ? 'Bulunduğunuz yerden başlar' : 'Konum yok: ilk kayıttan başlar';
+        const startT = new Date();
+        body.innerHTML = `<div class="seg" id="dpH" style="grid-template-columns:repeat(4,1fr);display:grid">${[2, 4, 6, 8].map(x => `<button type="button" data-h="${x}" class="${x === h ? 'active' : ''}">${x} saat</button>`).join('')}</div>
+            <small class="set-note" style="margin-top:.5rem">Bugünkü ziyaretler, gecikenler, öncelikliler ve bekleyenler; yakın olandan uzağa. Ziyaret başı ${Number(app.settings.visitMin) || 15} dk, yol ${Number(app.settings.planSpeed) || 25} km/sa varsayıldı. Aktif filtreye göre seçer.</small>
+            <div class="bk-list">${plan.map((p, i) => { const tt = new Date(startT.getTime() + p.eta * 60000); return `<div class="bk-item"><div class="grow"><b>${i + 1}. ${p.r.star ? '⭐ ' : ''}${esc(p.r.unvan)}</b><small>~${tt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${p.km.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km · ${STATUS[p.r.status].label}${p.r.followUp && p.r.followUp.date <= todayStr() ? ' · takip' : ''}</small></div></div>`; }).join('') || '<div class="col-empty">Uygun kayıt yok.</div>'}</div>
+            ${plan.length ? `<button type="button" class="btn btn-primary" id="dpGo" style="width:100%;margin-top:.6rem"><i class="bi bi-signpost-split"></i> ${plan.length} durakla rotayı aç</button>` : ''}`;
+        body.onclick = e => {
+            const b = e.target.closest('[data-h]'); if (b) { setSetting('planHours', +b.dataset.h); openDayPlan(+b.dataset.h); return; }
+            if (e.target.closest('#dpGo')) { closeSheet('bulkModal'); openRouteSheet(plan.map(p => p.r)); }
+        };
+        openSheet('bulkModal');
+    }
+
+    /* ===== İLK AÇILIŞ REHBERİ ===== */
+    const OB = [
+        ['cloud-arrow-up', 'Excel listenizi yükleyin', 'Menüden "Excel yükle". Başlıklar farklıysa (Kimlik No gibi) eşleştirme penceresi açılır; bir kez eşleştirdiğiniz başlık hatırlanır.'],
+        ['geo-alt', 'Kayda dokunun, işaretleyin', 'Haritada ya da listede kayda dokunun: Alındı, Ziyaret, İstemiyor… Hızlı not düğmeleri ve takip (arama/ziyaret) ile işinizi planlayın.'],
+        ['bar-chart', 'Rapor ve yedek', 'Rapor ekranında günlük/aylık sonuçlar, grafikler ve PDF. Verileriniz yalnızca telefonda; düzenli "Yedek al" yapın.'],
+        ['toggles', 'Kendinize göre ayarlayın', 'Ayarlar › Özellikler\'den kullanmadığınız bölümleri kapatın; ekip modu, bölgeler, prim gibi özellikleri açın.']
+    ];
+    function showOnboarding(force) {
+        if (!force && (app.settings.onboarded || app.allRecords.length)) return;
+        let i = 0;
+        const el = document.getElementById('obScreen');
+        const draw = () => {
+            el.querySelector('.ob-ic').innerHTML = `<i class="bi bi-${OB[i][0]}"></i>`;
+            el.querySelector('.ob-t').textContent = OB[i][1];
+            el.querySelector('.ob-d').textContent = OB[i][2];
+            el.querySelector('.ob-dots').innerHTML = OB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+            el.querySelector('#obNext').textContent = i === OB.length - 1 ? 'Başla' : 'İleri';
+        };
+        const close = () => { el.classList.remove('active'); setSetting('onboarded', true); };
+        el.querySelector('#obNext').onclick = () => { if (i < OB.length - 1) { i++; draw(); } else close(); };
+        el.querySelector('#obSkip').onclick = close;
+        draw(); el.classList.add('active');
+    }
+
+    /* ===== İMZA ===== */
+    function openSignature() {
+        const uid = app.photoUid || (app.selectedRecord && app.selectedRecord._uid); if (!uid) return;
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-pen"></i> Müşteri imzası';
+        document.getElementById('bulkSub').textContent = (app.selectedRecord && app.selectedRecord.unvan) || '';
+        body.innerHTML = `<div class="sig-wrap"><canvas id="sigCv"></canvas><div class="sig-line">İmza</div></div><div class="set-btns" style="margin-top:.6rem"><button type="button" class="btn btn-ghost btn-sm" id="sigClr"><i class="bi bi-eraser"></i> Temizle</button><button type="button" class="btn btn-primary btn-sm" id="sigOk"><i class="bi bi-check2"></i> Kaydet (evraklara eklenir)</button></div>`;
+        openSheet('bulkModal');
+        const cv = body.querySelector('#sigCv'), ctx = cv.getContext('2d');
+        const fit = () => { const w = cv.parentElement.clientWidth, dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = 220 * dpr; cv.style.height = '220px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'; };
+        setTimeout(fit, 60);
+        let drawing = false, any = false, last = null;
+        const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        cv.onpointerdown = e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); };
+        cv.onpointermove = e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; any = true; };
+        cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+        body.querySelector('#sigClr').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); any = false; };
+        body.querySelector('#sigOk').onclick = () => {
+            if (!any) { notify('Önce imza atılmalı', 'warning'); return; }
+            const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height + 60;
+            const o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, out.width, out.height); o.drawImage(cv, 0, 0);
+            o.fillStyle = '#475569'; o.font = `${Math.round(13 * (window.devicePixelRatio || 1))}px sans-serif`;
+            o.fillText('İmza · ' + ((app.selectedRecord && app.selectedRecord.unvan) || '') + ' · ' + new Date().toLocaleString('tr-TR'), 12, out.height - 20);
+            const ph = { dataUrl: out.toDataURL('image/jpeg', 0.85), sig: true };
+            if (!app.photos[uid]) app.photos[uid] = [];
+            app.photos[uid].push(ph); app.photosDirty = true;
+            try { phoneSavePhoto(uid, ph); } catch (e) {}
+            logActivity(uid, 'Müşteri imzası alındı', 'photo');
+            saveData(); closeSheet('bulkModal'); renderPhotos(uid);
+            notify('İmza evraklara eklendi', 'success');
+        };
+    }
+
+    /* ===== SESLİ NOT ===== */
+    let webRec = null;
+    function speechOk() { return !!((window.Android && Android.startSpeech) || window.webkitSpeechRecognition || window.SpeechRecognition); }
+    window.__speechResult = txt => {
+        if (!txt) return;
+        const ta = document.getElementById('fieldNotes');
+        ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + txt;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        updateDirtyUI();
+    };
+    function startVoice() {
+        if (window.Android && Android.startSpeech) { try { Android.startSpeech(); return; } catch (e) {} }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { notify('Bu cihazda sesle yazma yok', 'warning'); return; }
+        if (webRec) { webRec.stop(); return; }
+        webRec = new SR(); webRec.lang = 'tr-TR'; webRec.interimResults = false;
+        const b = document.getElementById('btnVoice'); b.classList.add('rec');
+        webRec.onresult = e => window.__speechResult(e.results[0][0].transcript);
+        webRec.onend = () => { b.classList.remove('rec'); webRec = null; };
+        webRec.onerror = () => notify('Ses anlaşılamadı', 'warning');
+        webRec.start();
+    }
+
+    /* ===== BARKOD / QR ===== */
+    window.__scanResult = txt => {
+        if (!txt) return;
+        const inp = document.getElementById('searchInput');
+        inp.value = String(txt).trim(); inp.dispatchEvent(new Event('input', { bubbles: true }));
+        filter(true);
+        const exact = app.allRecords.filter(r => [r.id, r.tel, r.mobil].concat(Object.values(r.extra || {})).some(v => String(v || '').trim() === inp.value));
+        if (exact.length === 1) setTimeout(() => selectRecord(exact[0]._uid), 300);
+        else notify(exact.length ? exact.length + ' kayıt bulundu' : 'Okunan: ' + esc(inp.value) + ' · eşleşen kayıt yok', exact.length ? 'success' : 'warning');
+    };
+    function scanOk() { return !!((window.Android && Android.scanBarcode) || 'BarcodeDetector' in window); }
+    async function startScan() {
+        if (window.Android && Android.scanBarcode) { try { Android.scanBarcode(); return; } catch (e) {} }
+        document.getElementById('scanInput').click();
+    }
+    async function scanFromFile(e) {
+        const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        try { const bd = new BarcodeDetector(); const bm = await createImageBitmap(f); const res = await bd.detect(bm); if (!res.length) { notify('Barkod okunamadı, daha yakından deneyin', 'warning'); return; } window.__scanResult(res[0].rawValue); }
+        catch (er) { notify('Barkod okunamadı', 'warning'); }
+    }
+
+    /* ===== GÜN SONU ÖZETİ ===== */
+    function daySumText() {
+        const t = todayStr(), hist = app.allRecords.concat(app.archive || []);
+        const al = hist.filter(r => r.alindiAt && dayOf(r.alindiAt) === t);
+        let calls = 0; Object.values(app.activities).forEach(L => (L || []).forEach(a => { if (a.kind === 'call' && dayOf(a.time) === t) calls++; }));
+        const vis = app.allRecords.filter(r => r.visitAt && dayOf(r.visitAt) === t).length;
+        const tom = app.allRecords.filter(r => r.followUp && r.followUp.date === dateOffset(1)).length;
+        const k = sumTuketim(al).sum;
+        return `📋 Gün sonu özeti · ${fmtDate(t)}${meName() ? ' · ' + meName() : ''}\n✅ Alındı: ${al.length}${ftOn('kwh') && k ? ' (' + fmtKwh(k) + ')' : ''}\n🚶 Ziyaret: ${vis}\n📞 Arama: ${calls}\n📅 Yarın takip: ${tom}`;
+    }
+    function openDaySummary() {
+        const txt = daySumText();
+        dialog({ title: 'Gün sonu özeti', message: txt, confirmText: 'Paylaş', icon: 'clipboard-data' }).then(ok => {
+            if (!ok) return;
+            const num = String(app.settings.daySumWa || app.settings.teamWa || '').replace(/\D/g, '');
+            if (num) window.open('https://wa.me/' + (num.startsWith('0') ? '9' + num : num) + '?text=' + encodeURIComponent(txt), '_blank');
+            else if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+            else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+        });
+    }
+    function syncDaySummary() {
+        const on = ftOn('daysum'), tm = String(app.settings.daySumTime || '18:00');
+        try { if (window.Android && Android.setDaySummary) Android.setDaySummary(on, tm); } catch (e) {}
+    }
+    let daySumShown = '';
+    function daySumTick() {
+        if (!ftOn('daysum') || (window.Android && Android.setDaySummary) || document.hidden) return;
+        const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        if (hm >= String(app.settings.daySumTime || '18:00') && daySumShown !== todayStr()) { daySumShown = todayStr(); notify('Gün sonu özeti hazır', 'info', { action: { label: 'Göster', fn: openDaySummary } }); }
+    }
+    function setupToolsMore() {
+        document.getElementById('btnTools').onclick = () => {};
+        document.getElementById('btnDup').onclick = openDupSheet;
+        document.getElementById('btnMiss').onclick = openMissSheet;
+        document.getElementById('btnUndo').onclick = openUndoSheet;
+        document.getElementById('btnDaySumNow').onclick = openDaySummary;
+        document.getElementById('btnObAgain').onclick = () => { closeSheet('settingsModal'); showOnboarding(true); };
+        document.getElementById('btnCal').onclick = () => { calWeek = 0; openCalendar(); };
+        document.getElementById('btnPlan').onclick = () => openDayPlan();
+        document.getElementById('btnGeo').onclick = geocodeAddr;
+        document.getElementById('btnSign').onclick = openSignature;
+        document.getElementById('btnVoice').onclick = startVoice;
+        document.getElementById('btnScan').onclick = startScan;
+        document.getElementById('scanInput').onchange = scanFromFile;
+        document.getElementById('advMiss').onchange = e => { adv.miss = e.target.value; saveAdv(); };
+        document.getElementById('btnVoice').style.display = speechOk() ? '' : 'none';
+        document.getElementById('btnScan').style.display = scanOk() ? '' : 'none';
+        if (scanOk()) document.getElementById('searchInput').classList.add('has-scan');
+        syncDaySummary();
+        setInterval(daySumTick, 60000);
+        setTimeout(() => showOnboarding(false), 900);
+    }
+
     function setupSettingsLayout() {
+        buildSettingsPages(); ftStyle(); renderFeatList();
+        document.getElementById('featList').addEventListener('change', e => { const el = e.target.closest('[data-ftk]'); if (el) setSetting('ft_' + el.dataset.ftk, el.checked); });
+        document.getElementById('colMapList').addEventListener('click', e => { const b = e.target.closest('[data-alias]'); if (!b) return; const al = Object.assign({}, app.settings.colAlias || {}); delete al[b.dataset.alias]; app.settings.colAlias = al; storage.save('settings', app.settings); renderColMaps(); });
+        document.getElementById('btnColMapReset').onclick = async () => { if (!(await dialog({ title: 'Öğrenilen eşleştirmeler silinsin mi?', message: 'Sonraki Excel yüklemesinde başlıklar yeniden sorulur.', confirmText: 'Sıfırla' }))) return; app.settings.colMaps = {}; app.settings.colAlias = {}; storage.save('settings', app.settings); renderColMaps(); notify('Sıfırlandı', 'success'); };
         document.getElementById('setMode').addEventListener('click', e => {
             const b = e.target.closest('[data-m]'); if (!b) return;
             setSetting('uiMode', b.dataset.m);
             if (b.dataset.m === 'basic') notify('Basit mod: yalnızca sık kullanılan ayarlar görünür', 'info');
-        });
-        document.getElementById('setNav').addEventListener('click', e => {
-            const b = e.target.closest('[data-go]'); if (!b) return;
-            const g = document.getElementById(b.dataset.go); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         const inp = document.getElementById('setSearch');
         inp.addEventListener('input', () => settingsSearch(inp.value));
@@ -2240,9 +3325,10 @@ const DEFAULT_SETTINGS = {
         else if (k === 'density') document.body.classList.toggle('compact', v === 'compact');
         else if (k === 'cluster') { rebuildMarkerLayer(); renderMarkers(); }
         else if (k === 'goalDay' || k === 'goalMonth' || k === 'goalKwh') updateGoalBar();
-        else if (k.startsWith('ft_')) { applyFeatures(); filter(true); if (k === 'ft_report' && isActive('reportModal')) closeSheet('reportModal'); }
+        else if (k.startsWith('ft_')) { applyFeatures(); if (['ft_heat', 'ft_regions', 'ft_track'].includes(k)) { renderHeat(); renderRegions(); renderTrack(); populateRegionFilter(); } if (k === 'ft_offline') applyMapType(); filter(true); if (k === 'ft_report' && isActive('reportModal')) closeSheet('reportModal'); }
         else if (k === 'theme' || k === 'fontScale') { applyTheme(); setTimeout(() => app.map && app.map.invalidateSize(), 200); }
         else if (k === 'uiMode') applyUiMode();
+        else if (k === 'ft_daysum' || k === 'daySumTime') syncDaySummary();
         else if (k === 'goalDay' || k === 'goalMonth' || k.startsWith('ft_')) pushWidget();
         else if (k === 'secureScreen') { try { window.Android && Android.setSecure && Android.setSecure(!!v); } catch (e) {} }
         else if (k === 'editAll') { document.body.classList.toggle('edit-all-on', !!v); setLocEditable(); }
@@ -2273,8 +3359,10 @@ const DEFAULT_SETTINGS = {
         syncSettingsUI();
     }
     function setupSettingsUI() {
-        document.querySelectorAll('#settingsModal [data-set]').forEach(el => {
-            el.addEventListener('change', () => {
+        document.getElementById('settingsModal').addEventListener('change', e => {
+            const el = e.target.closest('[data-set]');
+            if (!el) return;
+            {
                 const k = el.dataset.set;
                 let v;
                 if (el.type === 'checkbox') v = el.checked;
@@ -2287,7 +3375,7 @@ const DEFAULT_SETTINGS = {
                     }
                 } else v = el.value;
                 setSetting(k, v);
-            });
+            }
         });
         setupSettingsLayout();
         document.getElementById('btnSetBackup').onclick = backupData;
@@ -2875,6 +3963,7 @@ const DEFAULT_SETTINGS = {
             document.getElementById('dlgMsg').classList.toggle('left', !!opts.info);
             input.style.display = opts.input ? '' : 'none';
             input.value = opts.defaultValue || '';
+            input.placeholder = opts.placeholder || '';
             el.classList.add('active');
             setTimeout(() => (opts.input ? input : ok).focus(), 50);
         });
@@ -2907,6 +3996,7 @@ const DEFAULT_SETTINGS = {
     function closeSheet(id, fromBack) {
         const el = document.getElementById(id);
         if (!el.classList.contains('active')) return;
+        if (id === 'settingsModal' && setPageOpen) { if (!fromBack) layerClosed('setPage'); else { const i = layers.lastIndexOf('setPage'); if (i >= 0) layers.splice(i, 1); } setPageOpen = null; }
         el.classList.remove('active');
         if (!fromBack) layerClosed(id);
         syncNav();
@@ -2961,7 +4051,7 @@ const DEFAULT_SETTINGS = {
             document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeSheet(id); });
         });
     }
-    function openSettings() { const ss = document.getElementById('setSearch'); if (ss && ss.value) { ss.value = ''; settingsSearch(''); } renderColsCard(); syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
+    function openSettings() { setHomeView(); const ss = document.getElementById('setSearch'); if (ss && ss.value) { ss.value = ''; settingsSearch(''); } renderColsCard(); syncSettingsUI(); updateSettingsInfo(); updateFsUI(); openSheet('settingsModal'); }
 
     // Blogger temaları telefonda bile "width=1100" gibi masaüstü genişliği verir; mobil görünümü zorla.
     function fixViewport() {
@@ -2994,6 +4084,9 @@ const DEFAULT_SETTINGS = {
         safe(setupSettingsUI, 'ayarlar ekranı');
         safe(setupBulk, 'toplu işlem');
         safe(setupTemplates, 'şablonlar');
+        safe(setupFieldExtras, 'saha ekleri');
+        safe(setupMapLayers, 'harita katmanları');
+        safe(setupToolsMore, 'araçlar');
         safe(setupReportUI, 'rapor');
         safe(setupInstall, 'yükleme');
         safe(setupPhoneBackup, 'telefon yedeği');
@@ -3066,7 +4159,8 @@ const DEFAULT_SETTINGS = {
         if (!src) { notify('Harita görüntüleri yüklenemedi. İnternet bağlantınızı kontrol edin.', 'error'); return; }
         if (app.tileLayer) app.map.removeLayer(app.tileLayer);
         let ok = 0, bad = 0, switched = false;
-        const layer = L.tileLayer(src.url, src.o);
+        if (app.settings.mapType === 'sat' && app.satLayer) return;
+        const layer = (typeof makeTileLayer === 'function' ? makeTileLayer : L.tileLayer)(src.url, src.o);
         const next = () => { if (switched || ok) return; switched = true; console.warn('Karo sunucusu çalışmadı:', src.url); addBaseTiles(i + 1); };
         layer.on('tileload', () => { ok++; });
         layer.on('tileerror', () => { bad++; if (bad >= 4) next(); });
@@ -3362,7 +4456,7 @@ const DEFAULT_SETTINGS = {
     function addAlindiNote(r) {
         const d = new Date();
         const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-        const n = { id: newId(), date: todayStr(), text: '✅ Alındı - ' + hm };
+        const n = { id: newId(), date: todayStr(), text: '✅ Alındı - ' + hm, by: meName() || undefined };
         if (!Array.isArray(r.noteLog)) r.noteLog = [];
         r.noteLog.push(n);
         return n.id;
@@ -3375,6 +4469,7 @@ const DEFAULT_SETTINGS = {
         r.status = 'alindi';
         r.alindiAt = new Date().toISOString();
         r.followUp = null;
+        stampStatus(r, 'alindi'); ensureName();
         const alindiNoteId = addAlindiNote(r);
         logActivity(uid, 'Listeden "Alındı" olarak işaretlendi', 'status');
         saveData();
@@ -3390,7 +4485,7 @@ const DEFAULT_SETTINGS = {
     }
 
     /* ===== GELİŞMİŞ FİLTRE: ilçe, statü, geçiş tarihi, tüketim ===== */
-    const ADV_DEFAULT = { statu: '', gFrom: '', gTo: '', tMin: '', tMax: '', dist: '', touch: '', x: {} };
+    const ADV_DEFAULT = { miss: '', bolge: '', statu: '', gFrom: '', gTo: '', tMin: '', tMax: '', dist: '', touch: '', x: {} };
     /* ===== EK SÜTUNLAR: Excel'deki diğer sütunlar (Abone Grubu vb.) ve elle eklenenler ===== */
     const FILTER_BUILTIN = [['ilce', 'İlçe'], ['statu', 'Statü'], ['gecis', 'Geçiş tarihi'], ['dist', 'Mesafe'], ['touch', 'Son temas'], ['tuketim', 'Tüketim']];
     function fprefs() {
@@ -3548,7 +4643,7 @@ const DEFAULT_SETTINGS = {
         document.getElementById('btnColAdd').onclick = add;
         document.getElementById('colNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
         const lnk = document.getElementById('lnkCols');
-        if (lnk) lnk.onclick = e => { e.preventDefault(); openSettings(); setTimeout(() => { const c = document.getElementById('colsCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); };
+        if (lnk) lnk.onclick = e => { e.preventDefault(); openSettings(); setTimeout(() => openSetPage('view'), 250); };
     }
     /* ===== TÜM BİLGİLERİ DÜZENLE + KONUM DÜZELTME ===== */
     const EA = [['eaUnvan', 'unvan'], ['eaId', 'id'], ['eaIlce', 'ilce'], ['eaStatu', 'statu'], ['eaGecis', 'gecis'], ['eaTel', 'tel'], ['eaEmail', 'email']];
@@ -3587,7 +4682,7 @@ const DEFAULT_SETTINGS = {
         if (!bn) {
             bn = document.createElement('div'); bn.id = 'pickBanner'; bn.className = 'pick-banner';
             bn.innerHTML = '<i class="bi bi-hand-index"></i><span>Yeni konuma dokunun</span><button type="button" id="btnPickCancel">İptal</button>';
-            document.body.appendChild(bn);
+            (document.getElementById('gdRoot') || document.body).appendChild(bn);
             bn.querySelector('#btnPickCancel').onclick = () => endLocPick(null);
         }
         bn.style.display = '';
@@ -3683,12 +4778,14 @@ const DEFAULT_SETTINGS = {
     function advActiveCount() {
         return (document.getElementById('filterIlce').value ? 1 : 0) + (adv.statu ? 1 : 0) +
             ((adv.gFrom || adv.gTo) ? 1 : 0) + ((adv.tMin !== '' || adv.tMax !== '') ? 1 : 0) +
-            (adv.dist && app.userLocation ? 1 : 0) + (adv.touch ? 1 : 0) + xActive().length;
+            (adv.dist && app.userLocation ? 1 : 0) + (adv.touch ? 1 : 0) + (adv.bolge && ftOn('regions') ? 1 : 0) + (adv.miss && ftOn('missing') ? 1 : 0) + xActive().length;
     }
     function applyAdv(list) {
         const min = adv.tMin === '' ? null : Number(adv.tMin), max = adv.tMax === '' ? null : Number(adv.tMax);
         const xf = xActive().map(k => [k, adv.x[k]]);
         return list.filter(r => {
+            if (!regionMatch(r)) return false;
+            if (ftOn('missing') && !missMatch(r)) return false;
             for (const [k, v] of xf) {
                 const rv = String((r.extra || {})[k] || '').trim();
                 if (v === '__bos__') { if (rv) return false; }
@@ -3950,7 +5047,7 @@ const DEFAULT_SETTINGS = {
     /* ===== Kaydedilmemiş değişiklik takibi ===== */
     function formSnap() {
         const v = id => String(document.getElementById(id).value || '').trim();
-        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes', 'fieldLat', 'fieldLng', 'eaUnvan', 'eaId', 'eaIlce', 'eaStatu', 'eaGecis', 'eaTel', 'eaEmail'].map(v).join('\u0001') + [...document.querySelectorAll('#extraFields [data-xf]')].map(e => '\u0001' + e.value.trim()).join('');
+        return ['fieldTel', 'fieldAdres', 'fieldTuketim', 'fieldStatus', 'fieldFuType', 'fieldFuDate', 'fieldFuTime', 'fieldNotes', 'fieldLat', 'fieldLng', 'eaUnvan', 'eaId', 'eaIlce', 'eaStatu', 'eaGecis', 'eaTel', 'eaEmail'].map(v).join('\u0001') + '\u0001' + ((document.getElementById('reasonRow') || {}).dataset || {}).v + [...document.querySelectorAll('#extraFields [data-xf]')].map(e => '\u0001' + e.value.trim()).join('');
     }
     function isDirty() { return !!app.selectedRecord && app.formSnap !== null && formSnap() !== app.formSnap; }
     function updateDirtyUI() {
@@ -4117,7 +5214,7 @@ const DEFAULT_SETTINGS = {
                 // Sütunlar bir kez bulunur (büyük dosyalarda hızlı). Başlık satırı varsa
                 // bulunamayan isteğe bağlı sütunlar için sıra tahmini yapılmaz (yanlış sütun okunmasın).
                 const KNOWN = ['ID','NO','UNVAN','ÜNVAN','ISIM','İSİM','X','LAT','ENLEM','Y','LNG','LON','BOYLAM','TEL','TELEFON','MOBIL','MOBİL','EMAIL','E-MAIL','DURUM','STATUS','NOT','AÇIKLAMA','ADRES'].map(norm);
-                const hasHeader = headers.some(h => KNOWN.includes(h));
+                const hasHeader = headers.some(h => KNOWN.includes(h)) || (() => { const g = guessColumns(rows[0]); return g.lat >= 0 && g.lng >= 0; })();
                 const opt = (kws, def) => getCol(kws, hasHeader ? -1 : def);
                 const C = {
                     id: getCol(['ID', 'NO'], 0), unvan: getCol(['UNVAN', 'ÜNVAN', 'ISIM', 'İSİM'], 1),
@@ -4130,9 +5227,17 @@ const DEFAULT_SETTINGS = {
                     alindiAt: getCol(['ALINDI_TARIHI', 'ALINDI TARİHİ', 'ALINDI TARIHI', 'ALINMA TARİHİ'], -1),
                     takip: getCol(['TAKIP', 'TAKİP'], -1)
                 };
+                if (hasHeader || app.settings.colAsk === 'always') {
+                    const auto = guessColumns(rows[0]);
+                    // eski sabit tahminle bulunup yeni tahminde boş kalan alanları koru
+                    Object.keys(C).forEach(f => { if (auto[f] < 0 && C[f] >= 0 && !Object.values(auto).includes(C[f])) auto[f] = C[f]; });
+                    const M = await mapColumnsUI(rows[0], auto);
+                    if (!M) { notify('Yükleme iptal edildi', 'info'); return; }
+                    Object.assign(C, M);
+                }
                 // Tanınmayan diğer sütunlar (Abone Grubu vb.) kayda "ek sütun" olarak alınır
                 const USED = new Set(Object.values(C).filter(i => i >= 0));
-                const SKIPX = ['ARAMA_SAYISI', 'SON_ARAMA', 'MESAFE_KM', 'MESAFE'].map(norm);
+                const SKIPX = ['ARAMA_SAYISI', 'SON_ARAMA', 'MESAFE_KM', 'MESAFE', 'YERINDE_M', 'ALAN_KISI', 'ZIYARET_EDEN', 'RET_SEBEBI', 'ONCELIK'].map(norm);
                 const seenX = new Set();
                 const XC = !hasHeader ? [] : rows[0].map((h, i) => ({ i, name: String(h == null ? '' : h).trim().replace(/\s+/g, ' ') }))
                     .filter(c => c.name && !USED.has(c.i) && !SKIPX.includes(norm(c.name)) && !/^__EMPTY/.test(c.name) && !seenX.has(norm(c.name)) && seenX.add(norm(c.name)));
@@ -4203,6 +5308,8 @@ const DEFAULT_SETTINGS = {
                         tuketim: (C.tuketim >= 0 && typeof row[C.tuketim] === 'number') ? row[C.tuketim] : at(row, C.tuketim),
                         alindiAt: dateTimeAt(row, C.alindiAt),
                         followUp: takipAt(row, C.takip),
+                        alindiBy: C.alindiBy >= 0 ? at(row, C.alindiBy) : '', visitBy: C.visitBy >= 0 ? at(row, C.visitBy) : '', retReason: C.retReason >= 0 ? at(row, C.retReason) : '',
+                        star: C.star >= 0 && /^(evet|e|1|x|var|true|⭐)/i.test(at(row, C.star)),
                         extra: XC.reduce((o, c) => { const v = /TARIH/.test(norm(c.name)) ? dateAt(row, c.i) : at(row, c.i); if (v !== '' && v != null) o[c.name] = String(v); return o; }, {}),
                         distanceKm: null
                     }));
@@ -4212,7 +5319,7 @@ const DEFAULT_SETTINGS = {
                 if (skipped) setTimeout(() => notify(skipped + ' satır konumu (X/Y) olmadığı için atlandı', 'warning'), 3800);
                 await applyImport(records, file);
                 const newX = XC.map(c => c.name).filter(n => !prevX.has(n));
-                if (newX.length) setTimeout(() => notify('Yeni başlık: ' + newX.join(', ') + '. Nerede görüneceğini Ayarlar › Sütunlar bölümünden seçin', 'info'), skipped ? 7600 : 3800);
+                if (newX.length) setTimeout(() => notify('Yeni başlık: ' + newX.join(', ') + '. Nerede görüneceğini Ayarlar › Görünüm › Sütunlar bölümünden seçin', 'info'), skipped ? 7600 : 3800);
             } catch (err) {
                 console.error(err);
                 notify('Excel dosyası okunurken hata oluştu!', 'error');
@@ -4249,6 +5356,8 @@ const DEFAULT_SETTINGS = {
             if (ex.status === 'default' && n.status !== 'default') ex.status = n.status;
             if (!ex.alindiAt && n.alindiAt && ex.status === 'alindi') ex.alindiAt = n.alindiAt;
             if (!ex.followUp && n.followUp) ex.followUp = n.followUp;
+            ['alindiBy', 'visitBy', 'retReason'].forEach(f => { if (!ex[f] && n[f]) ex[f] = n[f]; });
+            if (n.star) ex.star = true;
             if (n.extra) for (const k in n.extra) if (n.extra[k]) { ex.extra = Object.assign({}, ex.extra); ex.extra[k] = n.extra[k]; }
             const have = new Set((ex.noteLog || []).map(x => x.text.trim().toLocaleLowerCase('tr')));
             (n.noteLog || []).forEach(x => { if (x.text && !have.has(x.text.trim().toLocaleLowerCase('tr'))) { ex.noteLog.push(x); have.add(x.text.trim().toLocaleLowerCase('tr')); } });
@@ -4257,6 +5366,7 @@ const DEFAULT_SETTINGS = {
         return { added, updated };
     }
     async function applyImport(records, file) {
+        if (app.allRecords.length) pushUndo('Excel yükleme: ' + file.name, null, true);
         const baseName = file.name.replace(/\.[^.]+$/, '');
         let message;
         if (!app.allRecords.length) {
@@ -4523,9 +5633,11 @@ const DEFAULT_SETTINGS = {
         } else {
             app.filteredRecords.sort(byDist);
         }
+        if (ftOn('star') && st !== 'today') app.filteredRecords.sort((a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0));
 
         updateTodayBar();
         updateGoalBar();
+        if (app.heatLayer || (ftOn('heat') && app.settings.heatOn)) renderHeat();
         updateFilterCounts();
         renderRecords(keep);
         renderMarkers();
@@ -4550,7 +5662,7 @@ const DEFAULT_SETTINGS = {
                 <span class="sel-box" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                 <div class="record-top">
                     <div class="record-info">
-                        <div class="record-title">${esc(r.unvan)}</div>
+                        <div class="record-title">${r.star ? '<i class="bi bi-star-fill rec-star" data-ft="star"></i>' : ''}${esc(r.unvan)}</div>
                         ${(r.ilce || r.adres) ? `<div class="record-addr">${esc([r.ilce, r.adres].filter(Boolean).join(' - '))}</div>` : ''}
                         <div class="record-meta">
                             <span class="id-chip">#${esc(r.id)}</span>
@@ -4768,6 +5880,8 @@ const DEFAULT_SETTINGS = {
 
         const s = STATUS[r.status];
         document.getElementById('modalTitle').innerHTML = `<i class="bi bi-building"></i> ${esc(r.unvan)}`;
+        document.getElementById('btnStar').classList.toggle('on', !!r.star);
+        setTimeout(() => { renderReasons(r.retReason || ''); renderQuickNotes(); }, 0);
         document.getElementById('modalSub').textContent = 'ID: ' + r.id + (r.distanceKm !== null ? '  ' + String.fromCharCode(183) + '  ' + fmtDist(r.distanceKm) : '');
         document.getElementById('modalStatus').textContent = `${s.emoji} ${s.label}`;
         document.getElementById('modalStatus').className = 'status-badge ' + r.status;
@@ -4912,7 +6026,7 @@ const DEFAULT_SETTINGS = {
             if (!silent) notify('Önce bir not yazın.', 'warning');
             return false;
         }
-        r.noteLog.push({ id: newId(), date: date, text: text });
+        r.noteLog.push({ id: newId(), date: date, text: text, by: meName() || undefined, at: new Date().toISOString() });
         document.getElementById('fieldNotes').value = '';
         logActivity(r._uid, fmtDate(date) + ' tarihli not eklendi', 'note');
         saveData();
@@ -4936,7 +6050,7 @@ const DEFAULT_SETTINGS = {
 
     function logActivity(uid, text, kind, extra) {
         if (!app.activities[uid]) app.activities[uid] = [];
-        app.activities[uid].push(Object.assign({ time: new Date().toISOString(), text: text, kind: kind || 'info' }, extra || {}));
+        app.activities[uid].push(Object.assign({ time: new Date().toISOString(), text: text, kind: kind || 'info' }, meName() ? { by: meName() } : {}, extra || {}));
         if (app.selectedRecord && app.selectedRecord._uid === uid) renderActivity(uid);
         saveData();
         if (kind === 'call' || kind === 'wa') updateRecordRow(uid);
@@ -4974,6 +6088,8 @@ const DEFAULT_SETTINGS = {
     function saveRecord() {
         if (!app.selectedRecord) return false;
         const r = app.selectedRecord;
+        pushUndo('Kayıt: ' + r.unvan, [r]);
+        { const nt = document.getElementById('fieldNotes').value.trim(); if (nt) applyRetryToForm(nt); }
 
         const fuType = document.getElementById('fieldFuType').value;
         const fuDate = document.getElementById('fieldFuDate').value;
@@ -5021,6 +6137,8 @@ const DEFAULT_SETTINGS = {
 
         const prevStatus = r.status;
         r.status = document.getElementById('fieldStatus').value;
+        if (r.status !== prevStatus) { stampStatus(r, r.status); ensureName(); }
+        if (ftOn('reason')) { const rv = document.getElementById('reasonRow').dataset.v || ''; if (r.status === 'istemiyor') { if ((r.retReason || '') !== rv) { r.retReason = rv; if (rv) logActivity(r._uid, 'Ret sebebi: ' + rv, 'status'); } } }
         if (r.status === 'alindi' && prevStatus !== 'alindi') { r.alindiAt = new Date().toISOString(); addAlindiNote(r); renderNotes(); }
         else if (r.status !== 'alindi') r.alindiAt = null;
 
@@ -5700,12 +6818,14 @@ const DEFAULT_SETTINGS = {
     }
 
     function renderActivity(uid) {
-        const acts = (app.activities[uid] || []).slice().sort((a, b) => new Date(b.time) - new Date(a.time));
+        const rr = app.allRecords.find(x => x._uid === uid);
+        const notesAsActs = ((rr && rr.noteLog) || []).filter(n => !/^✅ Alındı/.test(n.text || '')).map(n => ({ time: n.at || ((n.date || todayStr()) + 'T12:00:00'), text: '📝 ' + n.text, kind: 'notelog', by: n.by }));
+        const acts = (app.activities[uid] || []).filter(a => !/ tarihli not eklendi$/.test(a.text || '')).concat(notesAsActs).sort((a, b) => new Date(b.time) - new Date(a.time));
         const html = acts.length === 0 ?
             '<small style="color: var(--text-tertiary);">Henüz aktivite kaydı yok</small>' :
             acts.map(a => `
                 <div class="activity-item k-${esc(a.kind || 'info')}">
-                    <div class="activity-time">${new Date(a.time).toLocaleString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+                    <div class="activity-time">${new Date(a.time).toLocaleString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${a.by ? `<span class="by">${esc(a.by)}</span>` : ''}</div>
                     <div class="activity-text">${esc(a.text)}</div>
                 </div>`).join('');
         document.getElementById('activityList').innerHTML = html;
@@ -5763,7 +6883,9 @@ const DEFAULT_SETTINGS = {
             pos => {
                 const first = !app.userLocation;
                 app.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                app.userLocationAt = Date.now(); app.userLocationAcc = Math.round(pos.coords.accuracy || 0);
                 updateUserMarker();
+                trackAdd(app.userLocation); nearbyCheck(app.userLocation);
                 if (first) {
                     if (app.allRecords.length > 0) { calculateDistances(); filter(true); }
                     else if (app.map) app.map.setView([app.userLocation.lat, app.userLocation.lng], 13);
@@ -5889,7 +7011,7 @@ const DEFAULT_SETTINGS = {
         recSigs = next;
         storage.save('sigs', next);
     }
-    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'extra'];
+    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'extra', 'alindiBy', 'visitBy', 'visitAt', 'proof', 'star', 'retReason'];
     function syncKey(r) { const k = idKey(r); return k ? 'id:' + k : 'uid:' + r._uid; }
     function syncFieldsJson(r) { const o = {}; SYNC_FIELDS.forEach(f => { o[f] = r[f] === undefined ? null : r[f]; }); return JSON.stringify(o); }
     function syncSnapshot() {
@@ -5897,7 +7019,8 @@ const DEFAULT_SETTINGS = {
         return JSON.stringify({
             app: 'GeoDashPro-sync', v: 1, at: Date.now(),
             records: app.allRecords.map(r => { const o = Object.assign({}, r); delete o.distanceKm; return o; }),
-            activities: app.activities
+            activities: app.activities,
+            regions: storage.load('regions') || []
         });
     }
     function syncMerge(peer) {
@@ -5906,6 +7029,7 @@ const DEFAULT_SETTINGS = {
         app.allRecords.forEach(r => local.set(syncKey(r), r));
         const uidMap = {};
         let added = 0, updated = 0, notes = 0;
+        if (Array.isArray(peer.regions) && peer.regions.length) { const R = storage.load('regions') || []; peer.regions.forEach(g => { const i = R.findIndex(x => x.id === g.id); if (i < 0) R.push(g); else if ((g.at || 0) > (R[i].at || 0)) R[i] = g; }); storage.save('regions', R); setTimeout(() => { renderRegions(); populateRegionFilter(); }, 0); }
         peer.records.forEach(p0 => {
             const p = normalizeRecord(JSON.parse(JSON.stringify(p0)));
             const key = syncKey(p);
@@ -5995,12 +7119,14 @@ const DEFAULT_SETTINGS = {
                 SON_ARAMA: ci.last,
                 NOT: [...(r.noteLog || [])].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(n => `${fmtDate(n.date)}: ${n.text}`).join('\n'),
                 MESAFE_KM: r.distanceKm !== null ? r.distanceKm.toFixed(2) : '-',
+                ALAN_KISI: r.alindiBy || '', ZIYARET_EDEN: r.visitBy || '', RET_SEBEBI: r.retReason || '', ONCELIK: r.star ? 'Evet' : '',
+                YERINDE_M: r.proof && r.proof.alindi ? r.proof.alindi.m : '',
                 ...Object.fromEntries(XCOLS.map(c => [c, (r.extra || {})[c] || '']))
             };
         });
 
         const ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }, ...XCOLS.map(() => ({ wch: 16 }))];
+        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 9 }, { wch: 10 }, ...XCOLS.map(() => ({ wch: 16 }))];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Kayıtlar');
 
@@ -6188,12 +7314,13 @@ const DEFAULT_SETTINGS = {
                 <div class="rep-card ok" data-ft="kwh"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
             ${chartsHtml(rep)}
+            ${extraReportHtml(rep)}
             ${rep.badTuk.length ? `<div class="card"><div class="card-title" style="color:var(--danger)"><i class="bi bi-exclamation-triangle"></i> Tüketimi okunamayan kayıtlar (${rep.badTuk.length})</div>
                 <div class="rep-empty" style="text-align:left;margin-bottom:.4rem">Bu değerler toplama katılmadı. Kayda dokunup tüketimi düzeltin.</div>
                 <ul class="rep-list">${rep.badTuk.slice(0, REP_LIST_MAX).map(r => `<li data-uid="${esc(r._uid)}" style="cursor:pointer"><span class="t">⚠</span>[${esc(r.id)}] ${esc(r.unvan)}: <b>${esc(String(r.tuketim))}</b></li>`).join('')}</ul></div>` : ''}
             ${dayTable}
             <div class="card"><div class="card-title"><i class="bi bi-check2-circle"></i> Alınanlar (${rep.alindiIn.length})</div>
-                ${li(rep.alindiIn, x => `<li><span class="t">${x.time}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}${x.r.ilce ? ' (' + esc(x.r.ilce) + ')' : ''}</li>`) || '<div class="rep-empty">Bu dönemde alınan kayıt yok.</div>'}</div>
+                ${li(rep.alindiIn, x => `<li><span class="t">${x.time}</span>[${esc(x.r.id)}] ${esc(x.r.unvan)}${x.r.ilce ? ' (' + esc(x.r.ilce) + ')' : ''}${ftOn('team') && x.r.alindiBy ? ' · <b>' + esc(x.r.alindiBy) + '</b>' : ''}${proofBadge(x.r, 'alindi')}</li>`) || '<div class="rep-empty">Bu dönemde alınan kayıt yok.</div>'}</div>
             <div class="card"><div class="card-title"><i class="bi bi-chat-left-text"></i> Notlar (${rep.notes.length})</div>
                 ${li(rep.notes, x => `<li><span class="t">${rep.multiDay ? esc(fmtDate(x.date)) + ' ' : ''}[${esc(x.r.id)}]</span>${esc(x.r.unvan)}: ${esc(x.text)}</li>`) || '<div class="rep-empty">Bu dönemde not alınmadı.</div>'}</div>
             <div class="card"><div class="card-title"><i class="bi bi-telephone-x"></i> Numara güncelleme bildirimleri (${rep.numFix.length})</div>
@@ -6202,6 +7329,7 @@ const DEFAULT_SETTINGS = {
             <div class="card"><div class="card-title"><i class="bi bi-pie-chart"></i> Güncel durum dağılımı</div>${bars}</div>
             <div class="card"><div class="card-title"><i class="bi bi-calendar-check"></i> Bugünün takipleri (${rep.fu.length})</div>
                 ${li(rep.fu, r => `<li><span class="t">${esc(r.followUp.time || '')}</span>[${esc(r.id)}] ${esc(r.unvan)} · ${r.followUp.type === 'ara' ? 'Arama' : 'Ziyaret'}</li>`) || '<div class="rep-empty">Takip yok.</div>'}</div>
+            ${ftOn('track') && !rep.multiDay ? `<div class="card" data-ft="track"><div class="card-title"><i class="bi bi-bicycle"></i> Gidilen yol</div><div class="kv"><span>${repState.offset === 0 ? 'Bugün' : fmtDate(rep.pi.key)}</span><b>${trackKm(rep.pi.key).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km</b></div></div>` : ''}
             <div class="card"><div class="card-title"><i class="bi bi-signpost-split"></i> Mesafe (şu konumdan)</div>
                 <div class="kv"><span>Toplam (kuş uçuşu)</span><b>${rep.totalKm.toFixed(1)} km</b></div>
                 <div class="kv"><span>Ortalama</span><b>${rep.avgKm.toFixed(1)} km</b></div></div>`;
@@ -6338,7 +7466,7 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
     }
 
     // Satır içi düğmeler için tek bir genel nesne (tema adlarıyla çakışmaz)
-    window.GeoDashPro = { app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow, syncSnapshot, syncMerge };
+    window.GeoDashPro = { openDaySummary: () => openDaySummary(), regionFilter: id => regionFilter(id), regionDelete: id => regionDelete(id), app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow, syncSnapshot, syncMerge };
     // Blogger gibi sayfalarda betik, sayfa yüklendikten sonra da çalışabilir
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

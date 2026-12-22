@@ -14,6 +14,18 @@ import java.io.File
 /** Sayfadaki JavaScript'in çağırdığı Android işlemleri (android-bridge.js ile birlikte çalışır). */
 class Bridge(private val activity: MainActivity) {
     @JavascriptInterface
+    fun startSpeech() = activity.startSpeech()
+
+    @JavascriptInterface
+    fun scanBarcode() = activity.scanBarcode()
+
+    @JavascriptInterface
+    fun setDaySummary(on: Boolean, time: String) {
+        DaySummary.set(activity.applicationContext, on, time)
+        if (on) activity.runOnUiThread { activity.ensureReminderPermissions() }
+    }
+
+    @JavascriptInterface
     fun updateWidget(json: String) = GeoDashWidget.push(activity.applicationContext, json)
 
     @JavascriptInterface
