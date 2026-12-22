@@ -248,6 +248,73 @@ class MainActivity : ComponentActivity() {
     private var rootView: LinearLayout? = null
     private var bottomBarView: View? = null
 
+    private var printWeb: WebView? = null
+
+    /** Raporu PDF olarak kaydetmek için Android yazdırma penceresini açar ("PDF olarak kaydet"). */
+    fun printHtml(html: String, title: String) {
+        runOnUiThread {
+            try {
+                val pw = WebView(this)
+                printWeb = pw
+                pw.settings.javaScriptEnabled = false
+                pw.webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(view: WebView, url: String?) {
+                        val pm = getSystemService(android.content.Context.PRINT_SERVICE) as android.print.PrintManager
+                        val attrs = android.print.PrintAttributes.Builder()
+                            .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                            .setColorMode(android.print.PrintAttributes.COLOR_MODE_COLOR)
+                            .build()
+                        pm.print(title, view.createPrintDocumentAdapter(title), attrs)
+                    }
+                }
+                pw.loadDataWithBaseURL("https://$HOST/", html, "text/html", "utf-8", null)
+            } catch (e: Exception) {
+                toast("PDF hazırlanamadı: ${e.message}")
+            }
+        }
+    }
+
+    /** Parmak izi / yüz: Android 10+ (ek kütüphane gerekmez). */
+    fun bioAvailable(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return try {
+            val bm = getSystemService(android.hardware.biometrics.BiometricManager::class.java) ?: return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+            else @Suppress("DEPRECATION") (bm.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS)
+        } catch (_: Exception) { false }
+    }
+
+    fun bioAuth() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        runOnUiThread { bioAuthQ() }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private fun bioAuthQ() {
+        try {
+            val exec = mainExecutor
+            val prompt = android.hardware.biometrics.BiometricPrompt.Builder(this)
+                .setTitle("GeoDash Pro")
+                .setSubtitle("Kilidi açmak için doğrulayın")
+                .setNegativeButton("PIN gir", exec) { _, _ -> }
+                .build()
+            prompt.authenticate(android.os.CancellationSignal(), exec, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) {
+                    web.evaluateJavascript("window.__bioResult && window.__bioResult(true)", null)
+                }
+            })
+        } catch (_: Exception) {}
+    }
+
+    /** Ekran görüntüsü ve son uygulamalar önizlemesini engeller. */
+    fun setSecure(on: Boolean) {
+        runOnUiThread {
+            if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
     /** Koyu tema açılınca alt çubuk ve kenarlar koyulaşır, simgeler açık renge döner. */
     fun setDarkBars(dark: Boolean) {
         runOnUiThread {

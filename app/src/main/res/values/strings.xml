@@ -8,4 +8,5 @@
     </style>
     <color name="navy">#0F1F4D</color>
     <color name="blue">#2554E8</color>
+    <string name="widget_desc">Bugün alınan, hedef ve takipler</string>
 </resources>

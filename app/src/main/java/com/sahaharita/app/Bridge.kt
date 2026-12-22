@@ -14,6 +14,21 @@ import java.io.File
 /** Sayfadaki JavaScript'in çağırdığı Android işlemleri (android-bridge.js ile birlikte çalışır). */
 class Bridge(private val activity: MainActivity) {
     @JavascriptInterface
+    fun updateWidget(json: String) = GeoDashWidget.push(activity.applicationContext, json)
+
+    @JavascriptInterface
+    fun printHtml(html: String, title: String) = activity.printHtml(html, title)
+
+    @JavascriptInterface
+    fun bioAvailable(): Boolean = activity.bioAvailable()
+
+    @JavascriptInterface
+    fun bioAuth() = activity.bioAuth()
+
+    @JavascriptInterface
+    fun setSecure(on: Boolean) = activity.setSecure(on)
+
+    @JavascriptInterface
     fun setDarkBars(dark: Boolean) = activity.setDarkBars(dark)
 
 

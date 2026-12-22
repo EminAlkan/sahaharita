@@ -180,6 +180,76 @@ body.dark .fchip.active{background:var(--primary);border-color:var(--primary)}
 body.dark .qa.call{color:#4ade80;border-color:#1f5137;background:#12261c}
 body.dark .qa.wa{color:#34d399;border-color:#1c4d3d;background:#11251f}
 body.dark .btn-ghost{background:var(--bg-tertiary);color:var(--text-primary)}
+
+/* ===== TOPLU İŞLEM ===== */
+.lh-sel{border:1px solid var(--border-light);background:var(--surface);color:var(--primary-dark);border-radius:12px;padding:.15rem .6rem;font-weight:800;font-size:.7rem;margin-left:.5rem;text-transform:none;letter-spacing:0}
+body.selecting .lh-sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sel-box{display:none;position:absolute;left:.25rem;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:2px solid var(--border-light);background:var(--surface);align-items:center;justify-content:center;color:#fff;font-size:.8rem;z-index:1}
+body.selecting .sel-box{display:flex}
+body.selecting .record-item{padding-left:2.1rem}
+body.selecting .record-item .rq{display:none}
+.record-item.sel{background:var(--primary-50)}
+.record-item.sel .sel-box{background:var(--primary);border-color:var(--primary)}
+.bulk-bar{display:none;position:fixed;left:.5rem;right:.5rem;bottom:calc(var(--navh) + env(safe-area-inset-bottom) + .5rem);z-index:650;background:var(--navy);color:#fff;border-radius:16px;box-shadow:var(--shadow-xl);padding:.45rem .45rem .45rem .9rem;align-items:center;gap:.4rem}
+@media (min-width:1025px){.bulk-bar{left:.6rem;right:auto;width:384px;bottom:.6rem}}
+body.selecting .bulk-bar{display:flex}
+.bulk-bar>b{font-size:.85rem;white-space:nowrap}
+.bulk-acts{flex:1;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none}
+.bulk-acts::-webkit-scrollbar{display:none}
+.bulk-acts button,.bulk-x{flex-shrink:0;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:.4rem .55rem;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.62rem;font-weight:700;min-width:48px}
+.bulk-acts button i,.bulk-x i{font-size:1.05rem}
+.bulk-x{background:rgba(255,255,255,.2);min-width:40px;justify-content:center}
+.bk-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
+.bk-item{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.bk-item .grow{flex:1;min-width:0}
+.bk-item b{display:block;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-item small{color:var(--text-tertiary);font-size:.72rem}
+.bk-item.done{opacity:.55}
+.bk-btn{border:1px solid var(--border-light);background:var(--surface);border-radius:10px;padding:.4rem .6rem;font-weight:700;font-size:.75rem;color:var(--text-secondary);display:inline-flex;gap:.3rem;align-items:center}
+.bk-btn.wa{color:#0f7a4d;border-color:#a7f3d0}
+.bk-btn.sms{color:var(--primary-dark);border-color:var(--primary-100)}
+.tpl-pick{display:flex;flex-direction:column;gap:.45rem}
+.tpl-opt{text-align:left;border:1.5px solid var(--border);background:var(--surface);border-radius:12px;padding:.6rem .7rem;color:var(--text-primary)}
+.tpl-opt b{display:block;font-size:.82rem;margin-bottom:.15rem}
+.tpl-opt span{display:block;font-size:.78rem;color:var(--text-secondary);white-space:pre-wrap;line-height:1.35}
+.tpl-opt.active{border-color:var(--primary);background:var(--primary-50)}
+.tpl-row{border:1px solid var(--border);border-radius:12px;padding:.55rem .65rem;margin-bottom:.45rem}
+.tpl-row .h{display:flex;align-items:center;gap:.4rem}
+.tpl-row .h b{flex:1;font-size:.84rem}
+.tpl-row p{font-size:.76rem;color:var(--text-secondary);white-space:pre-wrap;margin-top:.2rem;line-height:1.35}
+.tpl-row input,.tpl-row textarea{width:100%;margin-top:.35rem}
+.tpl-row textarea{min-height:90px}
+/* ===== KİLİT ===== */
+.lock-screen{position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#0b1430,#1a3278);color:#fff;display:none;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 1rem env(safe-area-inset-bottom)}
+.lock-screen.active{display:flex}
+html.gd-locked .gd-app-hide{visibility:hidden}
+.lock-box{width:100%;max-width:330px;text-align:center}
+.lock-logo{width:64px;height:64px;margin:0 auto .7rem;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:2rem}
+.lock-title{font-weight:800;font-size:1.15rem}
+.lock-msg{margin:.4rem 0 1rem;font-size:.88rem;opacity:.85;min-height:1.3em}
+.lock-dots{display:flex;gap:.7rem;justify-content:center;margin-bottom:1.4rem;min-height:16px}
+.lock-dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.lock-dots i.on{background:#fff;border-color:#fff}
+.lock-dots.shake{animation:lockShake .4s}
+@keyframes lockShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lock-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;justify-items:center}
+.lock-pad button{width:70px;height:70px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.6rem;font-weight:600}
+.lock-pad button:active{background:rgba(255,255,255,.28)}
+.lock-pad button[data-k="del"],.lock-pad button[data-k="bio"]{background:transparent;font-size:1.5rem}
+.lock-pad button:disabled{opacity:.3}
+.lock-foot{margin-top:1.2rem;display:flex;justify-content:center;gap:1.2rem}
+.lock-link{background:none;border:0;color:rgba(255,255,255,.8);font-weight:700;font-size:.82rem;text-decoration:underline}
+#lockCard:not(.has-lock) .lock-only{display:none}
+
+svg.chart{width:100%;height:auto;display:block;margin-top:.2rem}
+.chart-sub{font-size:.7rem;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px;margin:.8rem 0 .1rem;display:flex}
+.ct-sum{margin-left:auto;color:var(--text-primary);font-weight:800;text-transform:none;letter-spacing:0}
+.card-title .ct-sum{font-size:.8rem}
+.ilce-bar{margin:.45rem 0}
+.ilce-bar .h{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:.2rem;gap:.5rem}
+.ilce-bar .h b{color:var(--text-secondary);font-weight:700;white-space:nowrap}
+.ilce-bar .track{height:8px;border-radius:5px;background:var(--bg-tertiary);overflow:hidden}
+.ilce-bar .fill{height:100%;background:var(--success);border-radius:5px}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
@@ -1035,9 +1105,10 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <button type="button" id="repNext" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></button>
             </div>
             <div id="reportBody"></div>
-            <div class="action-buttons" style="grid-template-columns:1fr 1fr">
+            <div class="action-buttons" style="grid-template-columns:1.1fr 1fr 1fr">
                 <button class="btn btn-primary" id="btnReportShare"><i class="bi bi-share-fill"></i> Paylaş</button>
-                <button class="btn btn-success" id="btnReportDownload"><i class="bi bi-download"></i> TXT indir</button>
+                <button class="btn btn-success" id="btnReportPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                <button class="btn btn-ghost" id="btnReportDownload"><i class="bi bi-download"></i> TXT</button>
             </div>
         </div>
     </div>
@@ -1134,7 +1205,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="kv"><span>Son eşitleme</span><b id="syncLast">Henüz yok</b></div>
             </div>
 
-                        <div class="card" data-lv="x">
+                        <div class="card">
                 <div class="card-title"><i class="bi bi-folder2-open"></i> Telefona otomatik yedek</div>
                 <div class="set-row"><div class="set-label"><b>Yedek klasörü</b><small id="fsDirName">Seçilmedi</small></div>
                     <button type="button" class="btn btn-primary btn-sm" id="btnFsPick"><i class="bi bi-folder-plus"></i> <span id="fsPickLbl">Klasör seç</span></button></div>
@@ -1178,7 +1249,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                     <select data-set="statuShape"><option value="off">Gösterme</option><option value="shape">Şekille göster</option></select></div>
             </div>
 
-                        <div class="card" data-lv="x">
+                        <div class="card">
                 <div class="card-title"><i class="bi bi-chat-square-text"></i> Haritada konuma dokununca</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .6rem">Açılan balonda hangi bilgiler görünsün?</small>
                 <div class="pop-opts">
@@ -1195,7 +1266,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 </div>
             </div>
 
-                        <div class="card" data-lv="x" id="colsCard">
+                        <div class="card" id="colsCard">
                 <div class="card-title"><i class="bi bi-layout-three-columns"></i> Sütunlar (Excel başlıkları)</div>
                 <small style="display:block;color:var(--text-tertiary);font-size:.76rem;margin:-.25rem 0 .5rem">Excel'deki ek başlıklar (Abone Grubu vb.) burada listelenir. Her biri için nerede görüneceğine dokunarak seçin. Kayıt detayında hepsi görünür ve düzenlenebilir.</small>
                 <div id="colsList"></div>
@@ -1227,7 +1298,12 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             </div>
          
 
-            <!--TEMPLATES_CARD-->
+            <div class="card" data-ft="templates" id="tplCard">
+                <div class="card-title"><i class="bi bi-chat-left-dots"></i> Mesaj şablonları</div>
+                <small class="set-note">Detaydaki WhatsApp düğmesinde ve toplu işlemde çıkar. Yer tutucular otomatik dolar: <b>{unvan} {id} {ilce} {adres} {tarih} {saat} {bugun}</b> ve Excel başlıkları, ör. <b>{Abone Grubu}</b></small>
+                <div id="tplList"></div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnTplAdd" style="width:100%;margin-top:.5rem"><i class="bi bi-plus-lg"></i> Yeni şablon</button>
+            </div>
 
                         <div class="card" data-ft="goals">
                 <div class="card-title"><i class="bi bi-trophy"></i> Hedefler</div>
@@ -1241,7 +1317,19 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 
             <div class="set-group" id="sg-sec"><i class="bi bi-shield-lock"></i> Güvenlik</div>
 
-            <!--LOCK_CARD-->
+            <div class="card" id="lockCard">
+                <div class="card-title"><i class="bi bi-shield-lock"></i> Uygulama kilidi</div>
+                <div class="set-row"><div class="set-label"><b>PIN kilidi</b><small id="lockState">Kapalı. Açınca uygulama açılırken PIN sorulur; müşteri verileri başkası tarafından görülemez.</small></div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnLockSet"><i class="bi bi-key"></i> <span id="lockSetLbl">PIN belirle</span></button></div>
+                <div class="set-row lock-only"><div class="set-label"><b>Kilidi kaldır</b></div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnLockOff"><i class="bi bi-unlock"></i> Kaldır</button></div>
+                <div class="set-row lock-only" id="bioRow"><div class="set-label"><b>Parmak izi / yüz ile aç</b><small>PIN yerine telefonun kendi kilidiyle açılır</small></div>
+                    <label class="switch"><input type="checkbox" id="lockBio" /><span></span></label></div>
+                <div class="set-row lock-only"><div class="set-label"><b>Arka plandan dönünce kilitle</b><small>Uygulamadan bu kadar süre çıkılınca yeniden PIN sorulur</small></div>
+                    <select id="lockAfter"><option value="0">Hemen</option><option value="1">1 dakika</option><option value="5">5 dakika</option><option value="15">15 dakika</option><option value="60">1 saat</option></select></div>
+                <div class="set-row" id="secureRow" style="display:none"><div class="set-label"><b>Ekran görüntüsünü engelle</b><small>Son uygulamalar ekranında içerik gizlenir, ekran görüntüsü ve kayıt alınamaz</small></div>
+                    <label class="switch"><input type="checkbox" data-set="secureScreen" /><span></span></label></div>
+            </div>
 
             <div class="set-group" id="sg-adv"><i class="bi bi-sliders"></i> Gelişmiş</div>
 
@@ -1273,6 +1361,47 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 
             <div class="credit">Mehmet Emin Alkan tarafından geliştirilmiştir · <a href="tel:+905550992747">0555 099 27 47</a></div>
         </div>
+    </div>
+</div>
+
+
+<!-- TOPLU İŞLEM / MESAJ -->
+<div class="modal-backdrop" id="bulkModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+        <div class="modal-header">
+            <div class="modal-title"><h3 id="bulkTitle"><i class="bi bi-ui-checks"></i> Toplu işlem</h3><div class="modal-sub" id="bulkSub">-</div></div>
+            <button class="modal-close" data-close="bulkModal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="modal-content" id="bulkBody"></div>
+    </div>
+</div>
+<div class="bulk-bar" id="bulkBar" data-ft="bulk">
+    <b id="bulkN">0</b>
+    <div class="bulk-acts">
+        <button type="button" data-b="all"><i class="bi bi-check2-all"></i><span>Tümü</span></button>
+        <button type="button" data-b="status"><i class="bi bi-flag"></i><span>Durum</span></button>
+        <button type="button" data-b="fu" data-ft="followup"><i class="bi bi-calendar-plus"></i><span>Takip</span></button>
+        <button type="button" data-b="route" data-ft="route"><i class="bi bi-signpost-split"></i><span>Rota</span></button>
+        <button type="button" data-b="msg" data-ft="templates"><i class="bi bi-chat-left-dots"></i><span>Mesaj</span></button>
+        <button type="button" data-b="xlsx"><i class="bi bi-file-earmark-excel"></i><span>Excel</span></button>
+    </div>
+    <button type="button" class="bulk-x" data-b="close" aria-label="Seçimi bitir"><i class="bi bi-x-lg"></i></button>
+</div>
+
+<!-- UYGULAMA KİLİDİ -->
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="Uygulama kilidi">
+    <div class="lock-box">
+        <div class="lock-logo"><i class="bi bi-shield-lock-fill"></i></div>
+        <div class="lock-title">GeoDash Pro</div>
+        <div class="lock-msg" id="lockMsg">PIN girin</div>
+        <div class="lock-dots" id="lockDots"></div>
+        <div class="lock-pad" id="lockPad">
+            <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+            <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+            <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+            <button type="button" data-k="bio" id="lockBioBtn" aria-label="Parmak izi"><i class="bi bi-fingerprint"></i></button><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Sil"><i class="bi bi-backspace"></i></button>
+        </div>
+        <div class="lock-foot"><button type="button" id="lockOk" class="lock-link">Tamam</button><button type="button" id="lockCancel" class="lock-link">Vazgeç</button><button type="button" id="lockForgot" class="lock-link">PIN'i unuttum</button></div>
     </div>
 </div>
 
@@ -1374,7 +1503,7 @@ const DEFAULT_SETTINGS = {
     teamWa: '',
     goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
     statuShape: 'off', editAll: false,
-    uiMode: 'basic', theme: 'light', fontScale: 100,
+    uiMode: 'basic', theme: 'light', fontScale: 100, secureScreen: false,
     ft_report: true, ft_charts: true, ft_goals: true, ft_followup: true, ft_route: true, ft_bulk: true, ft_templates: true, ft_wa: true, ft_quick: true, ft_touch: true, ft_distance: true, ft_kwh: true, ft_photos: true, ft_numfix: true, ft_sync: true, ft_callerid: true,
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
@@ -1589,6 +1718,501 @@ const DEFAULT_SETTINGS = {
         document.getElementById('setEmpty').style.display = q && !any ? 'block' : 'none';
         root.querySelector('.set-nav').style.display = q ? 'none' : '';
     }
+
+    /* ===== TOPLU İŞLEM ===== */
+    app.sel = new Set();
+    function selecting() { return document.body.classList.contains('selecting'); }
+    function setSelecting(on) {
+        document.body.classList.toggle('selecting', !!on);
+        const sb = document.getElementById('btnSelMode'); if (sb) sb.textContent = on ? 'Bitti' : 'Seç';
+        if (!on) app.sel.clear();
+        updateBulkBar();
+        document.querySelectorAll('#recordsList .record-item').forEach(el => el.classList.toggle('sel', app.sel.has(el.dataset.uid)));
+    }
+    function toggleSel(uid) {
+        if (app.sel.has(uid)) app.sel.delete(uid); else app.sel.add(uid);
+        const el = document.querySelector('#recordsList .record-item[data-uid="' + CSS.escape(uid) + '"]');
+        if (el) el.classList.toggle('sel', app.sel.has(uid));
+        updateBulkBar();
+    }
+    function selRecords() { return app.allRecords.filter(r => app.sel.has(r._uid)); }
+    function updateBulkBar() {
+        const n = app.sel.size;
+        const b = document.getElementById('bulkN'); if (b) b.textContent = n + ' seçili';
+        document.querySelectorAll('#bulkBar .bulk-acts button:not([data-b="all"])').forEach(x => x.disabled = !n);
+    }
+    function bulkApplyStatus(s) {
+        const list = selRecords(), now = new Date().toISOString();
+        let n = 0;
+        list.forEach(r => {
+            if (r.status === s) return;
+            r.status = s; n++;
+            if (s === 'alindi') { if (!r.alindiAt) r.alindiAt = now; r.followUp = null; addAlindiNote(r); }
+            logActivity(r._uid, 'Toplu işlem: durum "' + STATUS[s].label + '" yapıldı', 'status');
+        });
+        saveData(); filter(true);
+        closeSheet('bulkModal');
+        notify(n + ' kaydın durumu "' + STATUS[s].label + '" yapıldı', 'success');
+    }
+    function bulkApplyFu(type, date, time) {
+        const list = selRecords();
+        list.forEach(r => {
+            if (!type) r.followUp = null;
+            else {
+                r.followUp = { type, date, time: time || '' };
+                if (r.status === 'default' || (r.status === 'ziyaret' && type === 'ziyaret' && date > todayStr())) r.status = 'bekliyor';
+            }
+            logActivity(r._uid, type ? 'Toplu işlem: ' + (type === 'ara' ? 'arama' : 'ziyaret') + ' takibi ' + fmtDate(date) + (time ? ' ' + time : '') : 'Toplu işlem: takip kaldırıldı', 'followup');
+        });
+        saveData(); filter(true);
+        if (window.AndroidApp && AndroidApp.syncReminders) AndroidApp.syncReminders(app.allRecords, app.settings);
+        closeSheet('bulkModal');
+        notify(list.length + ' kayda ' + (type ? 'takip eklendi' : 'takip kaldırıldı'), 'success');
+    }
+    function openBulk(kind) {
+        const list = selRecords();
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkSub').textContent = list.length + ' kayıt seçili';
+        if (kind === 'status') {
+            document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-flag"></i> Durumu değiştir';
+            body.innerHTML = '<div class="status-chips" id="bkStatus">' + Object.keys(STATUS).map(s => `<button type="button" class="chip-s s-${s}" data-s="${s}"><span class="dot"></span>${STATUS[s].label}</button>`).join('') + '</div><small class="set-note" style="margin-top:.6rem">"Alındı" seçilirse alınma saati şimdi olarak yazılır ve takipleri kapanır.</small>';
+            body.querySelector('#bkStatus').onclick = e => { const b = e.target.closest('[data-s]'); if (b) bulkApplyStatus(b.dataset.s); };
+        } else if (kind === 'fu') {
+            document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-calendar-plus"></i> Takip ver';
+            const d = new Date(); d.setDate(d.getDate() + (Number(app.settings.fuDefaultDays) || 0));
+            const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            body.innerHTML = `<div class="seg" id="bkFuType"><button type="button" data-fu="ara" class="active"><i class="bi bi-telephone"></i> Arama</button><button type="button" data-fu="ziyaret"><i class="bi bi-geo-alt"></i> Ziyaret</button><button type="button" data-fu=""><i class="bi bi-x-circle"></i> Kaldır</button></div>
+                <div class="form-row" id="bkFuWhen" style="margin-top:.7rem"><div class="form-field"><label class="form-label">Tarih</label><input type="date" id="bkFuDate" class="form-input" value="${ds}" /></div><div class="form-field"><label class="form-label">Saat (isteğe bağlı)</label><input type="time" id="bkFuTime" class="form-input" /></div></div>
+                <button type="button" class="btn btn-primary" id="bkFuGo" style="width:100%;margin-top:.4rem"><i class="bi bi-check2"></i> ${list.length} kayda uygula</button>`;
+            let type = 'ara';
+            body.querySelector('#bkFuType').onclick = e => { const b = e.target.closest('[data-fu]'); if (!b) return; type = b.dataset.fu; body.querySelectorAll('#bkFuType button').forEach(x => x.classList.toggle('active', x === b)); body.querySelector('#bkFuWhen').style.display = type ? '' : 'none'; };
+            body.querySelector('#bkFuGo').onclick = () => { const dt = body.querySelector('#bkFuDate').value; if (type && !dt) { notify('Tarih seçin', 'warning'); return; } bulkApplyFu(type, dt, body.querySelector('#bkFuTime').value); };
+        } else if (kind === 'msg') {
+            openMsgSheet(list);
+            return;
+        }
+        openSheet('bulkModal');
+    }
+    function bulkRoute() {
+        const list = selRecords().filter(r => isFinite(r.lat) && isFinite(r.lng));
+        if (!list.length) { notify('Seçili kayıtlarda konum yok', 'warning'); return; }
+        openRouteSheet(list);
+    }
+    function setupBulk() {
+        const list = document.getElementById('recordsList');
+        let lp = null, lpFired = false;
+        const cancel = () => { clearTimeout(lp); lp = null; };
+        list.addEventListener('pointerdown', e => {
+            if (!ftOn('bulk') || e.target.closest('[data-act], #btnSelMode, #loadMore')) return;
+            const item = e.target.closest('.record-item'); if (!item) return;
+            lpFired = false;
+            const x = e.clientX, y = e.clientY;
+            cancel();
+            lp = setTimeout(() => {
+                lpFired = true;
+                if (!selecting()) setSelecting(true);
+                toggleSel(item.dataset.uid);
+                try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {}
+            }, 520);
+            item.addEventListener('pointermove', function mv(ev) { if (Math.abs(ev.clientX - x) > 10 || Math.abs(ev.clientY - y) > 10) { cancel(); item.removeEventListener('pointermove', mv); } });
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => list.addEventListener(ev, cancel));
+        list.addEventListener('contextmenu', e => { if (e.target.closest('.record-item') && ftOn('bulk')) e.preventDefault(); });
+        // Seçim modunda tıklama = seç/bırak (detay açılmaz)
+        list.addEventListener('click', e => {
+            if (e.target.closest('#btnSelMode')) { e.stopImmediatePropagation(); setSelecting(!selecting()); if (selecting()) notify('Kayıtlara dokunarak seçin. Basılı tutmak da seçer.', 'info'); return; }
+            const item = e.target.closest('.record-item');
+            if (lpFired && item) { lpFired = false; e.stopImmediatePropagation(); return; }
+            if (selecting() && item) { e.stopImmediatePropagation(); toggleSel(item.dataset.uid); }
+        }, true);
+        document.getElementById('bulkBar').addEventListener('click', e => {
+            const b = e.target.closest('[data-b]'); if (!b || b.disabled) return;
+            const k = b.dataset.b;
+            if (k === 'close') setSelecting(false);
+            else if (k === 'all') {
+                const all = app.filteredRecords.length && app.filteredRecords.every(r => app.sel.has(r._uid));
+                if (all) app.sel.clear(); else app.filteredRecords.forEach(r => app.sel.add(r._uid));
+                setSelecting(true);
+            }
+            else if (k === 'route') bulkRoute();
+            else if (k === 'xlsx') exportData(selRecords());
+            else openBulk(k);
+        });
+        updateBulkBar();
+    }
+
+    /* ===== MESAJ ŞABLONLARI ===== */
+    const DEFAULT_TPLS = [
+        { n: 'Randevu hatırlatma', t: 'Merhaba {unvan}, {tarih} {saat} için ziyaretimizi hatırlatırız. İyi günler dileriz.' },
+        { n: 'Ulaşılamadı', t: 'Merhaba {unvan}, size telefonla ulaşmaya çalıştık. Uygun olduğunuzda bu numaradan dönüş yapabilir misiniz?' },
+        { n: 'Teşekkür', t: 'Merhaba {unvan}, işleminiz tamamlanmıştır. İlginiz için teşekkür ederiz.' }
+    ];
+    function tpls() { return Array.isArray(app.settings.templates) ? app.settings.templates : DEFAULT_TPLS; }
+    function saveTpls(list) { app.settings.templates = list; storage.save('settings', app.settings); }
+    function fillTpl(text, r) {
+        const fu = r.followUp && r.followUp.date ? r.followUp : null;
+        const map = { unvan: r.unvan, id: r.id, ilce: r.ilce, adres: r.adres, tel: r.mobil || r.tel, tuketim: r.tuketim, statu: r.statu,
+            tarih: fmtDate(fu ? fu.date : todayStr()), saat: fu && fu.time ? fu.time : '', bugun: fmtDate(todayStr()) };
+        const ex = r.extra || {};
+        return String(text || '').replace(/\{([^{}]{1,40})\}/g, (m, k) => {
+            const fk = fold(k.trim());
+            for (const key in map) if (fold(key) === fk) return map[key] == null ? '' : String(map[key]);
+            for (const key in ex) if (fold(key) === fk) return String(ex[key]);
+            return m;
+        }).replace(/[ \t]+([.,!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
+    }
+    function sendMsg(r, text, ch) {
+        const num = r.mobil || r.tel;
+        if (!num || !String(num).replace(/\D/g, '')) { notify('Bu kaydın telefonu yok', 'warning'); return false; }
+        if (ch === 'sms') {
+            const d = String(num).replace(/[^\d+]/g, '');
+            logActivity(r._uid, 'SMS açıldı: ' + num, 'wa');
+            const link = 'sms:' + d + '?body=' + encodeURIComponent(text);
+            if (window.Android) window.open(link, '_blank'); else window.location.href = link;
+        } else {
+            logContact(r._uid, 'wa', num);
+            window.open(getFormattedPhoneLink(num, 'wa') + (text ? '?text=' + encodeURIComponent(text) : ''), '_blank');
+        }
+        saveData();
+        return true;
+    }
+    function openMsgSheet(list) {
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-chat-left-dots"></i> Mesaj gönder';
+        document.getElementById('bulkSub').textContent = list.length === 1 ? list[0].unvan : list.length + ' kişi · sırayla gönderin';
+        const T = tpls();
+        let cur = T.length ? 0 : -1;
+        const draw = () => {
+            const sample = list[0];
+            body.innerHTML = `<div class="tpl-pick">${T.map((x, i) => `<button type="button" class="tpl-opt ${i === cur ? 'active' : ''}" data-i="${i}"><b>${esc(x.n)}</b><span>${esc(fillTpl(x.t, sample))}</span></button>`).join('')}
+                <button type="button" class="tpl-opt ${cur === -1 ? 'active' : ''}" data-i="-1"><b>Boş mesaj</b><span>Metni kendiniz yazarsınız</span></button></div>
+                <div class="bk-list">${list.map(r => { const ph = r.mobil || r.tel; return `<div class="bk-item" data-uid="${esc(r._uid)}"><div class="grow"><b>${esc(r.unvan)}</b><small>${ph ? esc(ph) : 'Telefon yok'}</small></div>${ph ? `<button type="button" class="bk-btn wa" data-ch="wa"><i class="bi bi-whatsapp"></i> WhatsApp</button><button type="button" class="bk-btn sms" data-ch="sms"><i class="bi bi-chat-dots"></i> SMS</button>` : ''}</div>`; }).join('')}</div>
+                <small class="set-note" style="margin-top:.6rem">Şablonları Ayarlar › Mesaj şablonları'ndan düzenleyin.</small>`;
+        };
+        draw();
+        body.onclick = e => {
+            const o = e.target.closest('.tpl-opt');
+            if (o) { cur = Number(o.dataset.i); draw(); return; }
+            const b = e.target.closest('[data-ch]');
+            if (!b) return;
+            const it = b.closest('.bk-item'), r = list.find(x => x._uid === it.dataset.uid);
+            if (!r) return;
+            if (sendMsg(r, cur >= 0 ? fillTpl(T[cur].t, r) : '', b.dataset.ch)) it.classList.add('done');
+        };
+        openSheet('bulkModal');
+    }
+    let tplEdit = -1;
+    function renderTplList() {
+        const box = document.getElementById('tplList'); if (!box) return;
+        const T = tpls();
+        box.innerHTML = T.map((x, i) => i === tplEdit
+            ? `<div class="tpl-row" data-i="${i}"><input type="text" class="form-input" id="tplN" value="${esc(x.n)}" placeholder="Şablon adı" /><textarea class="form-textarea" id="tplT" placeholder="Mesaj metni">${esc(x.t)}</textarea>
+                <div class="set-btns" style="margin-top:.4rem"><button type="button" class="btn btn-primary btn-sm" data-a="save"><i class="bi bi-check2"></i> Kaydet</button><button type="button" class="btn btn-ghost btn-sm" data-a="cancel">Vazgeç</button></div></div>`
+            : `<div class="tpl-row" data-i="${i}"><div class="h"><b>${esc(x.n)}</b><button type="button" class="col-chip" data-a="edit"><i class="bi bi-pencil"></i></button><button type="button" class="col-chip del" data-a="del" aria-label="Sil"><i class="bi bi-trash"></i></button></div><p>${esc(x.t)}</p></div>`).join('') || '<div class="col-empty">Şablon yok.</div>';
+    }
+    function setupTemplates() {
+        const box = document.getElementById('tplList'); if (!box) return;
+        box.addEventListener('click', async e => {
+            const b = e.target.closest('[data-a]'); if (!b) return;
+            const i = Number(b.closest('.tpl-row').dataset.i), T = tpls().slice();
+            if (b.dataset.a === 'edit') tplEdit = i;
+            else if (b.dataset.a === 'cancel') { if (!T[i].t && !T[i].n) { T.splice(i, 1); saveTpls(T); } tplEdit = -1; }
+            else if (b.dataset.a === 'save') {
+                const n = document.getElementById('tplN').value.trim(), t = document.getElementById('tplT').value.trim();
+                if (!t) { notify('Mesaj metni boş olamaz', 'warning'); return; }
+                T[i] = { n: n || 'Şablon ' + (i + 1), t }; saveTpls(T); tplEdit = -1; notify('Şablon kaydedildi', 'success');
+            } else if (b.dataset.a === 'del') {
+                const ok = await dialog({ title: 'Şablon silinsin mi?', message: T[i].n, confirmText: 'Sil', danger: true });
+                if (!ok) return;
+                T.splice(i, 1); saveTpls(T); tplEdit = -1;
+            }
+            renderTplList();
+        });
+        document.getElementById('btnTplAdd').onclick = () => { const T = tpls().slice(); T.push({ n: '', t: '' }); saveTpls(T); tplEdit = T.length - 1; renderTplList(); setTimeout(() => { const n = document.getElementById('tplN'); if (n) n.focus(); }, 50); };
+        renderTplList();
+    }
+
+    /* ===== UYGULAMA KİLİDİ ===== */
+    const lockSt = { mode: 'verify', buf: '', first: '', fails: 0, until: 0, hiddenAt: 0, onDone: null };
+    function lockCfg() { return storage.load('lock') || null; }
+    async function pinHash(pin, salt) {
+        const s = salt + ':' + pin;
+        try {
+            if (window.crypto && crypto.subtle) {
+                const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+                return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        } catch (e) {}
+        let h1 = 0x811c9dc5, h2 = 0x1234567;
+        for (let k = 0; k < 2000; k++) for (let i = 0; i < s.length; i++) { h1 = Math.imul(h1 ^ s.charCodeAt(i), 16777619) >>> 0; h2 = Math.imul(h2 ^ (h1 >>> 3), 2246822519) >>> 0; }
+        return 'f' + h1.toString(16) + h2.toString(16);
+    }
+    function bioAvail() { try { return !!(window.Android && Android.bioAvailable && Android.bioAvailable()); } catch (e) { return false; } }
+    function lockDots(n, total) {
+        document.getElementById('lockDots').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    }
+    function showLock(mode, onDone) {
+        const cfg = lockCfg();
+        lockSt.mode = mode; lockSt.buf = ''; lockSt.first = ''; lockSt.onDone = onDone || null;
+        const el = document.getElementById('lockScreen');
+        el.classList.add('active');
+        document.documentElement.classList.add('gd-locked');
+        const verify = mode === 'verify';
+        document.getElementById('lockMsg').textContent = verify ? 'PIN girin' : mode === 'old' ? 'Mevcut PIN\'i girin' : 'Yeni PIN belirleyin (4-6 hane)';
+        document.getElementById('lockCancel').style.display = verify ? 'none' : '';
+        document.getElementById('lockForgot').style.display = verify ? '' : 'none';
+        document.getElementById('lockOk').style.display = mode === 'set1' ? '' : 'none';
+        const bioOk = verify && cfg && cfg.bio && bioAvail();
+        const bb = document.getElementById('lockBioBtn'); bb.style.visibility = bioOk ? 'visible' : 'hidden';
+        lockDots(0, verify || mode === 'old' ? (cfg ? cfg.len : 4) : 6);
+        if (bioOk) setTimeout(() => { if (el.classList.contains('active')) startBio(); }, 350);
+    }
+    function hideLock() {
+        document.getElementById('lockScreen').classList.remove('active');
+        document.documentElement.classList.remove('gd-locked');
+    }
+    function startBio() { try { Android.bioAuth(); } catch (e) {} }
+    window.__bioResult = ok => { if (ok && lockSt.mode === 'verify') { lockSt.fails = 0; hideLock(); } };
+    function lockFail(msg) {
+        const d = document.getElementById('lockDots');
+        d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+        try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+        document.getElementById('lockMsg').textContent = msg;
+        lockSt.buf = '';
+        setTimeout(() => lockDots(0, lockSt.mode === 'verify' || lockSt.mode === 'old' ? lockCfg().len : 6), 350);
+    }
+    async function lockKey(k) {
+        const cfg = lockCfg();
+        if (Date.now() < lockSt.until) return;
+        if (k === 'bio') { startBio(); return; }
+        if (k === 'del') { lockSt.buf = lockSt.buf.slice(0, -1); }
+        else if (lockSt.buf.length < 6) lockSt.buf += k;
+        const m = lockSt.mode, need = (m === 'verify' || m === 'old') ? cfg.len : 6;
+        lockDots(lockSt.buf.length, (m === 'verify' || m === 'old') ? need : Math.max(4, lockSt.buf.length + (lockSt.buf.length < 6 ? 1 : 0)));
+        if ((m === 'verify' || m === 'old') && lockSt.buf.length === need) {
+            if (await pinHash(lockSt.buf, cfg.s) === cfg.h) {
+                lockSt.fails = 0;
+                if (m === 'verify') hideLock();
+                else if (lockSt.onRemove) { lockSt.onRemove = false; storage.clear('lock'); hideLock(); renderLockCard(); notify('Kilit kaldırıldı', 'success'); }
+                else { showLock('set1', lockSt.onDone); }
+            } else {
+                lockSt.fails++;
+                if (lockSt.fails >= 5) {
+                    lockSt.until = Date.now() + 30000;
+                    lockFail('Çok fazla deneme. 30 saniye bekleyin.');
+                    document.querySelectorAll('#lockPad button').forEach(b => b.disabled = true);
+                    setTimeout(() => { document.querySelectorAll('#lockPad button').forEach(b => b.disabled = false); lockSt.fails = 3; document.getElementById('lockMsg').textContent = 'PIN girin'; }, 30000);
+                } else lockFail('Yanlış PIN (' + (5 - lockSt.fails) + ' hak kaldı)');
+            }
+        } else if (m === 'set1' && lockSt.buf.length === 6) lockNext();
+        else if (m === 'set2' && lockSt.buf.length === lockSt.first.length) {
+            if (lockSt.buf !== lockSt.first) { lockSt.mode = 'set1'; lockSt.first = ''; lockFail('PIN\'ler eşleşmedi, yeniden belirleyin'); return; }
+            const s = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            const old = lockCfg() || {};
+            storage.save('lock', { h: await pinHash(lockSt.buf, s), s, len: lockSt.buf.length, bio: !!old.bio, after: old.after == null ? 5 : old.after });
+            hideLock(); renderLockCard();
+            notify('PIN kilidi açık. Uygulama açılırken PIN sorulacak.', 'success');
+            if (lockSt.onDone) lockSt.onDone();
+        }
+    }
+    function lockNext() {
+        if (lockSt.mode !== 'set1') return;
+        if (lockSt.buf.length < 4) { lockFail('En az 4 hane girin'); return; }
+        lockSt.first = lockSt.buf; lockSt.buf = ''; lockSt.mode = 'set2';
+        document.getElementById('lockMsg').textContent = 'PIN\'i tekrar girin';
+        document.getElementById('lockOk').style.display = 'none';
+        lockDots(0, lockSt.first.length);
+    }
+    function renderLockCard() {
+        const cfg = lockCfg(), card = document.getElementById('lockCard'); if (!card) return;
+        card.classList.toggle('has-lock', !!cfg);
+        document.getElementById('lockState').textContent = cfg ? 'Açık · ' + cfg.len + ' haneli PIN' : 'Kapalı. Açınca uygulama açılırken PIN sorulur; müşteri verileri başkası tarafından görülemez.';
+        document.getElementById('lockSetLbl').textContent = cfg ? 'PIN\'i değiştir' : 'PIN belirle';
+        document.getElementById('bioRow').style.display = bioAvail() ? '' : 'none';
+        if (cfg) { document.getElementById('lockBio').checked = !!cfg.bio; document.getElementById('lockAfter').value = String(cfg.after == null ? 5 : cfg.after); }
+        document.getElementById('secureRow').style.display = window.Android && Android.setSecure ? '' : 'none';
+    }
+    async function wipeAllData() {
+        app.allRecords = []; app.filteredRecords = []; app.activities = {}; app.photos = {}; app.archive = [];
+        if (app.markerCluster) app.markerCluster.clearLayers();
+        ['archive', 'records', 'activities', 'photos', 'lock'].forEach(k => storage.clear(k));
+        if (idbOk) idb.del('photos').catch(() => {});
+        markerSig = ''; filter(true);
+    }
+    function setupLock() {
+        document.getElementById('lockPad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) lockKey(b.dataset.k); });
+        document.getElementById('lockOk').onclick = lockNext;
+        document.getElementById('lockCancel').onclick = () => { lockSt.onRemove = false; hideLock(); };
+        document.getElementById('lockForgot').onclick = async () => {
+            const bio = (lockCfg() || {}).bio && bioAvail();
+            hideLock();
+            const r = await dialog({ title: 'PIN\'i unuttum', message: (bio ? 'Parmak izi ile açabilirsiniz.\n\n' : '') + 'PIN kurtarılamaz. Tek yol: telefondaki tüm GeoDash verileri silinir ve kilit kalkar. Sonra yedekten (Yedek al dosyası veya telefona otomatik yedek) geri yükleyebilirsiniz.', confirmText: 'Verileri sil ve kilidi kaldır', danger: true, altText: bio ? 'Parmak izi ile aç' : '' });
+            if (r === true) { await wipeAllData(); hideLock(); notify('Veriler silindi, kilit kaldırıldı. Yedekten geri yükleyebilirsiniz.', 'warning'); return; }
+            showLock('verify');
+            if (r === 'alt') startBio();
+        };
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('lockScreen').classList.contains('active')) return;
+            if (/^\d$/.test(e.key)) lockKey(e.key); else if (e.key === 'Backspace') lockKey('del'); else if (e.key === 'Enter') lockNext();
+            e.stopPropagation();
+        }, true);
+        document.getElementById('btnLockSet').onclick = () => showLock(lockCfg() ? 'old' : 'set1');
+        document.getElementById('btnLockOff').onclick = async () => {
+            const ok = await dialog({ title: 'Kilit kaldırılsın mı?', message: 'Uygulama açılırken PIN sorulmaz.', confirmText: 'Kaldır' });
+            if (!ok) return;
+            showLock('old', null);
+            lockSt.mode = 'old';
+            const orig = lockSt.mode;
+            // Mevcut PIN doğrulanınca kilit kaldırılır
+            lockSt.onRemove = true;
+        };
+        document.getElementById('lockBio').onchange = e => { const c = lockCfg(); if (!c) return; c.bio = e.target.checked; storage.save('lock', c); };
+        document.getElementById('lockAfter').onchange = e => { const c = lockCfg(); if (!c) return; c.after = Number(e.target.value); storage.save('lock', c); };
+        document.addEventListener('visibilitychange', () => {
+            const c = lockCfg(); if (!c) return;
+            if (document.hidden) { lockSt.hiddenAt = Date.now(); return; }
+            if (lockSt.hiddenAt && Date.now() - lockSt.hiddenAt >= (c.after == null ? 5 : c.after) * 60000 && !document.getElementById('lockScreen').classList.contains('active')) showLock('verify');
+        });
+        if (lockCfg()) showLock('verify');
+        renderLockCard();
+    }
+
+
+    /* ===== RAPOR GRAFİKLERİ ===== */
+    function chartSeries() {
+        const p = repState.period, pi = periodInfo(), out = [], idx = new Map();
+        const add = (key, label, cur) => { const e = { key, label, n: 0, kwh: 0, cur }; idx.set(key, e); out.push(e); };
+        if (p === 'day') {
+            const end = new Date(pi.key + 'T12:00:00');
+            for (let i = 13; i >= 0; i--) { const d = new Date(end); d.setDate(d.getDate() - i); const k = dayOf(d); add(k, String(d.getDate()), i === 0); }
+        } else if (p === 'month') {
+            const [y, m] = pi.key.split('-').map(Number), n = new Date(y, m, 0).getDate();
+            for (let i = 1; i <= n; i++) add(pi.key + '-' + String(i).padStart(2, '0'), String(i), pi.key + '-' + String(i).padStart(2, '0') === todayStr());
+        } else {
+            const d = new Date(); d.setDate(1);
+            for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); add(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'), MONTHS_TR[x.getMonth()].slice(0, 3), i === 0); }
+        }
+        app.allRecords.concat(app.archive || []).forEach(r => {
+            if (!r.alindiAt) return;
+            const d = dayOf(r.alindiAt), e = idx.get(p === 'all' ? d.slice(0, 7) : d);
+            if (!e) return;
+            e.n++;
+            const v = trNum(r.tuketim); if (!isNaN(v)) e.kwh += v;
+        });
+        return out;
+    }
+    function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+    function shortNum(v) { return v >= 1e6 ? (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'mn' : v >= 1e3 ? (v / 1e3).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'b' : v < 10 ? v.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : String(Math.round(v)); }
+    function svgBars(data, field, color, title) {
+        const W = 340, H = 150, L = 30, R = 6, T = 14, B = 20, n = data.length || 1;
+        const max = niceMax(Math.max(0, ...data.map(d => d[field])));
+        const cw = (W - L - R) / n, bw = Math.max(3, cw * 0.68), ch = H - T - B;
+        const step = Math.ceil(n / 8), showVal = n <= 16;
+        const curI = data.findIndex(d => d.cur);
+        let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(title)}">`;
+        [0, 0.5, 1].forEach(f => { const y = T + ch - ch * f; s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" style="stroke:var(--border)" stroke-width="1"/><text x="${L - 4}" y="${y + 3}" text-anchor="end" font-size="9" style="fill:var(--text-tertiary)">${shortNum(max * f)}</text>`; });
+        data.forEach((d, i) => {
+            const v = d[field], h = v ? Math.max(2, ch * v / max) : 0, x = L + i * cw + (cw - bw) / 2, y = T + ch - h;
+            if (h) s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:${color};opacity:${d.cur ? 1 : 0.72}"/>`;
+            if (h && showVal) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--text-secondary)">${shortNum(v)}</text>`;
+            if (d.cur || (i % step === 0 && (curI < 0 || Math.abs(i - curI) >= Math.max(2, step / 2)))) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" ${d.cur ? 'font-weight="800"' : ''} style="fill:var(--text-tertiary)">${esc(d.label)}</text>`;
+        });
+        return s + '</svg>';
+    }
+    function ilceDist() {
+        const m = new Map();
+        app.allRecords.forEach(r => { const k = r.ilce || 'Belirtilmemiş'; const e = m.get(k) || { k, t: 0, a: 0 }; e.t++; if (r.status === 'alindi') e.a++; m.set(k, e); });
+        return [...m.values()].sort((a, b) => b.t - a.t).slice(0, 8);
+    }
+    function chartsHtml(rep) {
+        if (!app.allRecords.length) return '';
+        const ser = chartSeries();
+        const per = { day: 'Son 14 gün', month: 'Bu ayın günleri', all: 'Son 12 ay' }[repState.period];
+        const totN = ser.reduce((s, d) => s + d.n, 0), totK = ser.reduce((s, d) => s + d.kwh, 0);
+        const il = ilceDist();
+        return `<div class="card" data-ft="charts"><div class="card-title"><i class="bi bi-graph-up"></i> Alınan · ${per}<span class="ct-sum">${totN}</span></div>${svgBars(ser, 'n', 'var(--success)', 'Alınan kayıt')}
+            ${rep.hasTuketim ? `<div data-ft="kwh"><div class="chart-sub">Alınan tüketim (kWh)<span class="ct-sum">${fmtKwh(totK)}</span></div>${svgBars(ser, 'kwh', 'var(--primary)', 'Alınan tüketim')}</div>` : ''}</div>
+            ${il.length > 1 ? `<div class="card" data-ft="charts"><div class="card-title"><i class="bi bi-geo"></i> İlçelere göre</div>${il.map(e => { const p = e.t ? Math.round(e.a / e.t * 100) : 0; return `<div class="ilce-bar"><div class="h"><span>${esc(e.k)}</span><b>${e.a}/${e.t} · %${p}</b></div><div class="track"><div class="fill" style="width:${p}%"></div></div></div>`; }).join('')}</div>` : ''}`;
+    }
+
+    /* ===== PDF RAPOR ===== */
+    function reportPdfHtml() {
+        const rep = computeReport(), pi = rep.pi;
+        const when = rep.multiDay ? 'Bu dönemde' : (repState.offset === 0 ? 'Bugün' : fmtDate(pi.key));
+        const title = ({ day: 'Günlük rapor', month: 'Aylık rapor', all: 'Genel rapor' })[repState.period];
+        const tbl = (head, rows) => rows.length ? `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="empty">Kayıt yok.</p>';
+        const kpi = [[when + ' alınan', rep.alindiIn.length], [when + ' arama', rep.calls + ' (' + rep.calledPeople + ' kişi)'], ['Toplam kayıt', rep.total], ['Genel alındı', rep.completed + ' (%' + rep.rate + ')']];
+        if (rep.hasTuketim && ftOn('kwh')) kpi.push([when + ' alınan tüketim', fmtKwh(rep.tukIn.sum)], ['Toplam alınan tüketim', fmtKwh(rep.tukAll.sum)]);
+        const ser = chartSeries();
+        const charts = ftOn('charts') ? `<h2>Alınan · ${({ day: 'son 14 gün', month: 'ayın günleri', all: 'son 12 ay' })[repState.period]}</h2>${svgBars(ser, 'n', 'var(--success)', 'Alınan')}${rep.hasTuketim && ftOn('kwh') ? '<h2>Alınan tüketim (kWh)</h2>' + svgBars(ser, 'kwh', 'var(--primary)', 'Tüketim') : ''}` : '';
+        const st = Object.keys(STATUS).map(k => [STATUS[k].label, rep.counts[k], rep.total ? '%' + Math.round(rep.counts[k] / rep.total * 100) : '-']);
+        const il = ilceDist().map(e => [esc(e.k), e.t, e.a, e.t ? '%' + Math.round(e.a / e.t * 100) : '-']);
+        return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(title)} - ${esc(pi.label)}</title><style>
+            :root{--success:#15803d;--primary:#2554e8;--border:#e4e9f1;--text-tertiary:#7b879c;--text-secondary:#52607a}
+            @page{size:A4;margin:14mm 12mm}
+            body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;font-size:11pt;margin:0}
+            header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2554e8;padding-bottom:8px;margin-bottom:14px}
+            header h1{margin:0;font-size:20pt;color:#0f1f4d}header .sub{color:#52607a;font-size:10pt}
+            .brand{font-weight:800;color:#2554e8;font-size:11pt;text-align:right}
+            .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+            .kpi{border:1px solid #e4e9f1;border-radius:8px;padding:8px 10px}.kpi .k{font-size:8.5pt;color:#52607a;text-transform:uppercase;letter-spacing:.3px}.kpi .v{font-size:15pt;font-weight:800;margin-top:2px}
+            h2{font-size:12pt;color:#0f1f4d;margin:16px 0 6px;border-left:4px solid #2554e8;padding-left:7px}
+            table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#eef3ff;color:#1b3fb8;text-align:left;padding:5px 6px}td{border-bottom:1px solid #e4e9f1;padding:4px 6px;vertical-align:top}
+            tr{page-break-inside:avoid}.empty{color:#94a3b8;font-size:9.5pt}
+            svg.chart{width:100%;height:auto;max-height:170px}
+            .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+            footer{margin-top:18px;color:#94a3b8;font-size:8.5pt;text-align:center}
+        </style></head><body>
+            <header><div><h1>${esc(title)}</h1><div class="sub">${esc(pi.label)} · Oluşturuldu: ${esc(new Date().toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }))}</div></div><div class="brand">GeoDash Pro</div></header>
+            <div class="kpis">${kpi.map(k => `<div class="kpi"><div class="k">${esc(k[0])}</div><div class="v">${esc(String(k[1]))}</div></div>`).join('')}</div>
+            ${charts}
+            <div class="two"><div><h2>Durum dağılımı</h2>${tbl(['Durum', 'Kayıt', 'Oran'], st)}</div><div><h2>İlçelere göre</h2>${tbl(['İlçe', 'Kayıt', 'Alındı', 'Oran'], il)}</div></div>
+            ${rep.multiDay ? `<h2>Günlere göre</h2>${tbl(['Tarih', 'Alındı', 'Arama', 'Not'], rep.byDay.map(x => [fmtDate(x.d), x.alindi, x.calls, x.notes]))}` : ''}
+            <h2>Alınanlar (${rep.alindiIn.length})</h2>${tbl(['Saat', 'ID', 'Ünvan', 'İlçe'].concat(rep.hasTuketim && ftOn('kwh') ? ['Tüketim'] : []), rep.alindiIn.map(x => [x.time, esc(x.r.id), esc(x.r.unvan), esc(x.r.ilce || '')].concat(rep.hasTuketim && ftOn('kwh') ? [isNaN(trNum(x.r.tuketim)) ? '' : fmtKwh(trNum(x.r.tuketim))] : [])))}
+            <h2>Notlar (${rep.notes.length})</h2>${tbl(['Tarih', 'ID', 'Ünvan', 'Not'], rep.notes.map(x => [esc(fmtDate(x.date)), esc(x.r.id), esc(x.r.unvan), esc(x.text)]))}
+            ${ftOn('followup') ? `<h2>Bugünün takipleri (${rep.fu.length})</h2>${tbl(['Saat', 'Tür', 'ID', 'Ünvan'], rep.fu.map(r => [esc(r.followUp.time || ''), r.followUp.type === 'ara' ? 'Arama' : 'Ziyaret', esc(r.id), esc(r.unvan)]))}` : ''}
+            ${ftOn('numfix') ? `<h2>Numara bildirimleri (${rep.numFix.length})</h2>${tbl(['Zaman', 'ID', 'Ünvan', 'Eski', 'Yeni'], rep.numFix.map(x => [esc(new Date(x.time).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })), esc(x.r.id), esc(x.r.unvan), esc(x.oldNum), esc(x.newNum)]))}` : ''}
+            <footer>GeoDash Pro · ${esc(pi.label)}</footer>
+        </body></html>`;
+    }
+    function exportReportPdf() {
+        const html = reportPdfHtml(), name = 'GeoDash_Rapor_' + periodInfo().file;
+        if (window.Android && Android.printHtml) {
+            try { Android.printHtml(html, name); notify('Açılan pencerede yazıcı olarak "PDF olarak kaydet"i seçin', 'info'); return; } catch (e) {}
+        }
+        const fr = document.createElement('iframe');
+        fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+        document.body.appendChild(fr);
+        fr.onload = () => {
+            try { fr.contentWindow.focus(); fr.contentWindow.print(); notify('Yazdır penceresinde "PDF olarak kaydet"i seçin', 'info'); }
+            catch (e) { downloadBlob(new Blob([html], { type: 'text/html' }), name + '.html'); }
+            setTimeout(() => fr.remove(), 60000);
+        };
+        fr.srcdoc = html;
+    }
+
+    /* ===== ANA EKRAN WIDGET'I ===== */
+    let widgetTimer = null;
+    function pushWidget() {
+        if (!(window.Android && Android.updateWidget)) return;
+        clearTimeout(widgetTimer);
+        widgetTimer = setTimeout(() => {
+            try {
+                const t = todayStr(), mk = t.slice(0, 7);
+                const hist = app.allRecords.concat(app.archive || []);
+                const alT = hist.filter(r => r.alindiAt && dayOf(r.alindiAt) === t).length;
+                const mon = hist.filter(r => r.alindiAt && dayOf(r.alindiAt).startsWith(mk));
+                Android.updateWidget(JSON.stringify({
+                    day: t, alToday: alT, goalDay: Number(app.settings.goalDay) || 0,
+                    alMonth: mon.length, goalMonth: Number(app.settings.goalMonth) || 0,
+                    kwhMonth: ftOn('kwh') ? sumTuketim(mon).sum : 0,
+                    fuToday: ftOn('followup') ? todayItems().length : 0,
+                    total: app.allRecords.length, done: app.allRecords.filter(r => r.status === 'alindi').length
+                }));
+            } catch (e) {}
+        }, 1500);
+    }
+
     function setupSettingsLayout() {
         document.getElementById('setMode').addEventListener('click', e => {
             const b = e.target.closest('[data-m]'); if (!b) return;
@@ -1607,6 +2231,7 @@ const DEFAULT_SETTINGS = {
         app.settings[k] = v;
         storage.save('settings', app.settings);
         onSettingChanged(k);
+        pushWidget();
     }
     function onSettingChanged(k) {
         const v = app.settings[k];
@@ -1618,6 +2243,8 @@ const DEFAULT_SETTINGS = {
         else if (k.startsWith('ft_')) { applyFeatures(); filter(true); if (k === 'ft_report' && isActive('reportModal')) closeSheet('reportModal'); }
         else if (k === 'theme' || k === 'fontScale') { applyTheme(); setTimeout(() => app.map && app.map.invalidateSize(), 200); }
         else if (k === 'uiMode') applyUiMode();
+        else if (k === 'goalDay' || k === 'goalMonth' || k.startsWith('ft_')) pushWidget();
+        else if (k === 'secureScreen') { try { window.Android && Android.setSecure && Android.setSecure(!!v); } catch (e) {} }
         else if (k === 'editAll') { document.body.classList.toggle('edit-all-on', !!v); setLocEditable(); }
         else if (k === 'statuShape') { markerSig = ''; renderMarkers(); updateLegendStatu(); }
         else if (k === 'autoCrop') document.getElementById('optCrop').checked = !!v;
@@ -1635,7 +2262,9 @@ const DEFAULT_SETTINGS = {
         document.body.classList.toggle('compact', app.settings.density === 'compact');
         document.body.classList.toggle('edit-all-on', !!app.settings.editAll);
         setLocEditable();
-        applyFeatures(); applyTheme(); applyUiMode();
+        applyFeatures(); applyTheme(); applyUiMode(); pushWidget();
+        try { if (app.settings.secureScreen && window.Android && Android.setSecure) Android.setSecure(true); } catch (e) {}
+        if (!ftOn('bulk') && document.body.classList.contains('selecting')) setSelecting(false);
         document.getElementById('sortSel').value = app.settings.sort;
         document.getElementById('optCrop').checked = !!app.settings.autoCrop;
         document.getElementById('optFilter').value = app.settings.photoFilter;
@@ -2266,7 +2895,7 @@ const DEFAULT_SETTINGS = {
     }
 
     /* ===== PENCERE (SHEET) YÖNETİMİ + ALT GEZİNME ===== */
-    const SHEETS = ['routeModal', 'reportModal', 'settingsModal'];
+    const SHEETS = ['bulkModal', 'routeModal', 'reportModal', 'settingsModal'];
     function isActive(id) { return document.getElementById(id).classList.contains('active'); }
     function openSheet(id) {
         document.getElementById(id).classList.add('active');
@@ -2355,6 +2984,7 @@ const DEFAULT_SETTINGS = {
         document.documentElement.classList.add('gd-on');
         fixViewport();
         safe(loadSettings, 'ayarlar');
+        safe(setupLock, 'kilit');
         safe(() => { try { initMap(); } catch (e) { console.error(e); mapFailed('Harita hatası: ' + esc(e && e.message || e)); } }, 'harita');
         safe(setupListeners, 'düğmeler');
         safe(setupDialog, 'pencere');
@@ -2362,6 +2992,8 @@ const DEFAULT_SETTINGS = {
         safe(setupDragDrop, 'sürükle-bırak');
         safe(setupBottomNav, 'alt menü');
         safe(setupSettingsUI, 'ayarlar ekranı');
+        safe(setupBulk, 'toplu işlem');
+        safe(setupTemplates, 'şablonlar');
         safe(setupReportUI, 'rapor');
         safe(setupInstall, 'yükleme');
         safe(setupPhoneBackup, 'telefon yedeği');
@@ -2591,7 +3223,7 @@ const DEFAULT_SETTINGS = {
         document.getElementById('btnReportDownload').onclick = downloadReport;
         document.getElementById('btnReportShare').onclick = shareReport;
         document.getElementById('btnTodayList').onclick = () => setFilter('today');
-        document.getElementById('btnTodayRoute').onclick = openRouteSheet;
+        document.getElementById('btnTodayRoute').onclick = () => openRouteSheet();
 
         document.getElementById('btnHeaderBackup').onclick = backupData;
         document.getElementById('btnSideBackup').onclick = backupData;
@@ -2648,6 +3280,7 @@ const DEFAULT_SETTINGS = {
             const num = document.getElementById('fieldTel').value || document.getElementById('fieldMobil').value;
             const link = getFormattedPhoneLink(num, 'wa');
             if (link === '#') { notify('Geçerli bir telefon numarası bulunamadı.', 'warning'); return; }
+            if (app.selectedRecord && ftOn('templates') && tpls().length) { openMsgSheet([Object.assign({}, app.selectedRecord, { mobil: num })]); return; }
             if (app.selectedRecord) logContact(app.selectedRecord._uid, 'wa', num);
             window.open(link, '_blank');
         };
@@ -3743,9 +4376,13 @@ const DEFAULT_SETTINGS = {
         return start ? path.slice(1) : path;
     }
 
-    function routeStops() { return todayItems().filter(r => r.followUp.type === 'ziyaret'); }
+    function routeStops() { return routeState.custom || todayItems().filter(r => r.followUp.type === 'ziyaret'); }
 
-    function openRouteSheet() {
+    function openRouteSheet(custom) {
+        routeState.custom = Array.isArray(custom) ? custom : null;
+        if (routeState.custom) routeState.mode = 'short';
+        document.getElementById('routeTitle').innerHTML = routeState.custom ? '<i class="bi bi-signpost-split"></i> Seçili kayıtların rotası' : '<i class="bi bi-signpost-split"></i> Bugünün rotası';
+        document.getElementById('routeMode').style.display = routeState.custom ? 'none' : '';
         if (!routeStops().length) { notify('Bugün için ziyaret planı yok', 'warning'); return; }
         routeState.chunk = 0;
         buildRoute();
@@ -3777,7 +4414,7 @@ const DEFAULT_SETTINGS = {
         document.getElementById('routeList').innerHTML = o.map((r, i) => `
             <div class="route-item ${Math.floor(i / size) === routeState.chunk ? '' : 'dim'}" data-uid="${r._uid}">
                 <div class="route-num">${i + 1}</div>
-                <div class="route-info"><b>${esc(r.unvan)}</b><small>${esc([r.followUp.time, r.ilce, r.adres].filter(Boolean).join(' · ')) || '#' + esc(r.id)}</small></div>
+                <div class="route-info"><b>${esc(r.unvan)}</b><small>${esc([r.followUp && r.followUp.time, r.ilce, r.adres].filter(Boolean).join(' · ')) || '#' + esc(r.id)}</small></div>
                 <div class="route-leg">${legs[i] !== null ? '~' + (legs[i] < 1 ? Math.round(legs[i] * 1000) + ' m' : legs[i].toFixed(1) + ' km') : ''}</div>
             </div>`).join('');
         document.getElementById('routeOpen').innerHTML = chunks > 1
@@ -3909,7 +4546,8 @@ const DEFAULT_SETTINGS = {
         const done = r.status === 'alindi';
         const calls = (app.activities[r._uid] || []).filter(a => a.kind === 'call').length;
         return `
-            <div class="record-item st-${r.status} ${app.selectedRecord && app.selectedRecord._uid === r._uid ? 'selected' : ''}" data-uid="${r._uid}" role="button" tabindex="0">
+            <div class="record-item st-${r.status} ${app.selectedRecord && app.selectedRecord._uid === r._uid ? 'selected' : ''} ${app.sel && app.sel.has(r._uid) ? 'sel' : ''}" data-uid="${r._uid}" role="button" tabindex="0">
+                <span class="sel-box" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                 <div class="record-top">
                     <div class="record-info">
                         <div class="record-title">${esc(r.unvan)}</div>
@@ -3945,7 +4583,7 @@ const DEFAULT_SETTINGS = {
         const st = document.getElementById('filterStatus').value;
         const fc = advActiveCount();
         const tk = sumTuketim(app.filteredRecords);
-        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}${tk.count ? ' · <span data-ft="kwh" style="text-transform:none">Σ ' + fmtKwh(tk.sum) + '</span>' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}</span></div>`;
+        return `<div class="list-head"><span>${n} kayıt${fc ? ' · ' + fc + ' filtre' : ''}${tk.count ? ' · <span data-ft="kwh" style="text-transform:none">Σ ' + fmtKwh(tk.sum) + '</span>' : ''}</span><span>${st === 'today' ? 'takip sırasına göre' : sortLbl}<button type="button" class="lh-sel" data-ft="bulk" id="btnSelMode">${document.body.classList.contains('selecting') ? 'Bitti' : 'Seç'}</button></span></div>`;
     }
 
     function renderRecords(keep) {
@@ -5210,6 +5848,7 @@ const DEFAULT_SETTINGS = {
     // Sayfa kapanırken / arka plana geçerken hemen yazılır.
     let saveTimer = null;
     function saveData() {
+        pushWidget();
         app.backupDirty = true;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(flushSave, 300);
@@ -5326,14 +5965,15 @@ const DEFAULT_SETTINGS = {
         return { added, updated, notes, total: app.allRecords.length };
     }
 
-    async function exportData() {
+    async function exportData(only) {
+        const SRC = Array.isArray(only) ? only : app.allRecords;
         if (typeof XLSX === 'undefined') { notify('Excel kütüphanesi yüklenemedi. İnternete bağlanıp sayfayı yenileyin.', 'error'); return; }
         const callInfo = (uid) => {
             const calls = (app.activities[uid] || []).filter(a => a.kind === 'call');
             return { n: calls.length, last: calls.length ? new Date(calls[calls.length - 1].time).toLocaleString('tr-TR') : '' };
         };
         const XCOLS = extraCols();
-        const data = app.allRecords.map(r => {
+        const data = SRC.map(r => {
             const ci = callInfo(r._uid);
             return {
                 ID: r.id,
@@ -5380,10 +6020,10 @@ const DEFAULT_SETTINGS = {
         ws3['!cols'] = [{ wch: 20 }, { wch: 8 }, { wch: 28 }, { wch: 16 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, ws3, 'Numara Bildirimleri');
 
-        let name = await dialog({ title: 'Excel dosyası adı', message: 'İndirilecek dosyanın adını girin.', input: true, defaultValue: app.fileName || `GeoDash_${todayStr()}`, confirmText: 'İndir', icon: 'file-earmark-excel' });
+        let name = await dialog({ title: 'Excel dosyası adı', message: 'İndirilecek dosyanın adını girin.', input: true, defaultValue: Array.isArray(only) ? `GeoDash_secili_${only.length}_${todayStr()}` : (app.fileName || `GeoDash_${todayStr()}`), confirmText: 'İndir', icon: 'file-earmark-excel' });
         if (name === null || name === false) return;
         name = String(name).trim().replace(/\.xlsx$/i, '').replace(/[\\/:*?"<>|]/g, '_') || 'GeoDash';
-        app.fileName = name;
+        if (!Array.isArray(only)) app.fileName = name;
         storage.save('fileName', name);
         try {
             const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -5547,6 +6187,7 @@ const DEFAULT_SETTINGS = {
                 <div class="rep-card ok" data-ft="kwh"><div class="k">${when} alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukIn.sum)}</div><div class="s">${goalTxt(rep.tukIn.sum, repState.period === 'month' ? app.settings.goalKwh : 0) || rep.tukIn.count + ' kayıt'}</div></div>
                 <div class="rep-card ok" data-ft="kwh"><div class="k">Toplam alınan tüketim</div><div class="v" style="font-size:1.25rem">${fmtKwh(rep.tukAll.sum)}</div><div class="s">${rep.tukAll.count} alınan kayıt</div></div>` : ''}
             </div>
+            ${chartsHtml(rep)}
             ${rep.badTuk.length ? `<div class="card"><div class="card-title" style="color:var(--danger)"><i class="bi bi-exclamation-triangle"></i> Tüketimi okunamayan kayıtlar (${rep.badTuk.length})</div>
                 <div class="rep-empty" style="text-align:left;margin-bottom:.4rem">Bu değerler toplama katılmadı. Kayda dokunup tüketimi düzeltin.</div>
                 <ul class="rep-list">${rep.badTuk.slice(0, REP_LIST_MAX).map(r => `<li data-uid="${esc(r._uid)}" style="cursor:pointer"><span class="t">⚠</span>[${esc(r.id)}] ${esc(r.unvan)}: <b>${esc(String(r.tuketim))}</b></li>`).join('')}</ul></div>` : ''}
@@ -5568,6 +6209,7 @@ const DEFAULT_SETTINGS = {
         if (s) s.scrollTop = 0;
     }
     function setupReportUI() {
+        document.getElementById('btnReportPdf').onclick = exportReportPdf;
         document.getElementById('reportPeriod').addEventListener('click', e => {
             const b = e.target.closest('button[data-p]');
             if (!b || b.dataset.p === repState.period) return;
