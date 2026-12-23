@@ -334,6 +334,17 @@ body.dark.map-sat .leaflet-tile-pane{filter:none}
 .ob-btns{display:flex;gap:.8rem;width:100%;max-width:340px}
 .ob-btns button{flex:1;border:0;border-radius:14px;padding:.85rem;font-weight:800;font-size:.95rem}
 #obNext{background:#fff;color:#1a3278}#obSkip{background:rgba(255,255,255,.14);color:#fff}
+.stack-pop{min-width:220px;max-width:270px}
+.sp-h{font-weight:800;font-size:.78rem;color:var(--primary-dark);margin-bottom:.35rem;display:flex;gap:.35rem;align-items:center}
+.stack-pop{max-height:300px;overflow-y:auto}
+.sp-i{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;border:0;border-top:1px solid var(--border);background:none;padding:.45rem .1rem;color:var(--text-primary);font-family:inherit}
+.sp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sp-t{flex:1;min-width:0}
+.sp-t b{display:block;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-t small{display:block;font-size:.7rem;color:var(--text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-i .bi-chevron-right{color:var(--text-tertiary)}
+.sp-more{display:block;color:var(--text-tertiary);font-size:.7rem;margin-top:.3rem}
+.sp-back{margin-top:.5rem;border:1px solid var(--border-light);background:var(--surface);border-radius:8px;padding:.3rem .6rem;font-weight:700;font-size:.74rem;color:var(--primary-dark);font-family:inherit}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
@@ -992,7 +1003,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <div class="form-field"><label class="form-label">Geçiş tarihi</label><input type="text" id="eaGecis" class="form-input" placeholder="gg.aa.yyyy" /></div>
                     </div>
                     <div class="form-row">
-                        <div class="form-field"><label class="form-label">Telefon (Excel)</label><input type="tel" id="eaTel" class="form-input" /></div>
+                        <div class="form-field"><label class="form-label">Telefon (Excel)</label><input type="tel" inputmode="tel" id="eaTel" class="form-input" /></div>
                         <div class="form-field"><label class="form-label">E-posta</label><input type="email" id="eaEmail" class="form-input" /></div>
                     </div>
                     <button type="button" class="btn btn-secondary" id="btnEaLoc" style="width:100%"><i class="bi bi-geo-alt"></i> Konumu düzelt</button>
@@ -1004,7 +1015,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <label class="form-label">Mobil telefon
     <button type="button" class="help-btn" data-ft="numfix" id="btnWrongNum" title="Hatalı numarayı ekibe bildir" aria-label="Hatalı numarayı ekibe bildir">?</button>
 </label>
-                        <input type="tel" id="fieldTel" class="form-input" placeholder="05XX XXX XX XX" />
+                        <input type="tel" inputmode="tel" autocomplete="tel" id="fieldTel" class="form-input" placeholder="05XX XXX XX XX" />
                     </div>
                     <div class="form-field">
                         <label class="form-label">Mobil Durumu</label>
@@ -1270,7 +1281,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
             <div class="card" data-ft="daysum" id="daySumCard">
                 <div class="card-title"><i class="bi bi-clipboard-data"></i> Gün sonu özeti</div>
                 <div class="set-row"><div class="set-label"><b>Bildirim saati</b><small>Her gün bu saatte günün özeti gelir; dokununca paylaşırsınız</small></div><input type="time" data-set="daySumTime" /></div>
-                <div class="set-row"><div class="set-label"><b>Gönderilecek WhatsApp numarası</b><small>Boşsa paylaşım menüsü açılır</small></div><input type="tel" data-set="daySumWa" placeholder="05xx..." style="max-width:140px" /></div>
+                <div class="set-row"><div class="set-label"><b>Gönderilecek WhatsApp numarası</b><small>Boşsa paylaşım menüsü açılır</small></div><input type="tel" inputmode="tel" data-set="daySumWa" placeholder="05xx..." style="max-width:140px" /></div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnDaySumNow" style="width:100%"><i class="bi bi-eye"></i> Şimdi göster</button>
             </div>
 
@@ -3964,6 +3975,8 @@ const DEFAULT_SETTINGS = {
             input.style.display = opts.input ? '' : 'none';
             input.value = opts.defaultValue || '';
             input.placeholder = opts.placeholder || '';
+            input.type = opts.inputType === 'tel' ? 'tel' : 'text';
+            if (opts.inputType === 'tel') input.setAttribute('inputmode', 'tel'); else input.removeAttribute('inputmode');
             el.classList.add('active');
             setTimeout(() => (opts.input ? input : ok).focus(), 50);
         });
@@ -4418,7 +4431,7 @@ const DEFAULT_SETTINGS = {
     const val = await dialog({
         title: 'Hatalı numara bildir',
         message: r.unvan + ' (ID: ' + r.id + ')\nDoğru numarayı yazın, ekibe WhatsApp\'tan gönderilecek.',
-        input: true, defaultValue: typed,
+        input: true, defaultValue: typed, inputType: 'tel', placeholder: '05XX XXX XX XX',
         confirmText: 'WhatsApp\'a gönder', icon: 'whatsapp'
     });
     if (val === null || val === false) return;
@@ -4730,11 +4743,13 @@ const DEFAULT_SETTINGS = {
             setTimeout(() => endLocPick(ll), 250);
         });
     }
+    function phoneLike(c) { return /(TEL|GSM|CEP|TELEFON|IRTIBAT|PHONE)/.test(colNorm(c)); }
+    function numLike(c) { const n = colNorm(c); return /(^| )(NO|NUMARA|NUMARASI|KOD|TC|TCKN|SAYI|ADET)( |$)/.test(n) || /(KWH|TUKETIM)/.test(n); }
     function renderExtraFields(r) {
         const show = fprefs().show, manual = app.settings.extraCols || [];
         const cols = extraCols().filter(c => (r.extra || {})[c] || show.includes(c) || manual.includes(c));
         document.getElementById('extraFields').innerHTML = cols.map(c =>
-            `<div class="form-field"><label class="form-label">${esc(c)}</label><input type="text" class="form-input" data-xf="${esc(c)}" value="${esc((r.extra || {})[c] || '')}" placeholder="${esc(c)}" /></div>`).join('');
+            `<div class="form-field"><label class="form-label">${esc(c)}</label><input type="${phoneLike(c) ? 'tel' : 'text'}" ${phoneLike(c) ? 'inputmode="tel"' : numLike(c) ? 'inputmode="numeric"' : ''} class="form-input" data-xf="${esc(c)}" value="${esc((r.extra || {})[c] || '')}" placeholder="${esc(c)}" /></div>`).join('');
     }
     let adv = Object.assign({}, ADV_DEFAULT);
     function trDateKey(s) {
@@ -5818,6 +5833,28 @@ const DEFAULT_SETTINGS = {
             iconSize: [28, 42], iconAnchor: [14, 42], popupAnchor: [0, -37]
         }));
     }
+    // Üst üste binen konumlar: dokunulan noktadaki tüm kayıtlar listelenir, biri seçilir
+    function stackPopup(r) {
+        if (!app.map) return popupHtml(r);
+        let near = [];
+        try {
+            const p0 = app.map.latLngToContainerPoint([r.lat, r.lng]), lim = 26;
+            near = app.filteredRecords.filter(x => isFinite(x.lat) && isFinite(x.lng) && (x === r || p0.distanceTo(app.map.latLngToContainerPoint([x.lat, x.lng])) <= lim));
+        } catch (e) { near = [r]; }
+        if (near.length <= 1) return popupHtml(r);
+        near.sort((a, b) => (a === r ? -1 : b === r ? 1 : 0) || String(a.unvan).localeCompare(String(b.unvan), 'tr'));
+        return `<div class="stack-pop"><div class="sp-h"><i class="bi bi-stack"></i> Bu noktada ${near.length} kayıt</div>${near.slice(0, 30).map(x => `<button type="button" class="sp-i" onclick="event.stopPropagation();setTimeout(()=>GeoDashPro.popFor('${x._uid}'),0)"><span class="sp-dot" style="background:${STATUS[x.status].color}"></span><span class="sp-t"><b>${x.star ? '⭐ ' : ''}${esc(x.unvan)}</b><small>#${esc(x.id)} · ${STATUS[x.status].label}${x.adres ? ' · ' + esc(String(x.adres).slice(0, 40)) : ''}</small></span><i class="bi bi-chevron-right"></i></button>`).join('')}${near.length > 30 ? `<small class="sp-more">+${near.length - 30} kayıt daha; yakınlaştırın</small>` : ''}</div>`;
+    }
+    function popFor(uid) {
+        const r = app.allRecords.find(x => x._uid === uid); if (!r || !app.map) return;
+        const pp = app.map._popup;
+        if (pp && app.map.hasLayer(pp)) { pp.setContent(popupHtml(r) + `<button type="button" class="sp-back" onclick="event.stopPropagation();setTimeout(()=>GeoDashPro.popStack('${uid}'),0)"><i class="bi bi-chevron-left"></i> Listeye dön</button>`); pp.update(); }
+        else selectRecord(uid);
+    }
+    function popStack(uid) {
+        const r = app.allRecords.find(x => x._uid === uid), pp = app.map && app.map._popup;
+        if (r && pp) { pp.setContent(stackPopup(r)); pp.update(); }
+    }
     function popupHtml(r) {
         const S = app.settings, color = STATUS[r.status].color;
         const phone = r.mobil || r.tel || '';
@@ -5863,7 +5900,7 @@ const DEFAULT_SETTINGS = {
         app.markerCluster.clearLayers();
         const markers = app.filteredRecords.map(r => {
             const m = L.marker([r.lat, r.lng], { icon: statusIcon(r.status, shapeOf(r)), title: r.unvan });
-            m.bindPopup(() => popupHtml(r));
+            m.bindPopup(() => stackPopup(r));
             return m;
         });
         if (typeof app.markerCluster.addLayers === 'function') app.markerCluster.addLayers(markers);
@@ -7466,7 +7503,7 @@ GeoDash Pro v${APP_VERSION} | Saha Yönetim Sistemi
     }
 
     // Satır içi düğmeler için tek bir genel nesne (tema adlarıyla çakışmaz)
-    window.GeoDashPro = { openDaySummary: () => openDaySummary(), regionFilter: id => regionFilter(id), regionDelete: id => regionDelete(id), app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow, syncSnapshot, syncMerge };
+    window.GeoDashPro = { popFor: uid => popFor(uid), popStack: uid => popStack(uid), openDaySummary: () => openDaySummary(), regionFilter: id => regionFilter(id), regionDelete: id => regionDelete(id), app, selectRecord, deleteNote, logContact, quickAction, updateFsUI, androidBackupNow, syncSnapshot, syncMerge };
     // Blogger gibi sayfalarda betik, sayfa yüklendikten sonra da çalışabilir
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
