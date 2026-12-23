@@ -4142,7 +4142,17 @@ const DEFAULT_SETTINGS = {
 
     function makeMarkerLayer() {
         return (app.settings.cluster && typeof L.markerClusterGroup === 'function')
-            ? L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50, disableClusteringAtZoom: 16 })
+            ? (() => {
+                const g = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: z => z >= 16 ? 24 : 50, zoomToBoundsOnClick: false, spiderfyOnMaxZoom: false, showCoverageOnHover: false });
+                g.on('clusterclick', e => {
+                    const c = e.layer, b = c.getBounds(), z = app.map.getZoom();
+                    const tight = b.getNorthEast().distanceTo(b.getSouthWest()) < 60 || z >= Math.min(17, app.map.getMaxZoom() - 1);
+                    if (!tight) { c.zoomToBounds({ padding: [50, 50] }); return; }
+                    const list = c.getAllChildMarkers().map(m => m._rec).filter(Boolean);
+                    L.popup({ maxWidth: 290, offset: [0, -6] }).setLatLng(c.getLatLng()).setContent(stackListHtml(list)).openOn(app.map);
+                });
+                return g;
+            })()
             : L.featureGroup();
     }
     function rebuildMarkerLayer() {
@@ -5822,16 +5832,21 @@ const DEFAULT_SETTINGS = {
             [...s.map.entries()].map(([n, i]) => item(i, n)).join('') +
             item(0, s.others ? 'Diğer / statüsüz' : 'Statüsüz');
     }
-    function statusIcon(st, shape) {
-        shape = shape || 0;
-        const key = st + '|' + shape;
+    function stackKey(r) { return Math.round(r.lat * 5000) + ':' + Math.round(r.lng * 4000); }
+    function statusIcon(st, shape, cnt) {
+        shape = shape || 0; cnt = cnt || 0;
+        const key = st + '|' + shape + '|' + cnt;
         if (iconCache[key]) return iconCache[key];
         const color = STATUS[st].color;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42"><path fill="${color}" stroke="white" stroke-width="2" d="M12 0C5.373 0 0 5.373 0 12c0 8.438 12 24 12 24s12-15.563 12-24c0-6.627-5.373-12-12-12z"/>${shapeSvg(shape)}</svg>`;
-        return (iconCache[key] = L.icon({
-            iconUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
-            iconSize: [28, 42], iconAnchor: [14, 42], popupAnchor: [0, -37]
-        }));
+        const pin = `<path fill="${color}" stroke="white" stroke-width="2" d="M12 0C5.373 0 0 5.373 0 12c0 8.438 12 24 12 24s12-15.563 12-24c0-6.627-5.373-12-12-12z"/>${shapeSvg(shape)}`;
+        if (!cnt) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42">${pin}</svg>`;
+            return (iconCache[key] = L.icon({ iconUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, iconSize: [28, 42], iconAnchor: [14, 42], popupAnchor: [0, -37] }));
+        }
+        // Aynı yerde birden çok kayıt: köşede sayı rozeti + arkada gölge iğne
+        const lbl = cnt > 99 ? '99+' : String(cnt), fs = lbl.length > 2 ? 6.5 : 8.5;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 36 44" width="42" height="51"><g transform="translate(5,-3)" opacity=".45"><path fill="${color}" stroke="white" stroke-width="2" d="M12 0C5.373 0 0 5.373 0 12c0 8.438 12 24 12 24s12-15.563 12-24c0-6.627-5.373-12-12-12z"/></g>${pin}<circle cx="23" cy="-1" r="7.5" fill="#dc2626" stroke="white" stroke-width="2"/><text x="23" y="${(-1 + fs / 2.9).toFixed(1)}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${fs}" font-weight="700" fill="white">${lbl}</text></svg>`;
+        return (iconCache[key] = L.icon({ iconUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, iconSize: [42, 51], iconAnchor: [16.3, 51], popupAnchor: [0, -44] }));
     }
     // Üst üste binen konumlar: dokunulan noktadaki tüm kayıtlar listelenir, biri seçilir
     function stackPopup(r) {
@@ -5841,8 +5856,15 @@ const DEFAULT_SETTINGS = {
             const p0 = app.map.latLngToContainerPoint([r.lat, r.lng]), lim = 26;
             near = app.filteredRecords.filter(x => isFinite(x.lat) && isFinite(x.lng) && (x === r || p0.distanceTo(app.map.latLngToContainerPoint([x.lat, x.lng])) <= lim));
         } catch (e) { near = [r]; }
+        if (!clusteredNow()) { const k = stackKey(r); near = Array.from(new Set(near.concat(app.filteredRecords.filter(x => stackKey(x) === k)))); }
         if (near.length <= 1) return popupHtml(r);
         near.sort((a, b) => (a === r ? -1 : b === r ? 1 : 0) || String(a.unvan).localeCompare(String(b.unvan), 'tr'));
+        return stackListHtml(near);
+    }
+    function clusteredNow() { return !!(app.markerCluster && typeof app.markerCluster.getVisibleParent === 'function'); }
+    function stackListHtml(near) {
+        app.lastStack = near.map(x => x._uid);
+        if (near.length === 1) return popupHtml(near[0]);
         return `<div class="stack-pop"><div class="sp-h"><i class="bi bi-stack"></i> Bu noktada ${near.length} kayıt</div>${near.slice(0, 30).map(x => `<button type="button" class="sp-i" onclick="event.stopPropagation();setTimeout(()=>GeoDashPro.popFor('${x._uid}'),0)"><span class="sp-dot" style="background:${STATUS[x.status].color}"></span><span class="sp-t"><b>${x.star ? '⭐ ' : ''}${esc(x.unvan)}</b><small>#${esc(x.id)} · ${STATUS[x.status].label}${x.adres ? ' · ' + esc(String(x.adres).slice(0, 40)) : ''}</small></span><i class="bi bi-chevron-right"></i></button>`).join('')}${near.length > 30 ? `<small class="sp-more">+${near.length - 30} kayıt daha; yakınlaştırın</small>` : ''}</div>`;
     }
     function popFor(uid) {
@@ -5852,8 +5874,11 @@ const DEFAULT_SETTINGS = {
         else selectRecord(uid);
     }
     function popStack(uid) {
-        const r = app.allRecords.find(x => x._uid === uid), pp = app.map && app.map._popup;
-        if (r && pp) { pp.setContent(stackPopup(r)); pp.update(); }
+        const pp = app.map && app.map._popup;
+        if (!pp) return;
+        const list = (app.lastStack || []).map(u => app.allRecords.find(x => x._uid === u)).filter(Boolean);
+        if (list.length > 1) pp.setContent(stackListHtml(list)); else { const r = app.allRecords.find(x => x._uid === uid); if (r) pp.setContent(stackPopup(r)); }
+        pp.update();
     }
     function popupHtml(r) {
         const S = app.settings, color = STATUS[r.status].color;
@@ -5898,8 +5923,13 @@ const DEFAULT_SETTINGS = {
         markerSig = sig;
         updateLegendStatu();
         app.markerCluster.clearLayers();
+        const clustered = typeof app.markerCluster.getVisibleParent === 'function';
+        const stackCnt = new Map();
+        if (!clustered) app.filteredRecords.forEach(r => { const k = stackKey(r); stackCnt.set(k, (stackCnt.get(k) || 0) + 1); });
         const markers = app.filteredRecords.map(r => {
-            const m = L.marker([r.lat, r.lng], { icon: statusIcon(r.status, shapeOf(r)), title: r.unvan });
+            const n = clustered ? 0 : (stackCnt.get(stackKey(r)) || 0);
+            const m = L.marker([r.lat, r.lng], { icon: statusIcon(r.status, shapeOf(r), n > 1 ? n : 0), title: r.unvan });
+            m._rec = r;
             m.bindPopup(() => stackPopup(r));
             return m;
         });
