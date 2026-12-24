@@ -2791,8 +2791,8 @@ const DEFAULT_SETTINGS = {
         if (app.satLbl) { app.map.removeLayer(app.satLbl); app.satLbl = null; }
         if (sat) {
             if (app.tileLayer) { app.map.removeLayer(app.tileLayer); app.tileLayer = null; }
-            app.satLayer = makeTileLayer(SAT_URL, { attribution: '&copy; Esri', maxZoom: 19 }).addTo(app.map);
-            app.satLbl = makeTileLayer(SAT_LBL, { maxZoom: 19, pane: 'overlayPane', opacity: .9 }).addTo(app.map);
+            app.satLayer = makeTileLayer(SAT_URL, { attribution: '&copy; Esri', maxZoom: 20, maxNativeZoom: 17 }).addTo(app.map);
+            app.satLbl = makeTileLayer(SAT_LBL, { maxZoom: 20, maxNativeZoom: 17, pane: 'overlayPane', opacity: .9 }).addTo(app.map);
             app.satLayer.bringToBack();
         } else addBaseTiles();
     }
