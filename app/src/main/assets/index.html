@@ -1253,6 +1253,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
 
             <div class="card" id="fieldCard">
                 <div class="card-title"><i class="bi bi-lightning"></i> Hızlı not, tekrar deneme, ret</div>
+                <div class="set-row"><div class="set-label"><b>"Alındı"da onay sor</b><small>Listedeki hızlı Alındı düğmesine yanlışlıkla basılırsa önce sorar</small></div><label class="switch"><input type="checkbox" data-set="confirmDone" /><span></span></label></div>
                 <div class="set-row" data-ft="quicknotes"><div class="set-label"><b>Hızlı not düğmeleri</b><small>Her satır bir düğme. Dokununca not eklenir ve kaydedilir.</small></div></div>
                 <textarea class="form-textarea" data-set="quickNotes" data-ft="quicknotes" rows="4"></textarea>
                 <div class="set-row" data-ft="retry"><div class="set-label"><b>"Evde yok" → ziyaret</b><small>Bu kadar gün sonra yeniden ziyaret takibi kurulur</small></div><input type="number" min="1" max="60" data-set="retryVisitDays" data-num="data-num" /></div>
@@ -1642,7 +1643,7 @@ const DEFAULT_SETTINGS = {
     teamWa: '',
     goalDay: 0, goalMonth: 0, goalKwh: 0, callSheet: true,
     statuShape: 'off', editAll: false,
-    colAsk: 'new', userName: '', quickNotes: 'Evde yok\nAçmadı\nTekrar gel\nNumara yanlış\nRandevu verildi\nDüşünecek', retReasons: 'Fiyat\nBaşka firma ile çalışıyor\nİhtiyacı yok\nYetkili değil\nTaşınmış\nGüvenmiyor', retryVisitDays: 3, retryCallDays: 1, proofMeters: 300, primPerItem: 0, primPerKwh: 0, brandName: '', brandLogo: '', visitMin: 15, planSpeed: 25, planHours: 4, daySumTime: '18:00', daySumWa: '', onboarded: false, mapType: 'normal', heatOn: true, regionsOn: true, trackOn: true, nearbyMeters: 200, uiMode: 'basic', theme: 'light', fontScale: 100, secureScreen: false,
+    confirmDone: true, colAsk: 'new', userName: '', quickNotes: 'Evde yok\nAçmadı\nTekrar gel\nNumara yanlış\nRandevu verildi\nDüşünecek', retReasons: 'Fiyat\nBaşka firma ile çalışıyor\nİhtiyacı yok\nYetkili değil\nTaşınmış\nGüvenmiyor', retryVisitDays: 3, retryCallDays: 1, proofMeters: 300, primPerItem: 0, primPerKwh: 0, brandName: '', brandLogo: '', visitMin: 15, planSpeed: 25, planHours: 4, daySumTime: '18:00', daySumWa: '', onboarded: false, mapType: 'normal', heatOn: true, regionsOn: true, trackOn: true, nearbyMeters: 200, uiMode: 'basic', theme: 'light', fontScale: 100, secureScreen: false,
     ft_report: true, ft_charts: true, ft_goals: true, ft_followup: true, ft_route: true, ft_bulk: true, ft_templates: true, ft_wa: true, ft_quick: true, ft_touch: true, ft_distance: true, ft_kwh: true, ft_photos: true, ft_numfix: true, ft_sync: true, ft_callerid: true,
     popId: true, popStatus: true, popStatu: false, popPhone: true, popAddr: true,
     popGecis: false, popTuketim: false, popFollow: false, popNote: false, popDist: true,
@@ -4515,6 +4516,12 @@ const DEFAULT_SETTINGS = {
         } else if (act === 'nav') {
             openGoogleMaps(r);
         } else if (act === 'done') {
+            if (r.status === 'alindi') { notify('Bu kayıt zaten alındı', 'info'); return; }
+            if (app.settings.confirmDone !== false) {
+                dialog({ title: 'Alındı olarak işaretlensin mi?', message: r.unvan + (r.id ? ' (#' + r.id + ')' : '') + (r.adres ? '\n' + r.adres : ''), confirmText: 'Evet, alındı', icon: 'check2-circle' })
+                    .then(ok => { if (ok) markAlindi(uid); });
+                return;
+            }
             markAlindi(uid);
         }
     }
