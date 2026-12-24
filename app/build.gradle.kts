@@ -38,6 +38,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
+        debug {
+            // Test APK'sı da aynı sabit anahtarla imzalanır: yeni sürüm eskisini silmeden üstüne kurulur
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     compileOptions {
