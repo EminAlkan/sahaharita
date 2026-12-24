@@ -1213,10 +1213,11 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <button type="button" id="repNext" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></button>
             </div>
             <div id="reportBody"></div>
-            <div class="action-buttons" style="grid-template-columns:1.1fr 1fr 1fr">
+            <div class="action-buttons" style="grid-template-columns:1.15fr 1fr .85fr .95fr">
                 <button class="btn btn-primary" id="btnReportShare"><i class="bi bi-share-fill"></i> Paylaş</button>
                 <button class="btn btn-success" id="btnReportPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 <button class="btn btn-ghost" id="btnReportDownload"><i class="bi bi-download"></i> TXT</button>
+                <button class="btn btn-ghost" id="btnReportJson" title="Alınanlar listesi (JSON)"><i class="bi bi-filetype-json"></i> JSON</button>
             </div>
         </div>
     </div>
@@ -2317,6 +2318,40 @@ const DEFAULT_SETTINGS = {
             ${ftOn('numfix') ? `<h2>Numara bildirimleri (${rep.numFix.length})</h2>${tbl(['Zaman', 'ID', 'Ünvan', 'Eski', 'Yeni'], rep.numFix.map(x => [esc(new Date(x.time).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })), esc(x.r.id), esc(x.r.unvan), esc(x.oldNum), esc(x.newNum)]))}` : ''}
             <footer>GeoDash Pro · ${esc(pi.label)}</footer>
         </body></html>`;
+    }
+    // Seçili dönemde (gün / ay / tümü) alınanların listesi JSON dosyası olarak
+    function exportAlinanJson() {
+        const rep = computeReport(), pi = rep.pi;
+        const list = rep.alindiIn.slice().sort((a, b) => String(a.r.alindiAt || '').localeCompare(String(b.r.alindiAt || '')));
+        const num = v => { const n = trNum(v); return isNaN(n) ? null : n; };
+        const data = {
+            uygulama: 'GeoDash Pro',
+            rapor: ({ day: 'gunluk', month: 'aylik', all: 'tumu' })[repState.period],
+            donem: pi.label,
+            tarih: repState.period === 'all' ? null : pi.key,
+            olusturuldu: new Date().toISOString(),
+            kullanici: meName() || String(app.settings.userName || '') || null,
+            toplamKayit: list.length,
+            toplamTuketimKwh: Math.round(sumTuketim(list.map(x => x.r)).sum * 100) / 100,
+            alinanlar: list.map(x => {
+                const r = x.r, pf = r.proof && r.proof.alindi;
+                return {
+                    id: r.id, unvan: r.unvan,
+                    alindiZamani: r.alindiAt || null, saat: x.time || null,
+                    ilce: r.ilce || null, adres: r.adres || null,
+                    telefon: r.mobil || r.tel || null,
+                    tuketimKwh: num(r.tuketim),
+                    statu: r.statu || null, gecisTarihi: r.gecis || null,
+                    alanKisi: r.alindiBy || null,
+                    konum: isFinite(r.lat) && isFinite(r.lng) ? { lat: r.lat, lng: r.lng } : null,
+                    yerindeMesafeM: pf ? pf.m : null,
+                    ekSutunlar: r.extra && Object.keys(r.extra).length ? r.extra : undefined
+                };
+            })
+        };
+        if (!list.length) { notify('Bu dönemde alınan kayıt yok', 'warning'); return; }
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'GeoDash_Alinanlar_' + pi.file + '.json');
+        if (!window.Android) notify(list.length + ' alınan kayıt JSON olarak indirildi', 'success');
     }
     function exportReportPdf() {
         const html = reportPdfHtml(), name = 'GeoDash_Rapor_' + periodInfo().file;
@@ -7413,6 +7448,7 @@ const DEFAULT_SETTINGS = {
     }
     function setupReportUI() {
         document.getElementById('btnReportPdf').onclick = exportReportPdf;
+        document.getElementById('btnReportJson').onclick = exportAlinanJson;
         document.getElementById('reportPeriod').addEventListener('click', e => {
             const b = e.target.closest('button[data-p]');
             if (!b || b.dataset.p === repState.period) return;

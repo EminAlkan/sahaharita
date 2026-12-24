@@ -70,7 +70,7 @@ class Bridge(private val activity: MainActivity) {
             val saved = FileStore.save(activity, fileName, type, bytes)
             when {
                 type.startsWith("image/") -> {}
-                fileName.endsWith(".json", ignoreCase = true) -> activity.toast("Kaydedildi: ${saved.where}")
+                fileName.startsWith("GeoDash_Yedek", ignoreCase = true) -> activity.toast("Kaydedildi: ${saved.where}")
                 // Excel, rapor, PDF: nereye kaydedildiğini göster, açma / paylaşma imkânı ver
                 else -> activity.runOnUiThread { activity.showSavedFile(saved.where, saved.uri, type) }
             }
@@ -79,7 +79,7 @@ class Bridge(private val activity: MainActivity) {
             try {
                 val bytes = Base64.decode(base64, Base64.DEFAULT)
                 val saved = FileStore.saveFallback(activity, fileName, type, bytes)
-                if (type.startsWith("image/") || fileName.endsWith(".json", ignoreCase = true)) activity.toast("Kaydedildi: ${saved.where}")
+                if (type.startsWith("image/") || fileName.startsWith("GeoDash_Yedek", ignoreCase = true)) activity.toast("Kaydedildi: ${saved.where}")
                 else activity.runOnUiThread { activity.showSavedFile(saved.where, saved.uri, type) }
                 return
             } catch (_: Exception) {}
