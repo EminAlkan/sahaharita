@@ -241,6 +241,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:.2rem}
 .ft-cat:first-child{margin-top:.2rem}
 .set-home{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
 .set-cat{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;color:var(--text-primary)}
+.set-mode-note{font-size:.76rem;color:var(--text-secondary);background:var(--primary-50);border-radius:12px;padding:.6rem .75rem;line-height:1.45;margin-top:.3rem}
 .set-cat .ic{width:38px;height:38px;border-radius:11px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
 .set-cat .tx{flex:1;min-width:0}
 .set-cat b{display:block;font-size:.9rem}
@@ -1257,7 +1258,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="set-row" data-ft="retry"><div class="set-label"><b>"Açmadı" → arama</b><small>Bu kadar gün sonra yeniden arama takibi</small></div><input type="number" min="1" max="60" data-set="retryCallDays" data-num="data-num" /></div>
                 <div class="set-row" data-ft="reason"><div class="set-label"><b>Ret sebepleri</b><small>"İstemiyor" seçilince sorulur. Her satır bir sebep.</small></div></div>
                 <textarea class="form-textarea" data-set="retReasons" data-ft="reason" rows="4"></textarea>
-                <div class="set-row" data-ft="proof"><div class="set-label"><b>Yerinde sayılma mesafesi</b><small>İşaretlendiği yer kayda bundan uzaksa raporda ⚠ çıkar (metre)</small></div><input type="number" min="50" max="5000" data-set="proofMeters" data-num="data-num" /></div>
+                <div class="set-row" data-ft="proof" data-lv="x"><div class="set-label"><b>Yerinde sayılma mesafesi</b><small>İşaretlendiği yer kayda bundan uzaksa raporda ⚠ çıkar (metre)</small></div><input type="number" min="50" max="5000" data-set="proofMeters" data-num="data-num" /></div>
             </div>
 
             <div class="card" data-ft="prim" id="primCard">
@@ -1266,7 +1267,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <div class="set-row" data-ft="kwh"><div class="set-label"><b>1000 kWh başına</b><small>₺ / 1000 kWh</small></div><input type="number" min="0" data-set="primPerKwh" data-num="data-num" /></div>
             </div>
 
-            <div class="card" id="brandCard">
+            <div class="card" data-lv="x" id="brandCard">
                 <div class="card-title"><i class="bi bi-building"></i> Firma bilgisi (PDF rapor)</div>
                 <div class="set-row"><div class="set-label"><b>Firma adı</b><small>PDF raporun başlığında görünür</small></div><input type="text" data-set="brandName" placeholder="Firma adı" style="max-width:150px" /></div>
                 <div class="brand-row"><div class="brand-prev" id="brandLogoPrev"></div><button type="button" class="btn btn-ghost btn-sm" id="btnBrandLogo"><i class="bi bi-upload"></i> Logo seç</button><button type="button" class="btn btn-ghost btn-sm" id="btnBrandLogoDel">Kaldır</button><input type="file" id="brandLogoInput" accept="image/*" hidden /></div>
@@ -1285,7 +1286,7 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                 <button type="button" class="btn btn-ghost btn-sm" id="btnDaySumNow" style="width:100%"><i class="bi bi-eye"></i> Şimdi göster</button>
             </div>
 
-            <div class="card" id="planCard" data-ft="dayplan">
+            <div class="card" data-lv="x" id="planCard" data-ft="dayplan">
                 <div class="card-title"><i class="bi bi-magic"></i> Gün planı ve yakındasın</div>
                 <div class="set-row"><div class="set-label"><b>Ziyaret başı süre</b><small>dakika</small></div><input type="number" min="3" max="180" data-set="visitMin" data-num="data-num" /></div>
                 <div class="set-row"><div class="set-label"><b>Ortalama yol hızı</b><small>km/sa</small></div><input type="number" min="3" max="120" data-set="planSpeed" data-num="data-num" /></div>
@@ -2423,13 +2424,13 @@ const DEFAULT_SETTINGS = {
         ['ft', 'toggles', 'Özellikler', 'Bölümleri aç / kapat', ['featCard']],
         ['team', 'people', 'Ekip ve eşitleme', 'Kullanıcı adı, telefonlar arası eşitleme', ['userCard', 'syncCard']],
         ['field', 'geo-alt', 'Saha ve takip', 'Takip, hızlı notlar, gün planı, ret sebepleri', ['fieldCard', 'planCard', 'Takip ve arama', 'Kayıt düzenleme']],
-        ['msg', 'chat-dots', 'Mesajlar', 'WhatsApp / SMS şablonları', ['tplCard']],
-        ['map', 'map', 'Harita', 'Konuma dokununca görünenler, harita katmanları', ['Haritada konuma dokununca']],
+        ['msg', 'chat-dots', 'Mesajlar', 'WhatsApp / SMS şablonları', ['tplCard'], 'x'],
+        ['map', 'map', 'Harita', 'Konuma dokununca görünenler, harita katmanları', ['Haritada konuma dokununca'], 'x'],
         ['view', 'palette', 'Görünüm', 'Tema, yazı boyutu, sütunlar', ['Görünüm', 'colsCard']],
         ['rep', 'bar-chart', 'Rapor ve hedefler', 'Hedefler, prim, gün sonu özeti, firma logosu', ['Hedefler', 'daySumCard', 'primCard', 'brandCard']],
         ['data', 'database', 'Veri ve yedek', 'Yedek, Excel başlıkları, çift kayıt, geri al', ['Veri ve yedek', 'toolsCard', 'Telefona otomatik yedek', 'mapCard']],
         ['sec', 'shield-lock', 'Güvenlik', 'PIN ve parmak izi kilidi', ['lockCard']],
-        ['adv', 'sliders', 'Gelişmiş', 'Hesaplamalar, evrak, uygulama', ['Hesaplamalar', 'Evrak', 'Uygulama', 'Diğer']]
+        ['adv', 'sliders', 'Gelişmiş', 'Hesaplamalar, evrak, uygulama', ['Hesaplamalar', 'Evrak', 'Uygulama', 'Diğer'], 'x']
     ];
     let setPageOpen = null;
     function buildSettingsPages() {
@@ -2442,17 +2443,19 @@ const DEFAULT_SETTINGS = {
         const home = document.createElement('div'); home.id = 'setHome'; home.className = 'set-home';
         mc.insertBefore(home, credit);
         const used = new Set();
-        SET_PAGES.forEach(([id, icon, title, desc, keys]) => {
+        SET_PAGES.forEach(([id, icon, title, desc, keys, lv]) => {
             const pg = document.createElement('div'); pg.className = 'set-page'; pg.id = 'sp-' + id; pg.dataset.title = title;
             pg.innerHTML = `<div class="set-page-h"><button type="button" class="set-back" aria-label="Geri"><i class="bi bi-chevron-left"></i></button><i class="bi bi-${icon}"></i><b>${title}</b></div>`;
             keys.forEach(k => { const c = find(k); if (c) { pg.appendChild(c); used.add(c); } });
             mc.insertBefore(pg, credit);
             const row = document.createElement('button'); row.type = 'button'; row.className = 'set-cat'; row.dataset.page = id;
+            if (lv) { row.dataset.lv = 'x'; pg.dataset.lvPage = 'x'; }
             row.innerHTML = `<span class="ic"><i class="bi bi-${icon}"></i></span><span class="tx"><b>${title}</b><small>${desc}</small></span><i class="bi bi-chevron-right"></i>`;
             home.appendChild(row);
         });
         // Bir sayfaya konmamış kart kalırsa Gelişmiş'e
         cards.filter(c => !used.has(c)).forEach(c => document.getElementById('sp-adv').appendChild(c));
+        const note = document.createElement('div'); note.className = 'set-mode-note'; note.id = 'setModeNote'; home.appendChild(note);
         home.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) openSetPage(b.dataset.page); });
         mc.addEventListener('click', e => { if (e.target.closest('.set-back')) closeSetPage(); });
     }
@@ -2473,8 +2476,13 @@ const DEFAULT_SETTINGS = {
     }
     function closeSetPage() { if (!setPageOpen) return; layerClosed('setPage'); setHomeView(); }
     function refreshSetHome() {
+        const basic = document.body.classList.contains('ui-basic');
+        const hidden = SET_PAGES.filter(p => p[5]).length;
+        const nt = document.getElementById('setModeNote');
+        if (nt) nt.innerHTML = basic ? `<i class="bi bi-info-circle"></i> <b>Basit mod:</b> yalnızca sık kullanılan ayarlar görünüyor. Harita, Mesajlar, Gelişmiş ve ayrıntılı ayarlar (${hidden} bölüm daha) için üstten <b>Uzman</b>'a geçin.` : `<i class="bi bi-info-circle"></i> <b>Uzman mod:</b> tüm ayarlar görünüyor. Sadeleştirmek için <b>Basit</b>'e geçin.`;
         document.querySelectorAll('#setHome .set-cat').forEach(b => {
             const pg = document.getElementById('sp-' + b.dataset.page);
+            if (basic && b.dataset.lv === 'x') { b.style.display = 'none'; return; }
             const vis = pg && [...pg.querySelectorAll(':scope > .card')].some(c => getComputedStyle(c).display !== 'none');
             b.style.display = vis ? '' : 'none';
         });
