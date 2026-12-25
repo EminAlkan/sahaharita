@@ -346,6 +346,12 @@ body.dark.map-sat .leaflet-tile-pane{filter:none}
 .sp-i .bi-chevron-right{color:var(--text-tertiary)}
 .sp-more{display:block;color:var(--text-tertiary);font-size:.7rem;margin-top:.3rem}
 .sp-back{margin-top:.5rem;border:1px solid var(--border-light);background:var(--surface);border-radius:8px;padding:.3rem .6rem;font-weight:700;font-size:.74rem;color:var(--primary-dark);font-family:inherit}
+.devir-chip{font-size:.66rem;font-weight:800;color:#7c3aed;background:color-mix(in srgb,#7c3aed 12%,var(--surface));border-radius:8px;padding:.05rem .4rem;white-space:nowrap}
+.dv-i{padding:.45rem 0;border-bottom:1px dashed var(--border)}
+.dv-i:last-child{border-bottom:0}
+.dv-t{font-size:.72rem;font-weight:800;color:#7c3aed}.dv-t.duzeltme{color:var(--primary)}
+.dv-d{float:right;font-size:.7rem;color:var(--text-tertiary)}
+.dv-n{font-size:.82rem;margin-top:.15rem}.dv-n s{color:var(--text-tertiary)}.dv-n small{color:var(--text-secondary)}
 .col-row{display:flex;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .col-row:last-child{border-bottom:0}
 .col-name{flex:1 1 100%;min-width:0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
@@ -1008,6 +1014,12 @@ body.compact .record-item{contain-intrinsic-size:auto 96px}
                         <div class="form-field"><label class="form-label">E-posta</label><input type="email" id="eaEmail" class="form-input" /></div>
                     </div>
                     <button type="button" class="btn btn-secondary" id="btnEaLoc" style="width:100%"><i class="bi bi-geo-alt"></i> Konumu düzelt</button>
+                </div>
+
+                <div class="card" data-ft="devir" id="devirCard">
+                    <div class="card-title"><i class="bi bi-arrow-left-right"></i> Devir / ünvan</div>
+                    <div id="devirHist"></div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnDevir" style="width:100%;margin-top:.5rem"><i class="bi bi-arrow-repeat"></i> Devir yapıldı / ünvanı değiştir</button>
                 </div>
 
                 <div class="card">
@@ -2405,6 +2417,7 @@ const DEFAULT_SETTINGS = {
             ['kwh', 'Tüketim (kWh)', 'Tüketim alanı, toplamlar, kWh hedefi'],
             ['photos', 'Evrak tarama', 'Kayıtlara evrak fotoğrafı ekleme'],
             ['star', 'Öncelik yıldızı', 'Önemli kayıtlar işaretlenir, listede üstte'],
+            ['devir', 'Devir / ünvan değişikliği', 'Abonelik yeni sahibe geçince eski ve yeni ünvan kaydedilir'],
             ['quicknotes', 'Hızlı not düğmeleri', '"Evde yok", "Açmadı" gibi tek dokunuş notlar'],
             ['retry', 'Tekrar deneme', 'Evde yok / açmadı denenler birkaç gün sonra yeniden takibe düşer'],
             ['reason', 'Ret sebebi', '"İstemiyor" seçilince sebebi sorulur, raporda dağılım'],
@@ -2782,6 +2795,11 @@ const DEFAULT_SETTINGS = {
         if (ftOn('reason')) {
             const rr = reasonReport();
             if (rr.length) { const tot = rr.reduce((s, x) => s + x[1], 0); h += `<div class="card" data-ft="reason"><div class="card-title"><i class="bi bi-x-octagon"></i> Ret sebepleri (${tot})</div>${rr.map(([k, n]) => `<div class="ilce-bar"><div class="h"><span>${esc(k)}</span><b>${n} · %${Math.round(n / tot * 100)}</b></div><div class="track"><div class="fill" style="width:${Math.round(n / tot * 100)}%;background:var(--danger)"></div></div></div>`).join('')}</div>`; }
+        }
+        if (ftOn('devir')) {
+            const dv = [];
+            app.allRecords.forEach(r => (r.unvanHistory || []).forEach(x => { if (x.type === 'devir' && inPeriod(x.date, key)) dv.push({ r, x }); }));
+            if (dv.length) h += `<div class="card" data-ft="devir"><div class="card-title"><i class="bi bi-arrow-left-right"></i> Devirler (${dv.length})</div><ul class="rep-list">${dv.slice(0, 50).map(d => `<li data-uid="${esc(d.r._uid)}" style="cursor:pointer"><span class="t">${fmtDate(d.x.date).slice(0, 5)}</span>[${esc(d.r.id)}] <s>${esc(d.x.old)}</s> → ${esc(d.x.new)}${d.x.by ? ' · ' + esc(d.x.by) : ''}</li>`).join('')}</ul></div>`;
         }
         if (ftOn('stats')) {
             const s = myStats();
@@ -3351,6 +3369,60 @@ const DEFAULT_SETTINGS = {
         syncDaySummary();
         setInterval(daySumTick, 60000);
         setTimeout(() => showOnboarding(false), 900);
+    }
+
+
+    /* ===== DEVİR / ÜNVAN DEĞİŞİKLİĞİ ===== */
+    function devirChip(r) {
+        const h = (r.unvanHistory || []).filter(x => x.type === 'devir');
+        if (!h.length || !ftOn('devir')) return '';
+        return `<span class="devir-chip" data-ft="devir" title="Eski: ${esc(h[h.length - 1].old)}">🔁 Devir ${fmtDate(h[h.length - 1].date).slice(0, 5)}</span>`;
+    }
+    function renderDevirCard(r) {
+        const box = document.getElementById('devirHist'); if (!box) return;
+        const h = (r.unvanHistory || []).slice().reverse();
+        box.innerHTML = h.length ? h.map(x => `<div class="dv-i"><span class="dv-t ${x.type}">${x.type === 'devir' ? '🔁 Devir' : '✏️ Ünvan düzeltme'}</span><span class="dv-d">${fmtDate(x.date)}${x.by ? ' · ' + esc(x.by) : ''}</span><div class="dv-n"><s>${esc(x.old)}</s> → <b>${esc(x.new)}</b>${x.oldTel ? `<br><small>Telefon: ${esc(x.oldTel)} → ${esc(x.newTel || '-')}</small>` : ''}${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</div></div>`).join('') : '<small class="set-note" style="margin:0">Henüz devir ya da ünvan değişikliği yok.</small>';
+    }
+    async function openDevir() {
+        const r = app.selectedRecord; if (!r) return;
+        if (isDirty()) { if (!saveRecord()) return; }
+        const body = document.getElementById('bulkBody');
+        document.getElementById('bulkTitle').innerHTML = '<i class="bi bi-arrow-left-right"></i> Devir / ünvan değişikliği';
+        document.getElementById('bulkSub').textContent = r.unvan + (r.id ? ' · #' + r.id : '');
+        body.innerHTML = `<div class="seg" id="dvType"><button type="button" data-v="devir" class="active"><i class="bi bi-arrow-repeat"></i> Devir (yeni sahip)</button><button type="button" data-v="duzeltme"><i class="bi bi-pencil"></i> Ünvan düzeltme</button></div>
+            <div class="form-field" style="margin-top:.7rem"><label class="form-label">Eski ünvan</label><input type="text" class="form-input" value="${esc(r.unvan)}" readonly /></div>
+            <div class="form-field"><label class="form-label">Yeni ünvan *</label><input type="text" class="form-input" id="dvNew" placeholder="Yeni sahibin adı / firma" /></div>
+            <div class="form-row" id="dvMore"><div class="form-field"><label class="form-label">Yeni telefon</label><input type="tel" inputmode="tel" class="form-input" id="dvTel" placeholder="${esc(r.mobil || r.tel || '05XX...')}" /></div><div class="form-field"><label class="form-label">Devir tarihi</label><input type="date" class="form-input" id="dvDate" value="${todayStr()}" /></div></div>
+            <div class="form-field"><label class="form-label">Not (isteğe bağlı)</label><input type="text" class="form-input" id="dvNote" placeholder="Ör. kiracı değişti, veraset" /></div>
+            <label class="cm-remember" id="dvAlRow"><input type="checkbox" id="dvAl" /> Durumu "Alındı" yap</label>
+            <button type="button" class="btn btn-primary" id="dvGo" style="width:100%;margin-top:.7rem"><i class="bi bi-check2"></i> Kaydet</button>`;
+        let type = 'devir';
+        body.querySelector('#dvType').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; type = b.dataset.v; body.querySelectorAll('#dvType button').forEach(x => x.classList.toggle('active', x === b)); body.querySelector('#dvMore').style.display = type === 'devir' ? '' : 'none'; body.querySelector('#dvAlRow').style.display = type === 'devir' ? '' : 'none'; };
+        body.querySelector('#dvGo').onclick = () => {
+            const nu = body.querySelector('#dvNew').value.trim();
+            if (!nu) { notify('Yeni ünvanı yazın', 'warning'); body.querySelector('#dvNew').focus(); return; }
+            if (nu === r.unvan) { notify('Yeni ünvan eskisiyle aynı', 'warning'); return; }
+            pushUndo((type === 'devir' ? 'Devir: ' : 'Ünvan: ') + r.unvan, [r]);
+            const tel = type === 'devir' ? body.querySelector('#dvTel').value.trim() : '';
+            const date = type === 'devir' ? (body.querySelector('#dvDate').value || todayStr()) : todayStr();
+            const note = body.querySelector('#dvNote').value.trim();
+            const ent = { type, old: r.unvan, new: nu, date, at: new Date().toISOString(), by: meName() || undefined, note: note || undefined };
+            if (tel) { ent.oldTel = r.mobil || r.tel || ''; ent.newTel = tel; r.mobil = tel; }
+            r.unvanHistory = (r.unvanHistory || []).concat([ent]);
+            r.unvan = nu;
+            if (type === 'devir') r.devirAt = date;
+            const txt = (type === 'devir' ? '🔁 Devir yapıldı: ' : '✏️ Ünvan değişti: ') + ent.old + ' → ' + nu + (note ? ' (' + note + ')' : '');
+            if (!Array.isArray(r.noteLog)) r.noteLog = [];
+            r.noteLog.push({ id: newId(), date: type === 'devir' ? date : todayStr(), text: txt, by: meName() || undefined, at: new Date().toISOString() });
+            logActivity(r._uid, txt, 'edit');
+            if (type === 'devir' && body.querySelector('#dvAl').checked && r.status !== 'alindi') { r.status = 'alindi'; r.alindiAt = new Date().toISOString(); r.followUp = null; stampStatus(r, 'alindi'); addAlindiNote(r); }
+            markerSig = ''; saveData(); filter(true);
+            closeSheet('bulkModal');
+            setTimeout(() => selectRecord(r._uid), 150);
+            notify(type === 'devir' ? 'Devir kaydedildi: ' + esc(nu) : 'Ünvan güncellendi', 'success', ftOn('undo') ? undoToast() : undefined);
+        };
+        openSheet('bulkModal');
+        setTimeout(() => body.querySelector('#dvNew').focus(), 300);
     }
 
     function setupSettingsLayout() {
@@ -4144,6 +4216,7 @@ const DEFAULT_SETTINGS = {
         safe(setupFieldExtras, 'saha ekleri');
         safe(setupMapLayers, 'harita katmanları');
         safe(setupToolsMore, 'araçlar');
+        safe(() => { document.getElementById('btnDevir').onclick = openDevir; }, 'devir');
         safe(setupReportUI, 'rapor');
         safe(setupInstall, 'yükleme');
         safe(setupPhoneBackup, 'telefon yedeği');
@@ -5312,7 +5385,7 @@ const DEFAULT_SETTINGS = {
                 }
                 // Tanınmayan diğer sütunlar (Abone Grubu vb.) kayda "ek sütun" olarak alınır
                 const USED = new Set(Object.values(C).filter(i => i >= 0));
-                const SKIPX = ['ARAMA_SAYISI', 'SON_ARAMA', 'MESAFE_KM', 'MESAFE', 'YERINDE_M', 'ALAN_KISI', 'ZIYARET_EDEN', 'RET_SEBEBI', 'ONCELIK'].map(norm);
+                const SKIPX = ['ARAMA_SAYISI', 'SON_ARAMA', 'MESAFE_KM', 'MESAFE', 'YERINDE_M', 'ALAN_KISI', 'ZIYARET_EDEN', 'RET_SEBEBI', 'ONCELIK', 'DEVIR_TARIHI', 'ESKI_UNVAN'].map(norm);
                 const seenX = new Set();
                 const XC = !hasHeader ? [] : rows[0].map((h, i) => ({ i, name: String(h == null ? '' : h).trim().replace(/\s+/g, ' ') }))
                     .filter(c => c.name && !USED.has(c.i) && !SKIPX.includes(norm(c.name)) && !/^__EMPTY/.test(c.name) && !seenX.has(norm(c.name)) && seenX.add(norm(c.name)));
@@ -5674,7 +5747,7 @@ const DEFAULT_SETTINGS = {
         // Önce arama + ilçe + gelişmiş filtre (durum çiplerindeki sayılar bu listeden sayılır)
         let base = app.allRecords.filter(r => {
             if (!tokens.length) return true;
-            const hay = fold([r.id, r.unvan, r.tel, r.mobil, r.adres, r.ilce, r.statu, r.extra ? Object.values(r.extra).join(' ') : '', (r.noteLog || []).map(n => n.text).join(' ')].join(' '));
+            const hay = fold([r.id, r.unvan, r.tel, r.mobil, r.adres, r.ilce, r.statu, r.extra ? Object.values(r.extra).join(' ') : '', (r.unvanHistory || []).map(x => x.old).join(' '), (r.noteLog || []).map(n => n.text).join(' ')].join(' '));
             const digits = (String(r.tel) + ' ' + String(r.mobil)).replace(/\D/g, '');
             return tokens.every(tk => hay.includes(tk) || (/^\d{3,}$/.test(tk) && digits.includes(tk)));
         });
@@ -5737,7 +5810,7 @@ const DEFAULT_SETTINGS = {
                 <span class="sel-box" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                 <div class="record-top">
                     <div class="record-info">
-                        <div class="record-title">${r.star ? '<i class="bi bi-star-fill rec-star" data-ft="star"></i>' : ''}${esc(r.unvan)}</div>
+                        <div class="record-title">${r.star ? '<i class="bi bi-star-fill rec-star" data-ft="star"></i>' : ''}${esc(r.unvan)} ${devirChip(r)}</div>
                         ${(r.ilce || r.adres) ? `<div class="record-addr">${esc([r.ilce, r.adres].filter(Boolean).join(' - '))}</div>` : ''}
                         <div class="record-meta">
                             <span class="id-chip">#${esc(r.id)}</span>
@@ -5998,7 +6071,8 @@ const DEFAULT_SETTINGS = {
         const s = STATUS[r.status];
         document.getElementById('modalTitle').innerHTML = `<i class="bi bi-building"></i> ${esc(r.unvan)}`;
         document.getElementById('btnStar').classList.toggle('on', !!r.star);
-        setTimeout(() => { renderReasons(r.retReason || ''); renderQuickNotes(); }, 0);
+        renderDevirCard(r);
+        setTimeout(() => { const clean = !isDirty(); renderReasons(r.retReason || ''); renderQuickNotes(); if (clean && app.selectedRecord === r) { app.formSnap = formSnap(); updateDirtyUI(); } }, 0);
         document.getElementById('modalSub').textContent = 'ID: ' + r.id + (r.distanceKm !== null ? '  ' + String.fromCharCode(183) + '  ' + fmtDist(r.distanceKm) : '');
         document.getElementById('modalStatus').textContent = `${s.emoji} ${s.label}`;
         document.getElementById('modalStatus').className = 'status-badge ' + r.status;
@@ -7128,7 +7202,7 @@ const DEFAULT_SETTINGS = {
         recSigs = next;
         storage.save('sigs', next);
     }
-    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'extra', 'alindiBy', 'visitBy', 'visitAt', 'proof', 'star', 'retReason'];
+    const SYNC_FIELDS = ['id', 'unvan', 'lat', 'lng', 'tel', 'mobil', 'email', 'status', 'alindiAt', 'followUp', 'adres', 'ilce', 'statu', 'gecis', 'tuketim', 'extra', 'alindiBy', 'visitBy', 'visitAt', 'proof', 'star', 'retReason', 'unvanHistory', 'devirAt'];
     function syncKey(r) { const k = idKey(r); return k ? 'id:' + k : 'uid:' + r._uid; }
     function syncFieldsJson(r) { const o = {}; SYNC_FIELDS.forEach(f => { o[f] = r[f] === undefined ? null : r[f]; }); return JSON.stringify(o); }
     function syncSnapshot() {
@@ -7238,12 +7312,13 @@ const DEFAULT_SETTINGS = {
                 MESAFE_KM: r.distanceKm !== null ? r.distanceKm.toFixed(2) : '-',
                 ALAN_KISI: r.alindiBy || '', ZIYARET_EDEN: r.visitBy || '', RET_SEBEBI: r.retReason || '', ONCELIK: r.star ? 'Evet' : '',
                 YERINDE_M: r.proof && r.proof.alindi ? r.proof.alindi.m : '',
+                DEVIR_TARIHI: r.devirAt ? fmtDate(r.devirAt) : '', ESKI_UNVAN: (r.unvanHistory || []).length ? r.unvanHistory[0].old : '',
                 ...Object.fromEntries(XCOLS.map(c => [c, (r.extra || {})[c] || '']))
             };
         });
 
         const ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 9 }, { wch: 10 }, ...XCOLS.map(() => ({ wch: 16 }))];
+        ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 20 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 9 }, { wch: 10 }, { wch: 12 }, { wch: 26 }, ...XCOLS.map(() => ({ wch: 16 }))];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Kayıtlar');
 
